@@ -1,9 +1,14 @@
+
 pipeline {
     agent any
 
     options {
         timestamps()
         disableConcurrentBuilds()
+    }
+
+    environment {
+        NEXT_TELEMETRY_DISABLED = '1'
     }
 
     stages {
@@ -17,6 +22,12 @@ pipeline {
         stage('Install Dependencies') {
             steps {
                 bat 'npm ci'
+            }
+        }
+
+        stage('Generate Next.js Types') {
+            steps {
+                bat 'npx next typegen'
             }
         }
 
