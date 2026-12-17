@@ -6,7 +6,8 @@
     "dev": "next dev --hostname 127.0.0.1",
     "build": "next build",
     "start": "next start --hostname 127.0.0.1",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "tsc --project tests/tsconfig.json && node --test .next/unit-tests/tests/courses.test.js .next/unit-tests/tests/prototype-context.test.js .next/unit-tests/tests/interests.test.js .next/unit-tests/tests/editions.test.js .next/unit-tests/tests/portal.test.js .next/unit-tests/tests/calendar.test.js"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.5.3",
@@ -18,6 +19,7 @@
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "server-only": "^0.0.1",
     "tailwind-merge": "^3.7.3",
     "zod": "^4.6.7"
   },

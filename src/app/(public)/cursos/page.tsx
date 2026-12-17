@@ -1,7 +1,14 @@
 import type { Metadata } from "next";
-import { CourseCatalog } from "@/modules/portal/components/course-catalog";
-
+import { Suspense } from "react";
+import {
+  CatalogContent,
+  PortalLoading,
+} from "@/modules/portal/components/live-views";
 export const metadata: Metadata = { title: "Capacitaciones" };
 export default function CoursesPage() {
-  return <CourseCatalog />;
+  return (
+    <Suspense fallback={<PortalLoading />}>
+      <CatalogContent />
+    </Suspense>
+  );
 }

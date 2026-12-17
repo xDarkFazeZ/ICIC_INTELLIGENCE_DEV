@@ -21,8 +21,8 @@ export default function CompaniesPage() {
           </h2>
           <p className="mt-4 flex-1 text-sm leading-7 text-muted">
             Encuentra una edición disponible para integrantes de tu equipo. Cada
-            participante tendrá su propia inscripción y el pago podrá agruparse
-            en una orden.
+            participante puede registrar su interés. El equipo revisará la
+            disponibilidad y las condiciones de inscripción.
           </p>
           <Button asChild variant="outline" className="mt-6 self-start">
             <Link href="/cursos">
@@ -37,13 +37,12 @@ export default function CompaniesPage() {
             Un curso para tu empresa
           </h2>
           <p className="mt-4 flex-1 text-sm leading-7 text-muted">
-            Solicita capacitación cerrada con el tema, nivel, participantes,
-            duración e instalaciones que necesitas. La solicitud se revisará
-            antes de programar una edición.
+            La capacitación cerrada requiere una revisión con el equipo de ICIC.
+            Por ahora puedes explorar las actividades planeadas para enero.
           </p>
           <Button asChild className="mt-6 self-start">
-            <Link href="/solicitudes">
-              Solicitar capacitación
+            <Link href="/cursos">
+              Ver actividades planeadas
               <ArrowRight aria-hidden="true" />
             </Link>
           </Button>
@@ -55,10 +54,9 @@ export default function CompaniesPage() {
           <h2 className="text-xl font-semibold">Cuéntanos lo que necesitas</h2>
         </div>
         <p className="mt-4 max-w-3xl text-sm leading-7 text-muted">
-          En el formulario selecciona tu tipo de empresa y si solicitas lugares
-          en un curso abierto o una capacitación cerrada. En este prototipo
-          puedes probar la captura con datos ficticios; no se generan
-          cotizaciones ni se envían solicitudes reales.
+          Desde el catálogo puedes enviar una solicitud individual para una
+          actividad planeada. Incluye tus necesidades en los comentarios para
+          que el equipo pueda revisarlas durante el seguimiento.
         </p>
       </Card>
     </>

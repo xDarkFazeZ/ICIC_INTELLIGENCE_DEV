@@ -1,0 +1,213 @@
+import type { CourseRecord, CourseWrite } from "@/modules/courses/types";
+import type { PortalPayload, PortalReceipt } from "@/modules/portal/types";
+import type {
+  Edition,
+  EditionPayload,
+  EditionPrice,
+  EditionSession,
+} from "@/modules/editions/types";
+import type {
+  Person,
+  Interest,
+  InterestEvent,
+  CapturePayload,
+  CaptureResult,
+} from "@/modules/interests/types";
+
+// Tipos de la tabla verificada para este módulo; ampliar al incorporar otras tablas.
+export type Database = {
+  public: {
+    Tables: {
+      portal_interest_requests: {
+        Row: PortalReceipt;
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      courses: {
+        Row: CourseRecord;
+        Insert: CourseWrite & { id?: string; created_at?: string };
+        Update: Partial<CourseWrite>;
+        Relationships: [];
+      };
+      people: {
+        Row: Person;
+        Insert: Omit<Person, "id" | "created_at"> & {
+          id?: string;
+          created_at?: string;
+        };
+        Update: Partial<Person>;
+        Relationships: [];
+      };
+      interests: {
+        Row: Interest;
+        Insert: Partial<Interest>;
+        Update: Partial<Interest>;
+        Relationships: [];
+      };
+      interest_events: {
+        Row: InterestEvent;
+        Insert: Partial<InterestEvent>;
+        Update: Partial<InterestEvent>;
+        Relationships: [];
+      };
+      course_editions: {
+        Row: Edition;
+        Insert: Partial<Edition>;
+        Update: Partial<Edition>;
+        Relationships: [];
+      };
+      edition_prices: {
+        Row: EditionPrice;
+        Insert: Partial<EditionPrice>;
+        Update: Partial<EditionPrice>;
+        Relationships: [];
+      };
+      edition_sessions: {
+        Row: EditionSession;
+        Insert: Partial<EditionSession>;
+        Update: Partial<EditionSession>;
+        Relationships: [];
+      };
+      monthly_plans: {
+        Row: {
+          id: string;
+          month: string;
+          institutional_target: number;
+          demand_target: number;
+          status: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      enrollments: {
+        Row: {
+          id: string;
+          edition_id: string;
+          person_id: string;
+          status: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+    };
+    Views: Record<string, never>;
+    Functions: {
+      icic_edition_deletion_review: {
+        Args: { p_edition_id: string };
+        Returns: unknown;
+      };
+      icic_delete_edition: {
+        Args: {
+          p_edition_id: string;
+          p_revision: string;
+          p_confirmation: string;
+        };
+        Returns: string;
+      };
+      icic_course_deletion_review: {
+        Args: { p_course_id: string };
+        Returns: unknown;
+      };
+      icic_delete_course: {
+        Args: {
+          p_course_id: string;
+          p_revision: string;
+          p_confirmation: string;
+        };
+        Returns: string;
+      };
+      icic_capture_portal_interest: {
+        Args: {
+          p_request_id: string;
+          p_edition_id: string;
+          p_payload: PortalPayload;
+        };
+        Returns: undefined;
+      };
+      icic_finish_portal_interest: {
+        Args: {
+          p_request_id: string;
+          p_person_id?: string;
+          p_shared?: boolean;
+        };
+        Returns: undefined;
+      };
+      icic_capture_interest: {
+        Args: { p_request_id: string; p_payload: CapturePayload };
+        Returns: CaptureResult;
+      };
+      icic_interest_is_pending: { Args: { i: Interest }; Returns: boolean };
+      icic_link_interest: {
+        Args: { p_interest_id: string; p_course_id: string };
+        Returns: undefined;
+      };
+      icic_interest_topics: {
+        Args: { p_period?: string; p_unassigned?: boolean };
+        Returns: { topic: string; people_count: number }[];
+      };
+      icic_course_interest_counts: {
+        Args: {
+          p_course_ids?: string[];
+          p_period?: string;
+          p_unassigned?: boolean;
+        };
+        Returns: {
+          course_id: string;
+          title: string;
+          people_count: number;
+          preinscribed_count: number;
+          confirmed_count: number;
+        }[];
+      };
+      icic_individual_interests: {
+        Args: {
+          p_course_id?: string;
+          p_topic?: string;
+          p_person_id?: string;
+          p_outside?: boolean;
+          p_open_only?: boolean;
+          p_period?: string;
+          p_unassigned?: boolean;
+          p_edition_id?: string;
+        };
+        Returns: Interest[];
+        SetofOptions: {
+          from: "*";
+          to: "interests";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
+      icic_save_edition: {
+        Args: { p_id: string; p_revision: number; p_payload: EditionPayload };
+        Returns: string;
+      };
+      icic_save_edition_program: {
+        Args: { p_id: string; p_revision: number; p_payload: EditionPayload };
+        Returns: string;
+      };
+      icic_edition_enrollment_counts: {
+        Args: { p_edition_ids: string[] };
+        Returns: {
+          edition_id: string;
+          preinscribed_count: number;
+          confirmed_count: number;
+          linked_requests: number;
+        }[];
+      };
+      icic_set_interest_period: {
+        Args: {
+          p_interest_id: string;
+          p_period: string;
+          p_edition_id?: string;
+        };
+        Returns: undefined;
+      };
+    };
+    Enums: Record<string, never>;
+    CompositeTypes: Record<string, never>;
+  };
+};

@@ -8,32 +8,41 @@ export function Field({
   label,
   error,
   children,
+  prefix = "",
 }: {
   name: string;
   label: string;
   error?: string;
   children: ReactNode;
+  prefix?: string;
 }) {
   return (
     <div className="space-y-2">
-      <label htmlFor={name} className="block text-sm font-medium">
+      <label htmlFor={prefix + name} className="block text-sm font-medium">
         {label}
       </label>
       {children}
       {error && (
-        <p id={name + "-error"} className="text-xs leading-5 text-primary">
+        <p
+          id={prefix + name + "-error"}
+          className="text-xs leading-5 text-primary"
+        >
           {error}
         </p>
       )}
     </div>
   );
 }
-export function fieldProps(name: string, errors: Record<string, string>) {
+export function fieldProps(
+  name: string,
+  errors: Record<string, string>,
+  prefix = "",
+) {
   return {
-    id: name,
+    id: prefix + name,
     name,
     "aria-invalid": !!errors[name],
-    "aria-describedby": errors[name] ? name + "-error" : undefined,
+    "aria-describedby": errors[name] ? prefix + name + "-error" : undefined,
   };
 }
 export function ContactFields({

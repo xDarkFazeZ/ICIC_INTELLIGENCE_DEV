@@ -181,3 +181,609 @@ Conectar el catálogo administrativo y las ediciones con Supabase DEV; después
 incorporar persistencia y validaciones de servidor a los flujos públicos. El
 seguimiento real deberá utilizar enlaces individuales con tokens seguros,
 caducidad y alcance por inscripción, antes de utilizar datos reales.
+
+## 2026-12-11 · Conexión con Supabase verificada
+
+Tras la actualización de SUPABASE_SECRET_KEY por el usuario, se verificó el
+endpoint configurado en .env.local mediante el SDK instalado, con consultas
+select id y limit 0. Las siete tablas consultadas respondieron HTTP 200:
+courses, course_editions, edition_sessions, edition_prices, people,
+registration_orders y enrollments. El error previo de API key inválida ya no
+se reproduce.
+
+La comprobación no recuperó registros ni hizo escrituras. No se imprimieron
+credenciales. Este resultado confirma conectividad y acceso de lectura con la
+clave de servidor; no verifica escritura, políticas RLS, todas las columnas ni
+reglas de negocio. Antes de insertar datos de prueba debe quedar identificado
+el proyecto como DEV. Siguiente paso: catálogo administrativo con persistencia
+controlada y validación de servidor.
+
+## 2026-12-11 · Alta, listado y edición de cursos desde administración
+
+### Resultado y autorización de entorno
+
+El usuario confirmó expresamente que el proyecto indicado en .env.local es DEV
+y autorizó guardar cursos ficticios. Se comprobó por lectura que la tabla courses
+remota dispone de los nueve campos esperados del esquema versionado.
+
+El alta se realiza desde la aplicación, no mediante inserciones SQL manuales:
+formulario administrativo → Server Action → validación Zod → servicio →
+repositorio → Supabase. Se sustituyó la página de entrada de /admin/cursos por
+un listado conectado y se añadieron las rutas /admin/cursos/nuevo y
+/admin/cursos/[id]/editar.
+
+Se permite crear, consultar y editar nombre, identificador, categoría, nivel,
+descripción, temario y estado activo/inactivo. El listado incorpora búsqueda por
+nombre, filtro de estado, paginación, carga, resultado de guardado, ausencia de
+datos y errores de conexión. No se añadió eliminación de cursos.
+
+### Organización
+
+- src/modules/courses/types.ts: contratos de datos, repositorio y formulario.
+- src/modules/courses/schemas/course.ts: validación y sugerencia de identificador.
+- src/modules/courses/services/: reglas del catálogo, revisión de versiones y consultas.
+- src/modules/courses/repositories/: adaptación de la tabla courses a Supabase.
+- src/modules/courses/server/: contexto local y Server Actions de alta/edición.
+- src/modules/courses/components/: listado, formulario y estados de carga/error.
+- src/lib/supabase/database.types.ts: tipos de la tabla remota comprobada.
+- src/lib/prototype/: política de entorno y comprobación compartida de loopback.
+- tests/: pruebas de servicio, validación y contexto local con TypeScript y node:test.
+
+Se añadió únicamente server-only como dependencia de ejecución. Las pruebas usan
+TypeScript y el runner de Node ya disponibles, sin cargar credenciales ni acceder
+a Supabase. Jenkinsfile incorpora una etapa Unit Tests con npm test.
+
+### Integridad y límite del prototipo
+
+Cada consulta y mutación entra por un contexto exclusivamente servidor que exige
+loopback, modo prototipo permitido, ICIC_DATA_ENV=development y una referencia DEV
+que coincida con NEXT_PUBLIC_SUPABASE_URL. Las mutaciones exigen además Origin
+local coincidente. Se guardaron las dos variables de identificación DEV en el
+archivo privado .env.local tras la confirmación del usuario. Se añadió .env.example
+sin secretos y una excepción de Git exclusivamente para ese ejemplo.
+
+La clave secreta se utiliza en módulos server-only. Los datos se consultan sin
+caché compartida y la compilación no necesita la clave ni accede a la base de
+datos. El proxy sigue bloqueando el panel en producción por defecto.
+
+La edición comprueba una huella de la versión abierta y realiza un UPDATE
+condicionado a los valores leídos, para rechazar cambios concurrentes. La
+restricción única de slug del esquema impide identificadores duplicados.
+Los errores de campos conservan lo escrito, indican el problema y enfocan el
+campo correspondiente; el guardado muestra un estado pendiente y deshabilita
+controles durante el envío.
+
+Se aislaron las lecturas de pathname del shell administrativo con Suspense para
+mantener la navegación de esta versión de Next.js en rutas dinámicas. El pie
+administrativo ya no afirma que no hay conexiones externas.
+
+### Validación ejecutada
+
+- next typegen, ESLint, TypeScript y las 15 pruebas de npm test: correctos.
+- Build correcto con clave de servidor y banderas DEV vacías en el proceso de
+  compilación; las páginas de cursos se renderizan dinámicamente en sus fronteras.
+- HTTP: listado, alta y curso inválido sin exponer credenciales; producción 403
+  por defecto; referencia DEV distinta bloquea datos aunque se habilite la vista
+  previa local; Host externo rechazado; portal público disponible.
+- Navegador: error de campos obligatorios; creación real; recarga y reapertura;
+  edición de nombre, nivel y estado; rechazo de slug duplicado conservando campos;
+  rechazo de formulario antiguo en una segunda ventana.
+- Navegador: búsqueda, estado inactivo, ausencia de coincidencias y Ver todos.
+  Se corrigió la selección residual de filtros al navegar mediante un key
+  asociado a los parámetros; su limpieza final fue comprobada.
+- Listado revisado a ancho de escritorio y a 390 px; el scroll de tabla queda
+  contenido en su región sin desbordar la página. Formulario revisado a 390 px.
+  No se observaron errores ni advertencias de consola en la revisión final.
+- Lectura independiente de Supabase: un único registro con el slug probado,
+  misma identidad, título actualizado, nivel Intermedio y active=false.
+- La clave secreta no aparece en los 20 bundles de cliente del build revisado.
+- git diff --check: correcto.
+
+Curso retenido como ejemplo:
+PRUEBA · AutoCAD básico actualizado
+Identificador: prueba-autocad-basico-20261211
+Estado final de la prueba: inactivo.
+
+No se aplicaron migraciones, no se desactivó RLS y no se modificaron registros
+ajenos a la prueba creada desde el formulario. No se hicieron commit, push,
+despliegues ni ejecución del job Jenkins para esta revisión.
+
+### Límites y siguiente hito
+
+El portal público conserva sus fixtures y el dashboard conserva indicadores de
+demostración. Un curso activo no publica una edición ni habilita inscripciones.
+La autenticación, autorización y auditoría por usuario siguen pendientes; las
+comprobaciones locales son temporales y no sustituyen esas funciones.
+
+Siguiente hito: administración de ediciones con instructor, sesiones, cupo y
+precios; después conectar la oferta del portal y persistir preinscripciones.
+
+## 2026-12-11 — Registro individual de interés sin curso en catálogo
+
+Se incorporó el módulo `src/modules/interests`, con validación y servicio puros,
+repositorio de Supabase exclusivo de servidor, Server Actions y vistas administrativas:
+
+- `/admin/solicitudes`: solicitudes individuales paginadas, filtro de abiertas fuera del catálogo,
+  y conteo de personas únicas por tema abierto (hasta 50 temas).
+- `/admin/solicitudes/nueva`: persona existente por búsqueda de nombre o nueva con contacto,
+  curso opcional, tema libre, preferencias, canal y notas.
+- `/admin/solicitudes/[id]`: detalle, hasta 100 eventos y vinculación manual al catálogo.
+
+La captura guarda persona, interés y evento atómicamente con RPC y clave de idempotencia.
+Normaliza contacto y exige revisión de coincidencias: elegir persona o confirmar otra persona
+que comparte datos. Una consulta repetida de la misma persona añade historial sin otro interés.
+Los locks transaccionales serializan capturas, contactos compartidos y vinculaciones.
+No se crean cursos automáticamente; el alta explícita desde una solicitud vuelve a su ficha,
+preselecciona el curso creado y permite confirmar la vinculación sin perder el tema original.
+Las consultas por ese texto original conservan el interés aunque ya esté vinculado.
+
+Se extrajo `src/lib/supabase/server.ts` para compartir la barrera local/DEV entre cursos y solicitudes.
+RLS se conserva y las nuevas RPC son exclusivas de `service_role`. No hay cambios de autenticación,
+mensajería, consentimientos ni auditoría por usuario: `staff_id` permanece nulo en el prototipo.
+
+Migraciones aplicadas al proyecto DEV confirmado `igxhaubdnfdyfmogadkd` mediante CLI autenticada,
+después de revisar el historial inicial y el dry run; sin semillas ni cambios de Vault:
+
+- `20261211000200_individual_interest_flow.sql`.
+- `20261211000300_reuse_linked_interest_topic.sql`.
+
+Verificación funcional en navegador:
+
+- Error de campos obligatorios con foco en el primer campo inválido; valores conservados al fallar.
+- Alta ficticia «PRUEBA · Persona Tablaroca», con tema «Tablaroca» fuera de catálogo.
+- Segunda consulta con el mismo correo normalizado: pidió revisar la identidad; al elegir la persona
+  existente añadió un evento y dejó «Tablaroca — 1 persona» y una sola solicitud para ese tema.
+- Búsqueda y selección de persona existente; segundo interés «Acabados de yeso».
+- Alta explícita «PRUEBA · Acabados de yeso» (inactivo), regreso a la solicitud, vinculación
+  y consulta posterior por el texto original reutilizando el mismo interés.
+- Recarga de la ficha conservó curso, tema e historial. Consola sin errores ni advertencias observadas.
+
+Ejemplos ficticios retenidos en DEV:
+
+- Persona `a8bc18fc-31e2-488f-b543-ed8011c1f0ae`.
+- Tablaroca sin curso: `79d1be36-a62c-4459-98d1-0262cfbdd831`.
+- Acabados de yeso vinculado: `b1b15bec-33a6-40ca-bbec-ce85181604b7`.
+- Curso inactivo de prueba: `ed11e1bd-f2c3-4fb3-bc1a-7d12ba0decfb`.
+
+`supabase/tests/individual_interest_flow.sql` verificó alta atómica, idempotencia, revisión de contacto,
+contacto compartido sin fusión, consulta repetida, vinculación idempotente, conservación de texto,
+continuidad posterior a vinculación, conflicto de solicitudes duplicadas y permisos/RLS; sus datos
+se revierten en la misma transacción. `npm test` incorpora seis pruebas de servicio adicionales.
+
+El conteo es solo de solicitudes individuales abiertas, sin periodo configurable ni integración
+excluyente con preinscripciones/confirmados. Los nombres parecidos y conflictos se revisan manualmente;
+no existe todavía una herramienta de fusión. El portal público continúa usando fixtures.
+Pendientes: retención/limpieza de claves de captura, solicitudes empresariales, seguimiento completo,
+ediciones e inscripciones. No se realizaron commit, push, despliegues ni ejecución de Jenkins.
+
+Validación final de este corte: typegen, TypeScript, lint, 21 pruebas unitarias, build de producción
+y `git diff --check` correctos. Las pruebas SQL transaccionales también pasaron tras la segunda
+migración. Una lectura independiente confirmó ambas migraciones, Tablaroca sin curso con dos eventos,
+el segundo tema vinculado conservando su texto y la denegación de ejecución anónima de la RPC de alta.
+La clave secreta del servidor no aparece en los 21 bundles JavaScript de cliente revisados.
+
+## 2026-12-11 — Búsqueda de cursos y consulta de personas interesadas
+
+Se corrigió la falta de resultados visibles junto al buscador de cursos: antes solo se filtraba
+el selector de la captura. Ahora se muestran coincidencias, estado activo/inactivo, personas únicas
+con solicitudes abiertas y enlace «Ver personas interesadas». También hay estado sin resultados.
+
+La bandeja de solicitudes muestra hasta 50 cursos del catálogo con interesados, además de los temas
+fuera del catálogo. Ambos grupos permiten abrir sus solicitudes y consultar datos e historial.
+El nombre de la persona abre sus solicitudes. Los filtros por curso, tema normalizado y persona
+se conservan en la paginación. El catálogo administrativo incorpora la columna «Interesados» con enlace
+a las personas, y la ficha de un interés vinculado muestra el mismo conteo y acceso.
+
+Se aplicó al DEV confirmado la migración `20261211000400_course_interest_visibility.sql`, después
+del dry run. Añade RPC de conteos distintos por persona y consulta filtrada, exclusivas de service_role.
+Se mantienen RLS y la barrera local. El conteo excluye confirmados, cerrados e intereses empresariales;
+no sustituye el ranking de demanda por periodo ni representa alumnos inscritos.
+
+Verificado en navegador con los ejemplos existentes, sin altas nuevas:
+
+- Búsqueda exacta de «PRUEBA · Acabados de yeso»: un curso inactivo y una persona interesada.
+- El enlace muestra la solicitud de «PRUEBA · Persona Tablaroca» y permite abrir su historial.
+- La persona permite consultar sus dos intereses existentes; el tema Tablaroca filtra su solicitud
+  fuera del catálogo. La columna del catálogo abre el mismo filtro por curso.
+- Búsqueda sin coincidencias presenta un mensaje explícito. Sin errores ni advertencias de consola observados.
+
+Las pruebas SQL revierten sus datos e incluyen personas únicas frente a solicitudes duplicadas,
+exclusión de confirmados/cerrados, filtros por curso/persona/tema y permisos de ambas RPC.
+23 pruebas unitarias y TypeScript correctos. No se modificaron los registros creados por el usuario
+ni se realizaron commit, push, despliegue o ejecución de Jenkins.
+Lint, build final y `git diff --check` correctos.
+
+## 2026-12-11 — Ediciones administrativas e intereses por mes solicitado
+
+Se implementó `src/modules/editions` con validación Zod, servicio independiente del repositorio,
+Server Actions, formularios y rutas `/admin/ediciones`, `/nueva` y `/[id]`, además del acceso lateral
+y los enlaces desde el catálogo. Las ediciones reutilizan `course_id` y tienen nombre de grupo,
+mes, origen institucional/demanda, fechas, modalidad, ubicación, mínimo/cupo, temario, notas y precio
+público base/impuesto en MXN. Guardado transaccional, reintento idempotente por UUID y revisión optimista.
+
+Este corte cubre planeación en borrador, cancelación sin inscripciones activas y registro histórico
+finalizado con fechas pasadas. Mantiene en consulta otros estados existentes. No publica ediciones,
+no inventa instructores, sesiones o aprobadores, ni modifica pagos/asistencia al registrar un cierre.
+Instructores, sesiones, recursos, aprobación/publicación y el alta operativa de inscripciones siguen pendientes.
+
+Se aplicó al DEV confirmado `igxhaubdnfdyfmogadkd`, después del dry run, la migración
+`20261211000500_editions_and_interest_periods.sql`. Añade mes y edición opcionales a los intereses,
+y mes, nombre, notas y revisión a las ediciones. Los intereses anteriores permanecen sin mes; solo las
+ediciones preexistentes con fecha de inicio explícita pueden derivar el mes de esa fecha. No se deduce
+de títulos, fecha de captura ni nombres que incluyen «enero». RLS y permisos exclusivos service_role permanecen.
+
+La captura permite elegir «Mes solicitado». Persona+curso/tema+mes identifica consultas repetidas;
+otro mes crea un interés independiente. La ficha permite corregir periodo o asignar un borrador del mismo
+curso/mes y registra un evento. Una FK compuesta protege curso/mes/edición y se rechazan duplicados al
+reasignar. Se conserva historial; asignar edición no implica reserva, oferta enviada ni inscripción.
+Solicitudes y catálogo filtran por mes; los grupos y la paginación conservan el filtro. Sin periodo se
+consulta explícitamente, y Todos los periodos conserva las cifras agregadas sin sumarlas como un solo mes.
+
+El conteo por curso y mes aplica personas únicas con prioridad confirmada > preinscrita > pendiente.
+Inscripciones en enero no excluyen intereses de febrero. Las solicitudes atendidas quedan consultables
+como histórico. La ficha consulta la clasificación efectiva y evita ofrecer cambios a un interés ya
+atendido por inscripción en el mismo curso/periodo.
+
+Validación funcional desde administración:
+
+- Curso único PRUEBA · Revit I (`8c05c2f5-0097-45fe-843f-3a2325d60748`, slug `prueba-revit-i`, inactivo).
+- Enero 2026: edición `ae73ea4c-3bc1-4977-9d87-b1bfc7f9bb79`, creada desde la UI con precio gratuito.
+- Febrero 2026: edición `f71f7e87-45ea-4c49-883c-b9860ab29124`, creada desde la UI, por demanda, precio 1500 MXN.
+- Persona/interés de febrero 01 creados desde la UI: interés `3bd90c95-8146-47d6-9cbb-5bfbc734017b`.
+  Curso/mes llegaron preseleccionados desde la edición. Asignación de febrero persistente tras recarga.
+- Fixture `supabase/fixtures/revit_periods_dev.sql` completa únicamente esos UUID con personas ficticias
+  y correos example.invalid: diez órdenes/inscripciones confirmadas gratuitas de enero y cuatro intereses
+  adicionales en febrero. Enero pasa a histórico finalizado; febrero queda en borrador con cinco interesados.
+  No ejecuta pagos, asistencia ni comunicaciones. Es un fixture de métricas, no un flujo operativo de inscripción.
+  Se ejecutó dos veces con claves estables y conservó un curso, dos ediciones y los conteos 10/5.
+- Listado de ediciones: enero finalizado con diez confirmados, febrero con cinco solicitudes vinculadas
+  y cero confirmados. La consulta de demanda de enero mostró cero pendientes y diez confirmados;
+  febrero mostró cinco solicitudes. No se modificaron cursos ni datos capturados por el usuario.
+- Lectura independiente por SDK de la clasificación de una solicitud histórica: pendiente=false.
+
+28 pruebas unitarias pasaron, incluyendo periodos, edición sin duplicar curso, fechas/cupo/precio y
+preservación de filtros. Typegen, TypeScript directo y lint sin errores/advertencias. Las pruebas SQL
+`edition_period_flow.sql` y `individual_interest_flow.sql` pasaron y revirtieron sus registros:
+10/5, misma persona en meses distintos, jerarquía de conteo, idempotencia, revisión obsoleta,
+periodo bloqueado cuando hay vinculaciones, asignación incompatible y permisos.
+
+No se realizaron commit, push, despliegue ni ejecución de Jenkins. El portal mantiene fixtures y la
+autenticación sigue aplazada. El fixture queda documentado y nunca se ejecuta al arrancar ni desde CI.
+
+Build final correcto (38 páginas). El primer intento quedó esperando al worker de TypeScript; se
+interrumpió, se verificó TypeScript directamente y se repitió con el dev server detenido. El nuevo
+build terminó completo, sin omitir comprobaciones ni cambiar configuración. Se restauró `npm run dev`
+en loopback al finalizar. La clave secreta no aparece en los bundles de cliente revisados y
+`git diff --check` pasó.
+
+## 2026-12-15 — Programa inicial de enero 2027: cinco actividades de diez
+
+Se cargaron los datos proporcionados por el usuario en el DEV confirmado `igxhaubdnfdyfmogadkd`:
+Análisis de Precios Unitarios (4–8), Tablaroca (14,15,18,19,20), Reforma Fiscal 2027 (charla del 20),
+Integración de Expedientes y Propuestas Técnicas (18,20,22,25,26) y Formación de Auditores ISO
+14001:2015 (11,12, con el título completo original en catálogo). Cada una conserva un curso permanente
+y una edición institucional de enero en borrador. Plan mensual: cinco de diez actividades, 18 sesiones,
+70 horas. No se publicaron ofertas ni se alteraron registros de personas/intereses anteriores.
+
+El usuario aclaró: afiliado 1800 MXN y estudiante 1300 MXN finales; público 2300 MXN y, únicamente
+si solicita factura, 16% adicional (368), total 2668. Charla gratuita. Cupo máximo desconocido;
+mínimo cinco por curso y diez en charla. Se conservan máximos nulos en borradores/cancelaciones.
+Las tarifas guardan `tax_mode=invoice_optional` y tasa 16 solo en público, con impuesto fijo cero.
+Las otras tarifas no admiten impuestos adicionales. Cotización con centavos y cálculo entero.
+
+Sesiones individuales en `edition_sessions`, interpretadas con America/Mexico_City y persistidas UTC.
+Las fechas discontinuas no generan sesiones en días intermedios. Las tarifas se guardan por categoría,
+con IDs preservados en actualizaciones. La RPC de programa guarda edición, condiciones, tarifas y sesiones
+atómicamente, preserva idempotencia/revisión y rechaza traslapes dentro de la edición o datos incompatibles.
+No permite modificar sesiones de una edición con inscripciones, ni precios ya referenciados por ellas.
+No implementa aún reserva de aulas/instructor, publicación, solicitud operativa de factura ni pagos.
+
+Se añadieron responsable propuesto (nombre/rol/estado), ubicación pendiente, tipo curso/charla y entrega
+de temario. Antonio de Loera y Vega Guerrero se registran como propuestos, sin inventar perfiles de persona
+o instructor. Los demás responsables quedan pendientes y todas las ubicaciones por confirmar. Los
+temarios permanecen vacíos, con modalidad individual; no se mandaron mensajes, correos o documentos.
+
+Migraciones aplicadas tras sus dry runs:
+
+- `20261215000100_edition_program_sessions_prices.sql`.
+- `20261215000200_final_prices_invoice_tax.sql`.
+
+Fuente de datos revisable: `data/planning/january-2027.json`, con UUID estables de cursos, ediciones y sesiones.
+`scripts/prepare-january-plan.mjs` sincroniza el JSON con el SQL de carga sin acceso a BD.
+`supabase/planning/202701_initial_five_dev.sql` carga el lote en una transacción y reutiliza cursos por
+nombre normalizado. Se ejecutó dos veces y conservó cinco ediciones, 18 sesiones y 15 tarifas.
+La carga repetida no sobrescribe cambios posteriores de administración. No se ejecuta en arranque o CI.
+
+En administración se muestra avance del plan mensual, mínimo/cupo pendiente y detalle de programa,
+sesiones, horas, tarifas y condición de factura. El formulario permite revisar responsables provisionales,
+fechas de sesiones, tarifas y entrega individual de temario. Verificado en navegador:
+
+- Plan enero: cinco de diez actividades y cinco ediciones.
+- Tablaroca: cinco sesiones a las 16:30–20:30, fechas exactas, 20 horas, mínimo cinco, máximo pendiente.
+- Guardar sin alterar datos y recargar conservó IDs/sesiones, horarios y tarifas de Tablaroca.
+- Público 2300 sin factura / 2668 con factura; afiliado 1800 y estudiante 1300 finales.
+- Charla: una sesión de dos horas, mínimo diez, máximo pendiente, Vega Guerrero propuesto,
+  Salón de Usos Múltiples por confirmar y tres tarifas gratuitas.
+- Sin errores ni advertencias de consola observados. La pestaña del plan se dejó como resultado.
+
+32 pruebas unitarias pasaron. SQL `edition_program_flow.sql` verificó atomicidad, UTC/local, tarifas,
+IVA condicional, rechazo de impuesto fijo adicional, revisión obsoleta, idempotencia, traslapes y permisos;
+sus datos se revirtieron. Las suites SQL previas de intereses y periodos también pasaron tras ampliar
+el esquema. Lint, TypeScript y build final correctos (38 páginas). RLS y el acceso local DEV se mantienen.
+La clave secreta no aparece en los bundles de cliente revisados. No hubo commit, push, despliegue ni Jenkins.
+
+## 2026-12-15 — Catálogo del cliente e interés por edición en Supabase
+
+Se reemplazaron los datos de demostración de inicio, catálogo, detalle y calendario por lecturas
+de Supabase DEV. La oferta visible corresponde a las cinco actividades de enero de 2027, con
+18 sesiones. Se conservan tarifas finales de afiliado/estudiante, IVA opcional por factura para
+público general y charla gratuita. Sedes, facilitadores y cupos pendientes se muestran sin confirmar;
+el temario se compartirá individualmente. Las ediciones continúan en borrador y reciben interés,
+sin simular una aprobación ni habilitar inscripciones o reservas.
+
+La nueva RPC privada captura una solicitud individual con curso, mes y preferencia de edición
+derivados en servidor. La clave por formulario permite reintentos sin duplicados. Nombre y al menos
+un contacto son obligatorios; el formulario solicita intención de seguimiento y conserva valores
+ante errores, anuncia el resultado y dirige el foco al campo inválido o a la confirmación. Los
+identificadores de campos se separan por formulario para admitir varias ediciones en un detalle.
+No se registran consentimientos comerciales ni se inventa un aviso institucional.
+
+Las coincidencias de contacto quedan pendientes en `/admin/solicitudes/portal`. Administración
+selecciona explícitamente una identidad existente o confirma otra persona con contacto compartido.
+El portal devuelve la misma confirmación para ambos casos y nunca expone coincidencias ni IDs de
+personas. Resolver una consulta repetida reutiliza el interés abierto del mismo curso y periodo.
+La preferencia por una edición no modifica una asignación previa a otra edición del mismo periodo.
+
+El dashboard ahora consulta oferta, sesiones, demanda de enero y pendientes de revisión reales.
+Los cambios a cursos/ediciones revalidan también las pantallas del cliente. Se retiró el expediente
+ficticio `/mi-inscripcion/demo` (404); las páginas de seguimiento y empresas explican su alcance actual.
+
+Se aplicaron a DEV `igxhaubdnfdyfmogadkd` las migraciones `20261215000300` y `20261215000400`,
+con archivo reversible y habilitación explícita de interés. Las ediciones privadas, canceladas,
+archivadas o sin habilitar no aceptan capturas. RLS y las restricciones del prototipo local siguen
+activas; las RPC y la bandeja solo se consultan mediante servidor con `service_role`. Autenticación
+y autorización continúan pendientes y no se expuso el prototipo a Internet.
+
+El usuario confirmó retirar también Excel y FASAR. `202701_portal_launch_dev.sql` archivó los cinco
+cursos antiguos y sus solicitudes/ediciones; se conservaron los contactos reales y todo el historial,
+incluidas las órdenes e inscripciones ficticias antiguas. Los registros archivados se excluyen de
+listados, opciones, búsquedas y métricas operativas. No hubo borrado físico ni recarga de fixtures.
+
+Verificación: 34 pruebas unitarias y las cuatro suites SQL (intereses, periodos, programa y portal)
+pasaron; las suites SQL revirtieron sus datos. En navegador, Tablaroca conservó cinco sesiones,
+horarios 16:30–20:30, tarifas acordadas, mínimo cinco y máximo pendiente. Se envió una solicitud
+ficticia desde el cliente y se observó en administración con enero de 2027 y conteo 1. Un segundo
+envío del mismo contacto llegó a la bandeja privada y se resolvió sin duplicar persona/interés.
+La validación conservó los datos y enfocó el campo pendiente; el éxito recibió el foco. Sin errores
+o advertencias de consola observados. `retire_portal_browser_check.sql` archivó exclusivamente esa
+verificación: quedaron cinco cursos y cinco ediciones reales visibles, cero intereses de prueba y
+cero contactos pendientes. TypeScript, lint y compilación de producción correctos.
+
+La revisión final del navegador mostró cinco actividades, 18 sesiones y cero intereses de prueba.
+Los 20 bundles del cliente revisados no contienen credenciales secretas.
+No hubo envíos, cobros, altas de inscripciones, commit, push, despliegue ni ejecución de Jenkins.
+
+## 2026-12-15 — Diseño institucional, layout y calendario funcional
+
+Se aplicó la skill actualizada `.agents/skills/frontend-design/SKILL.md` sobre el proyecto existente.
+Se revisaron Git, dependencias, documentación de continuidad, estilos, componentes y el dashboard
+Figma `2:348`, incluido su contexto de diseño y sus dos interacciones hover. La referencia conserva
+Inter y la paleta institucional; los indicadores ficticios de Figma no se trasladaron a la aplicación.
+
+Se identificó `public/ICIC.jpg`: JPEG oficial de 353 × 143 px, opaco y sin variantes transparentes.
+`InstitutionalLogo` centraliza su uso mediante `next/image`, sin cambiar el archivo, sus colores ni
+proporciones. El sidebar lo presenta sobre blanco y mantiene la identidad en el header móvil;
+el portal público comparte el mismo recurso. Se ajustó la carga del logo a su ubicación visible inicial.
+
+El sistema visual centraliza superficies, estados, texto, foco, espaciado, radios, controles, capas y
+movimiento. Se conservaron las primitivas propias con Radix/CVA y los iconos Lucide: no se instaló
+shadcn/ui ni una biblioteca de calendario. Inter reemplaza la fuente anterior mediante `next/font`.
+La navegación conserva sus módulos, añade breadcrumbs y mantiene un diálogo móvil con foco inicial,
+cierre con Escape, retorno al disparador y restauración del scroll. La sección activa sigue identificada.
+
+El dashboard consulta el periodo elegido, ediciones y demanda reales, metas del plan, responsables,
+sedes/cupos por confirmar, sesiones y solicitudes del portal. La tabla distingue interesados,
+preinscritos y confirmados y adapta su presentación móvil. Los estados vacíos no simulan actividad.
+El repositorio evita presentar como completos los resúmenes que excedan sus límites de consulta.
+
+Los calendarios administrativo y público comparten cuadrícula mensual, salto por mes, anterior/siguiente,
+Hoy, filtro por capacitación, detalle diario y vista Agenda. El portal conserva exclusivamente sus
+enlaces y oferta permitida. El modelo usa America/Mexico_City y convierte los límites del mes a UTC,
+incluyendo offsets históricos. La lectura del reloj usa `await io()` conforme a los requisitos de
+Partial Prefetching en la documentación instalada de Next.js 16.5. No se desactivó esta configuración.
+
+Se revisaron dashboard y calendario a 375, 768, 1280 y 1440 px: sin desbordamiento horizontal,
+logo cargado y navegación adaptada. El menú móvil se probó con teclado y Escape. El calendario mostró
+18 sesiones en 15 días; el 20 de enero reunió tres sesiones. El filtro Tablaroca conservó cinco sesiones
+y sus horarios 16:30–20:30, el avance a febrero mostró cero sesiones, y el regreso a enero restauró
+la consulta. Las flechas movieron selección y foco entre fechas; Agenda mostró las 18 sesiones.
+El calendario público no presentó enlaces administrativos. Se corrigió el aviso de carga diferida del logo.
+
+37 pruebas unitarias pasaron, incluidas fechas, años bisiestos, cambios de mes y límites de zona horaria.
+`next typegen`, TypeScript, lint y compilación de producción se ejecutaron correctamente durante la validación.
+Se comprobaron contrastes base entre 5.91:1 y 14.20:1 para las combinaciones principales.
+La implementación y los límites se describen en `docs/DISENO_FRONTEND.md`.
+
+No hubo altas de registros de negocio, cambios de esquema ni implementación de autenticación/autorización.
+Se conservaron RLS y las restricciones locales del prototipo. Sin commit, push, despliegue o Jenkins.
+
+Comprobación final: el botón Hoy volvió al 15 de diciembre de 2026 incluso después de mover la selección
+al día 16 dentro del mismo mes. El filtro del dashboard mostró febrero sin ediciones ni meta inventada,
+y restauró enero con cinco de diez ediciones, 18 sesiones y 70 horas. La consola de las rutas revisadas
+quedó sin errores o advertencias. Los 23 bundles de cliente de la compilación final no contienen
+credenciales secretas. Se restauró el viewport del navegador y el servidor quedó activo en loopback.
+
+
+## Rediseño visual independiente — diciembre de 2026
+
+Se aplicó la versión actualizada de frontend-design, sin consultar los prototipos anteriores de
+Figma. La composición usa sidebar claro por tareas, header compacto, tipografía Inter, superficies
+neutras y rojo institucional contenido. Se reutiliza public/ICIC.jpg mediante InstitutionalLogo.
+
+El dashboard pasó a una tabla operativa de ediciones con métricas compactas, vistas de Programación
+y Demanda por curso y columna secundaria de planeación, pendientes y sesiones. Cursos y Ediciones
+integran filtros, tablas, acciones y paginación. Solicitudes presenta un resumen dividido entre
+catálogo y temas externos y una tabla individual. Los formularios comparten ancho de lectura,
+secciones y controles; se conservan sus acciones y validaciones. El calendario real mantiene Mes,
+Agenda y filtros con estilos adaptados a las superficies claras. El catálogo público conserva su
+shell independiente y comparte identidad. Los módulos aún pendientes se identifican en navegación.
+
+La segunda pasada visual corrigió desbordamiento del selector de periodo en móvil, densidad de
+filas, metadatos redundantes y alineación/anchura de filtros. El dashboard se verificó a 320, 375,
+768, 1280 y 1440 px sin desbordamiento horizontal de página. Se revisaron también catálogo,
+ediciones, solicitudes, calendario/agenda, portal y formulario en los tamaños pertinentes.
+Las tablas anchas conservan desplazamiento interno identificado y accesible por teclado.
+La validación de curso vacío conservó la categoría capturada, mostró errores y enfocó course-title,
+sin persistir un curso. El menú móvil cerró con Escape y restauró foco y scroll.
+
+Enero sigue mostrando cinco ediciones y 18 sesiones reales. El filtro Tablaroca muestra cinco
+sesiones y sus horarios. Las vistas de Programación y Demanda funcionan; febrero muestra cero
+ediciones y ausencia de meta configurada. Se restauró enero y el viewport habitual al terminar.
+La consola de la revisión final no mostró errores ni advertencias.
+
+Validaciones locales completadas: next typegen → npm run lint → tsc --noEmit → npm run build,
+todas con salida correcta. npm test: 37 pruebas aprobadas. La compilación generó 33 páginas.
+git diff --check terminó con código 0 (avisos de conversión LF/CRLF del repositorio).
+El contraste comprobado de texto y estados principales va de 4.79:1 a 14.98:1; el borde de
+control alcanza 3.12:1 sobre blanco. Esto no constituye una auditoría completa de accesibilidad.
+Los 23 bundles JavaScript de cliente no contienen la clave privilegiada configurada.
+
+No se cambiaron servicios, esquema, tarifas, reglas de negocio, configuración ni controles de
+seguridad en este hito visual. Autenticación y autorización siguen aplazadas. No hubo registros
+de negocio ni mensajes externos durante las pruebas, migraciones, commit, push, despliegue o
+ejecución de Jenkins. El servidor de desarrollo quedó en http://127.0.0.1:3000.
+El detalle de componentes y límites se actualizó en docs/DISENO_FRONTEND.md.
+
+
+## 17 de diciembre de 2026 — Borrado definitivo de cursos sin relaciones
+
+Se agregó /admin/cursos/[id]/eliminar, accesible desde la papelera del listado y
+«Revisar y eliminar curso» en la edición. La revisión identifica título, fecha/hora de alta
+en Aguascalientes, UUID, slug y estado. Incluye conteos sin excluir archivados: ediciones,
+sesiones, tarifas, intereses, ofertas, órdenes, inscripciones, pagos, solicitudes del portal
+y auditoría. Cualquier relación bloquea la eliminación. No se borran personas ni hijos.
+
+La confirmación exige ELIMINAR y aceptación expresa. La Server Action comprueba nuevamente
+el contexto local/DEV y Origin, valida el comando y llama a la RPC del servidor. La transacción
+bloquea el curso con FOR UPDATE, comprueba revisión y relaciones, elimina exactamente ese UUID
+sin CASCADE y conserva una constancia mínima en audit_events. Las FK abortan relaciones no
+contempladas; los errores no producen una confirmación de éxito. Se invalidan las vistas afectadas.
+La función y su revisión solo tienen EXECUTE para service_role; RLS permanece intacto.
+No se implementó autenticación/autorización ni se modificó infraestructura.
+
+La migración 20261217000100_safe_course_deletion.sql se revisó con dry-run y se aplicó
+únicamente al DEV confirmado igxhaubdnfdyfmogadkd. No elimina datos al aplicarse.
+
+Se identificaron dos cursos con el mismo nombre de Formación de Auditores ISO 14001.
+El usuario confirmó expresamente el borrado de 1605a8f9-4434-4c5f-9867-5ed1304e4810,
+creado el 17/12/2026 a las 12:11 (Aguascalientes), inactivo y con todos los conteos en cero.
+Se eliminó mediante el nuevo formulario del navegador; el listado confirmó el resultado.
+Una lectura posterior de Supabase verificó su ausencia y una única constancia de auditoría.
+El curso original 1bbfd01f-89a5-4312-9e7a-83cf6c415298 se conserva activo, con su edición,
+dos sesiones y tres tarifas. Su eliminación se probó como bloqueada sin intentar borrarlo.
+
+Validación: 39 pruebas unitarias aprobadas. Pruebas SQL con ROLLBACK aprobadas: permisos,
+confirmación, revisión obsoleta, relación añadida después de revisar, hijos/ediciones archivadas,
+interés archivado, FK adicional, atomicidad, repetición del borrado y conservación de un curso
+homónimo y una persona. La primera ejecución del ensayo detectó que PostgreSQL no permite
+una FK desde tabla temporal a tabla persistente; se corrigió el fixture transaccional y se repitió
+correctamente. Se comprobó que no quedó su tabla de prueba ni personas/cursos temporales.
+
+Revisión visual a 320, 375, 768, 1280 y 1440 px, sin desbordamiento horizontal de página.
+Se comprobaron foco, estado disabled, ambas condiciones para habilitar el botón, estado pendiente,
+bloqueo por relaciones, navegación y éxito real del flujo. La segunda pasada revisó controles
+móviles, el catálogo posterior y sus acciones visibles. Consola sin errores/advertencias.
+
+Pipeline final: next typegen → npm run lint → tsc --noEmit → npm run build, correcto.
+Compilación de 34 páginas, incluida la ruta dinámica de eliminación. Sin commit, push,
+despliegue o ejecución de Jenkins. El prototipo mantiene su acceso exclusivo por loopback.
+
+
+## 17 de diciembre de 2026 — Generador de sesiones y ampliación de enero
+
+Se agregó SessionGenerator dentro de ProgramEditor, reutilizando componentes, tokens y el modelo
+de calendario existentes. Permite rango inclusivo con días de la semana o selección múltiple de
+fechas en el calendario del periodo. Se captura una hora inicial/final común. El generador valida
+fechas, orden de horas, periodo y máximo de 100 sesiones; añade sin sustituir identidades,
+omite duplicados exactos y aborta el lote si hay traslapes o filas incompletas. Las filas siguen
+siendo editables y las fechas de la edición se amplían cuando hace falta. No guarda ni publica
+por generar: la persistencia sigue utilizando el formulario, servicio y RPC existentes.
+
+Tras confirmar el usuario enero de 2027, IVA opcional de 16% solo para público con factura,
+precios finales para afiliado/estudiante, mínimos 5/10 y campos pendientes, se cargaron:
+Valuación Inmobiliaria (18–22, 16–20, presencial); AutoCAD y Civil 3D Nivel 1
+(25–29, 09–14, virtual/Zoom); Arranca tu Emprendimiento con IA (20, 16:30–18:30,
+presencial, sin costo); BIM Essentials (18–22, 16–20, virtual/Zoom).
+Instructor, ubicación/enlace y cupo máximo siguen por confirmar. Los temarios se entregan
+individualmente. Todos son borradores habilitados para registrar interés, sin inscripción
+confirmada ni aprobación/publicación operativa.
+
+Datos canónicos adicionales en data/planning/january-2027-additional.json; carga atómica con
+UUID estables en supabase/planning/202701_additional_four_dev.sql. Se usan las RPC de programación
+ya instaladas. Un reintento no modifica otro curso/edición ni vuelve a habilitar una oferta retirada.
+No hubo migración de esquema. Solo se cargaron estas cuatro actividades en el DEV autorizado.
+Los datos existentes y la edición adicional de Automatización de Tareas Administrativas con IA
+capturada por el usuario se conservaron.
+
+Se verificaron en Supabase los horarios locales frente a UTC, modalidades, mínimos, tarifas
+incluido Estudiante $4,582.50 para AutoCAD/Civil, IVA por factura y campos pendientes.
+La oferta del portal suma nueve actividades, 34 sesiones y 137 horas; el calendario administrativo
+incluye además la otra edición del usuario y muestra diez ediciones/39 sesiones.
+
+43 pruebas unitarias aprobadas. Pruebas nuevas: rangos, días hábiles, fechas salteadas, bisiestos,
+errores de fechas/horas/periodo, límite de sesiones, conservación de IDs, duplicados, traslapes
+y validación del lote adicional. El JSON canónico coincide con el payload SQL.
+Pipeline next typegen → lint → tsc --noEmit → build completado correctamente; 34 páginas generadas.
+git diff --check correcto.
+
+Navegador: se generaron cinco sesiones continuas con ampliación de fechas, luego el ejemplo
+14,15,18,19,20 a las 16:30–20:30; no se guardó ninguna edición de prueba. En una edición real
+se verificó que regenerar conserva los IDs y no duplica, y que un horario superpuesto se rechaza.
+Revisión visual a 320,375,768,1280 y1440 px sin desbordamiento horizontal de página.
+Se revisaron calendario multiselección, controles móviles, foco, feedback y edición individual.
+La segunda pasada corrigió textos singulares y verificó el detalle público de AutoCAD/Civil:
+cinco sesiones 09–14, Zoom por confirmar y total público con factura $6,107.40.
+
+Durante la primera revisión de un detalle público, Turbopack abortó con un panic interno
+de referencia de tarea faltante. Se eliminó exclusivamente .next/dev (caché generada, con ruta
+verificada dentro del workspace), se compiló producción y se reinició el servidor en loopback.
+El detalle y la revisión final cargaron correctamente, con consola sin errores/advertencias.
+No se cambió la versión de Next, configuración, Jenkins, seguridad, RLS, auth o servicios externos.
+Sin envíos a personas, commit, push o despliegue.
+
+
+## 17 de diciembre de 2026 — Coherencia de estado del catálogo y bloqueo de borrado
+
+Se investigó el reporte de Tablaroca que parecía seguir activo tras guardar Inactivo.
+La lectura directa de Supabase confirmó active=false para 0edc34b5-ac0b-4ec3-a5f5-3c468819d6a9.
+La edición a03c79b3-0f8d-42c1-9fa4-ce754387c479 conserva status=borrador. Son estados distintos.
+La revisión encontró una edición, cinco sesiones, tres tarifas, un interés y dos solicitudes
+del portal (conteos de todos los estados, incluidos archivados); por eso can_delete=false.
+
+Se corrigió el mensaje que remitía repetidamente a desactivar: ahora reconoce cuando el curso
+ya está inactivo y explica que las relaciones bloquean el borrado. Incluye enlaces a las ediciones,
+solicitudes y ficha sin sugerir que volver a desactivarlo habilita eliminar.
+
+Las mutaciones de curso comparten revalidateCourseViews: invalidan el layout /admin existente,
+incluidas sus páginas dinámicas y selectores, y las vistas públicas relacionadas. Antes la
+actualización invalidaba solo una parte de esas rutas. CourseForm se identifica por UUID y
+revisión para renovar sus valores controlados cuando cambia la versión recibida del servidor.
+
+La hidratación de ediciones incorpora course_active desde la tabla courses, preservando false
+con ?? y usando null para un curso no disponible. El listado, filtro, detalle y formulario
+distinguen Catálogo: Inactivo de Estado de edición: Borrador. El detalle permite acceder al
+editor correcto del estado del catálogo. No cambia el estado de la edición al desactivar un curso.
+
+Navegador: se consultó la revisión, se abrió la ficha con Inactivo seleccionado y se guardó
+manteniendo ese mismo estado. El catálogo mostró Inactivo; se regresó sin recarga manual a la
+revisión y a la edición, que conservaron el estado correcto. El borrado permaneció bloqueado,
+sin botón de confirmación. Se volvió a la ficha y el selector conservó false.
+El portal mostró ocho actividades y ninguna tarjeta de Tablaroca.
+Revisión a 375,768,1280 y1440 px sin desbordamiento de página. Segunda pasada visual de la
+explicación y sus enlaces. Consola de la comprobación final sin errores/advertencias.
+
+43 pruebas existentes aprobadas, incluida persistencia de active=false y protecciones de borrado.
+next typegen → npm run lint → tsc --noEmit → npm run build: correctos. Se generaron 34 páginas.
+git diff --check correcto. Servidor restaurado en 127.0.0.1:3000; vista de revisión verificada
+después de compilar. No se borró ningún dato, ni se reactivó Tablaroca, ni se aplicaron migraciones.
+Se mantienen seguridad local/DEV, RLS y autenticación/autorización aplazadas. Sin despliegue o Jenkins.

@@ -5,12 +5,13 @@ import { usePathname } from "next/navigation";
 import { BookOpen, FlaskConical, ArrowUpRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { InstitutionalLogo } from "@/components/institutional-logo";
 
 const links = [
   { href: "/cursos", label: "Capacitaciones" },
   { href: "/calendario", label: "Calendario" },
   { href: "/empresas", label: "Empresas" },
-  { href: "/mi-inscripcion", label: "Mi inscripción" },
+  { href: "/solicitudes", label: "Registrar interés" },
 ];
 export function PublicShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -24,47 +25,51 @@ export function PublicShell({ children }: { children: ReactNode }) {
       </a>
       <div className="border-b border-amber-200/60 bg-amber-50 px-5 py-2 text-center text-xs leading-5 text-amber-900">
         <FlaskConical className="mr-1.5 inline size-3.5" aria-hidden="true" />
-        Prototipo local · Cursos, precios y registros de demostración
+        Prototipo local · Oferta planeada y registro de interés
       </div>
-      <header className="mx-auto flex w-full max-w-7xl flex-col justify-between gap-5 px-5 py-7 sm:px-8 lg:flex-row lg:items-center lg:py-9">
-        <Link
-          href="/cursos"
-          className="w-fit text-xl font-semibold tracking-tight text-primary"
-        >
-          ICIC <span className="mx-1 font-normal text-muted">/</span>{" "}
-          Aguascalientes
-        </Link>
-        <nav aria-label="Navegación del portal">
-          <ul className="flex flex-wrap gap-x-5 gap-y-3 text-sm">
-            {links.map((link) => {
-              const active =
-                (pathname === "/" && link.href === "/cursos") ||
-                pathname === link.href ||
-                pathname.startsWith(link.href + "/");
-              return (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "border-b-2 pb-1.5 transition-colors hover:text-primary",
-                      active
-                        ? "border-primary font-medium text-primary"
-                        : "border-transparent text-foreground",
-                    )}
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
+      <header className="border-b border-border bg-card">
+        <div className="mx-auto flex w-full max-w-7xl flex-col justify-between gap-5 px-5 py-5 sm:px-8 lg:flex-row lg:items-center">
+          <Link href="/cursos" className="flex w-fit items-center gap-4">
+            <InstitutionalLogo className="logo-portal" alt="ICIC" />
+            <span className="border-l border-border pl-4 text-sm font-semibold text-foreground">
+              Capacitación
+              <span className="mt-1 block text-xs font-normal text-muted">
+                Aguascalientes
+              </span>
+            </span>
+          </Link>
+          <nav aria-label="Navegación del portal">
+            <ul className="flex flex-wrap gap-x-5 gap-y-3 text-sm">
+              {links.map((link) => {
+                const active =
+                  (pathname === "/" && link.href === "/cursos") ||
+                  pathname === link.href ||
+                  pathname.startsWith(link.href + "/");
+                return (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "border-b-2 pb-1.5 transition-colors hover:text-primary",
+                        active
+                          ? "border-primary font-medium text-primary"
+                          : "border-transparent text-foreground",
+                      )}
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        </div>
       </header>
       <main
         id="contenido-publico"
         tabIndex={-1}
-        className="mx-auto w-full max-w-7xl flex-1 space-y-7 px-5 pb-14 outline-none sm:px-8"
+        className="mx-auto w-full max-w-7xl flex-1 space-y-7 px-5 pt-7 pb-14 outline-none sm:px-8"
       >
         {children}
       </main>
@@ -92,7 +97,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
               <ArrowUpRight className="size-4" aria-hidden="true" />
             </Link>
             <p className="mt-3 text-xs text-muted">
-              Demostración sin envíos ni registros reales.
+              Las solicitudes de interés se guardan para su seguimiento.
             </p>
           </div>
         </div>

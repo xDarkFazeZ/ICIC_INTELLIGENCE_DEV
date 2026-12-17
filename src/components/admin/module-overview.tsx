@@ -26,17 +26,15 @@ export function ModuleOverview({ slug }: { slug: AdminSlug }) {
           </Badge>
         }
       />
-      <Card className="flex min-h-72 flex-col items-center justify-center text-center">
-        <div className="mb-5 rounded-xl bg-background p-4">
-          <Icon className="size-7 text-info" aria-hidden="true" />
-        </div>
-        <h2 className="text-xl font-semibold">
-          El espacio de {item.title.toLocaleLowerCase("es-MX")} está listo
+      <Card className="max-w-3xl">
+        <Icon className="mb-4 size-5 text-muted" aria-hidden="true" />
+        <h2 className="text-lg font-semibold">
+          Este módulo está en preparación
         </h2>
         <p className="mt-3 max-w-xl text-sm leading-6 text-muted">
-          Esta primera versión permite recorrer el panel. La captura, consulta y
-          persistencia de registros de este módulo se incorporarán en la
-          siguiente etapa.
+          La captura y consulta de este módulo todavía no están disponibles.
+          Puedes continuar trabajando en cursos, ediciones, solicitudes y
+          calendario.
         </p>
         <Button asChild variant="outline" className="mt-5">
           <Link href="/admin/dashboard">

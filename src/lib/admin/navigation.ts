@@ -14,7 +14,7 @@ export const adminModules = [
     title: "Dashboard",
     group: "Inicio",
     description: "Una vista general de la operación de capacitación.",
-    scope: "Resumen de demostración",
+    scope: "Resumen mensual de planeación, demanda y solicitudes del sistema.",
     features: ["Indicadores", "Pendientes", "Actividad"],
     related: ["demanda", "planeacion"],
   },
@@ -117,6 +117,20 @@ export const adminModules = [
     related: ["planeacion", "calendario", "demanda"],
   },
   {
+    slug: "ediciones",
+    title: "Ediciones de cursos",
+    group: "Gestión de capacitación",
+    description: "Grupos y condiciones del mismo curso por periodo.",
+    scope:
+      "Planeación y registro histórico de ediciones, con demanda por mes solicitado.",
+    features: [
+      "Grupos por curso",
+      "Periodos y cupos",
+      "Historial de ediciones",
+    ],
+    related: ["cursos", "solicitudes", "planeacion"],
+  },
+  {
     slug: "inscripciones",
     title: "Inscripciones",
     group: "Operación",
@@ -198,3 +212,12 @@ export function getAdminModule(slug: string) {
 export function adminHref(slug: string) {
   return `/admin/${slug}`;
 }
+
+// This is availability of implemented workflows, never an authorization rule.
+export const operationalModules = new Set<string>([
+  "dashboard",
+  "cursos",
+  "ediciones",
+  "solicitudes",
+  "calendario",
+]);

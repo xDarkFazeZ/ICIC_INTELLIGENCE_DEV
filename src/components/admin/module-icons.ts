@@ -24,6 +24,7 @@ export const moduleIcons = {
   planeacion: CalendarRange,
   calendario: CalendarDays,
   cursos: BookOpen,
+  ediciones: CalendarRange,
   inscripciones: ClipboardList,
   pagos: Wallet,
   asistencia: UserCheck,

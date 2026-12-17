@@ -6,7 +6,7 @@ export function Badge({ className, ...props }: ComponentProps<"span">) {
     <span
       data-slot="badge"
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-md bg-background px-2.5 py-1 text-xs font-medium text-muted",
+        "ui-badge inline-flex items-center gap-1.5 bg-surface-muted px-2 py-0.5 text-xs font-medium text-muted",
         className,
       )}
       {...props}

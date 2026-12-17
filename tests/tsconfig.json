@@ -1,0 +1,15 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "incremental": false,
+    "module": "CommonJS",
+    "moduleResolution": "Node",
+    "rootDir": "..",
+    "outDir": "../.next/unit-tests",
+    "plugins": [],
+    "types": ["node"]
+  },
+  "include": ["./*.test.ts"],
+  "exclude": ["../node_modules", "../.next"]
+}

@@ -6,18 +6,16 @@ export function PageHeading({
   action,
 }: {
   title: string;
-  description: string;
+  description?: string;
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-          {title}
-        </h1>
-        <p className="mt-2 text-sm leading-6 text-muted">{description}</p>
+    <div className="page-heading">
+      <div className="page-heading-copy">
+        <h1>{title}</h1>
+        {description && <p>{description}</p>}
       </div>
-      {action && <div className="self-start sm:self-auto">{action}</div>}
+      {action && <div className="page-heading-actions">{action}</div>}
     </div>
   );
 }
