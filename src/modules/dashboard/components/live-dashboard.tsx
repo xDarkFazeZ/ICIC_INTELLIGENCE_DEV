@@ -1,3 +1,10 @@
+import {
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from "@/components/ui/table";
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import { ArrowRight, Plus } from "lucide-react";
@@ -224,18 +231,18 @@ export async function LiveDashboard({
                   label={"Demanda por curso de " + periodLabel(month)}
                   className="operations-demand-table"
                 >
-                  <thead>
-                    <tr>
-                      <th>Curso</th>
-                      <th className="numeric">Interesados</th>
-                      <th className="numeric">Preinscritos</th>
-                      <th className="numeric">Confirmados</th>
-                    </tr>
-                  </thead>
-                  <tbody>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Curso</TableHead>
+                      <TableHead className="numeric">Interesados</TableHead>
+                      <TableHead className="numeric">Preinscritos</TableHead>
+                      <TableHead className="numeric">Confirmados</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
                     {demand.map((c) => (
-                      <tr key={c.course_id}>
-                        <td>
+                      <TableRow key={c.course_id}>
+                        <TableCell>
                           <Link
                             className="row-title"
                             href={
@@ -247,15 +254,19 @@ export async function LiveDashboard({
                           >
                             {c.title}
                           </Link>
-                        </td>
-                        <td className="numeric">{Number(c.people_count)}</td>
-                        <td className="numeric">
+                        </TableCell>
+                        <TableCell className="numeric">
+                          {Number(c.people_count)}
+                        </TableCell>
+                        <TableCell className="numeric">
                           {Number(c.preinscribed_count)}
-                        </td>
-                        <td className="numeric">{Number(c.confirmed_count)}</td>
-                      </tr>
+                        </TableCell>
+                        <TableCell className="numeric">
+                          {Number(c.confirmed_count)}
+                        </TableCell>
+                      </TableRow>
                     ))}
-                  </tbody>
+                  </TableBody>
                 </DataTable>
               ) : (
                 <div className="empty-state">
@@ -271,18 +282,18 @@ export async function LiveDashboard({
                 label={"Ediciones de " + periodLabel(month)}
                 className="operations-editions-table"
               >
-                <thead>
-                  <tr>
-                    <th>Capacitación</th>
-                    <th>Programación</th>
-                    <th>Estado</th>
-                    <th className="numeric">Cupo</th>
-                  </tr>
-                </thead>
-                <tbody>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Capacitación</TableHead>
+                    <TableHead>Programación</TableHead>
+                    <TableHead>Estado</TableHead>
+                    <TableHead className="numeric">Cupo</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {editions.map((e) => (
-                    <tr key={e.id}>
-                      <td>
+                    <TableRow key={e.id}>
+                      <TableCell>
                         <Link
                           className="row-title"
                           href={"/admin/ediciones/" + e.id}
@@ -293,8 +304,8 @@ export async function LiveDashboard({
                           {e.activity_type === "charla" ? "Charla" : "Curso"} ·{" "}
                           {e.label ?? "Edición sin nombre"}
                         </span>
-                      </td>
-                      <td>
+                      </TableCell>
+                      <TableCell>
                         <span className="whitespace-nowrap">
                           {shortDate(e.start_date)}
                           {e.end_date && e.end_date !== e.start_date
@@ -305,19 +316,19 @@ export async function LiveDashboard({
                           {e.sessions.length}{" "}
                           {e.sessions.length === 1 ? "sesión" : "sesiones"}
                         </span>
-                      </td>
-                      <td>
+                      </TableCell>
+                      <TableCell>
                         <StatusBadge status={e.status} />
-                      </td>
-                      <td className="numeric">
+                      </TableCell>
+                      <TableCell className="numeric">
                         {e.capacity ?? "Por definir"}
                         <span className="row-meta">
                           Mínimo {e.min_participants}
                         </span>
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
+                </TableBody>
               </DataTable>
             ) : (
               <div className="empty-state">

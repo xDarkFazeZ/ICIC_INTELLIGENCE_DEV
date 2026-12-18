@@ -1,5 +1,7 @@
 # ICIC Intelligence — Arquitectura y contexto de continuidad
 
+> Actualización de portadas, 18 de diciembre de 2026. El bucket público existente `course-images` se destina únicamente a fotografías autorizadas. El servidor local valida y recodifica WebP de 800 × 450 px. El curso permanente comparte `image_path` e `image_alt` entre ediciones. La migración requiere autorización antes de aplicarse en DEV. Google Drive continúa reservado a comprobantes privados. Véase [gestión de portadas](PORTADAS_CURSOS.md).
+
 **Versión de contexto:** 0.4.0 · 9 de diciembre de 2026  
 **Proyecto:** Sistema de Gestión e Inteligencia de Capacitación, ICIC–CMIC Delegación Aguascalientes.  
 **Estado:** Planeación e infraestructura inicial completadas; Jenkins build #4 exitoso. Siguiente hito: prototipo funcional local; autenticación/autorización aplazadas. Supabase concluido según el usuario; falta evidencia independiente del estado remoto de las tablas.

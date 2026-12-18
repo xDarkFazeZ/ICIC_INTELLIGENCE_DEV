@@ -1,5 +1,50 @@
 import test from "node:test";
+import sharp from "sharp";
+import { encodeCourseImage } from "../src/modules/courses/services/encode-image";
+import {
+  ownsImage,
+  imageAltSchema,
+} from "../src/modules/courses/schemas/image";
 import assert from "node:assert/strict";
+
+test("portada vinculada al UUID del curso y texto accesible", () => {
+  const id = crypto.randomUUID(),
+    path = id + "/" + crypto.randomUUID() + ".webp";
+  assert.ok(ownsImage(id, path));
+  assert.ok(!ownsImage(crypto.randomUUID(), path));
+  assert.ok(!ownsImage(id, path + "?x"));
+  assert.ok(!ownsImage(id, id + "/../" + path));
+  assert.ok(!imageAltSchema.safeParse(" ").success);
+  assert.ok(!imageAltSchema.safeParse("a".repeat(181)).success);
+});
+test("portada WebP de 800 × 450 sin metadatos privados y hasta 150 KiB", async () => {
+  const src = await sharp("public/portal/construccion.webp")
+    .resize(800, 450)
+    .webp({ quality: 96 })
+    .toBuffer();
+  const encoded = await encodeCourseImage(
+    new File([new Uint8Array(src)], "cover.webp", { type: "image/webp" }),
+  );
+  const meta = await sharp(encoded).metadata();
+  assert.deepEqual(
+    [meta.format, meta.width, meta.height, meta.exif],
+    ["webp", 800, 450, undefined],
+  );
+  assert.ok(encoded.length <= 150 * 1024);
+});
+test("rechaza WebP corrupto y dimensiones incorrectas", async () => {
+  const small = await sharp("public/portal/hero.webp")
+    .resize(80)
+    .webp()
+    .toBuffer();
+  for (const bytes of [new Uint8Array(small), new Uint8Array([1, 2])]) {
+    await assert.rejects(
+      encodeCourseImage(
+        new File([bytes], "cover.webp", { type: "image/webp" }),
+      ),
+    );
+  }
+});
 import {
   CourseService,
   courseRevision,

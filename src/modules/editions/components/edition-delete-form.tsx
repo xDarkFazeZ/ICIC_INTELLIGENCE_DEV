@@ -1,4 +1,5 @@
 "use client";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { LoaderCircle, Trash2 } from "lucide-react";
@@ -40,13 +41,14 @@ export function EditionDeleteForm({
           className="notice notice-error"
         >
           {state.message}{" "}
-          <button
+          <Button
             type="button"
+            variant="link"
             className="underline"
             onClick={() => window.location.reload()}
           >
             Volver a revisar
-          </button>
+          </Button>
         </div>
       )}
       <fieldset disabled={pending} className="min-w-0 space-y-4">
@@ -72,19 +74,21 @@ export function EditionDeleteForm({
           />
         </div>
         <label className="flex min-h-11 items-start gap-3 text-sm leading-6">
-          <input
+          <Checkbox
             className="mt-1 size-4 shrink-0 accent-danger"
-            type="checkbox"
             name="acknowledged"
             required
             checked={acknowledged}
-            onChange={(event) => setAcknowledged(event.target.checked)}
+            onCheckedChange={(checked) => setAcknowledged(checked === true)}
           />
-          Entiendo que se eliminarán definitivamente la edición y sus sesiones
-          y tarifas; no podré recuperarlas desde el sistema.
+          Entiendo que se eliminarán definitivamente la edición y sus sesiones y
+          tarifas; no podré recuperarlas desde el sistema.
         </label>
       </fieldset>
-      <p id="edition-delete-consequence" className="text-xs leading-5 text-muted">
+      <p
+        id="edition-delete-consequence"
+        className="text-xs leading-5 text-muted"
+      >
         El servidor volverá a comprobar la edición, su versión y sus relaciones.
         No se eliminarán solicitudes, personas, órdenes ni otros registros
         vinculados. Se conservará una constancia técnica del borrado.

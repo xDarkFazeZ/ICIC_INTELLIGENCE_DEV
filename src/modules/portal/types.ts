@@ -1,5 +1,7 @@
 import type { EditionPrice, EditionSession } from "../editions/types";
 export type PublicOffering = {
+  image_path?: string | null;
+  image_alt?: string | null;
   id: string;
   course_id: string;
   slug: string;

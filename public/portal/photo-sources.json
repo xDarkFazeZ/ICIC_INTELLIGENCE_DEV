@@ -1,0 +1,68 @@
+[
+  {
+    "name": "hero",
+    "page": "https://unsplash.com/photos/concrete-building-wxYumuhIDU8",
+    "image": "https://images.unsplash.com/photo-1484589594527-d2d21d42acde?mark=https%3A%2F%2Fimages.unsplash.com%2Fopengraph%2Flogo.png&mark-w=64&mark-align=top%2Cleft&mark-pad=50&h=630&w=1200&crop=faces%2Cedges&blend-w=1&blend=000000&blend-mode=normal&blend-alpha=10&auto=format&fit=crop&q=60&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0",
+    "author": "Adam Birkett",
+    "local": "/portal/hero.webp",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license",
+    "verifiedOn": "2026-12-18",
+    "bytes": 94456
+  },
+  {
+    "name": "planos",
+    "page": "https://unsplash.com/photos/architectural-blueprints-with-drafting-tools-Yn8D5B8C-eY",
+    "image": "https://images.unsplash.com/photo-1603901622056-0a5bee231395?mark=https%3A%2F%2Fimages.unsplash.com%2Fopengraph%2Flogo.png&mark-w=64&mark-align=top%2Cleft&mark-pad=50&h=630&w=1200&crop=faces%2Cedges&blend-w=1&blend=000000&blend-mode=normal&blend-alpha=10&auto=format&fit=crop&q=60&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0",
+    "author": "Lucas Kepner",
+    "local": "/portal/planos.webp",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license",
+    "verifiedOn": "2026-12-18",
+    "bytes": 102578
+  },
+  {
+    "name": "proyectos",
+    "page": "https://unsplash.com/photos/people-reviewing-architectural-blueprints-on-desk-3QzMBrvCeyQ",
+    "image": "https://images.unsplash.com/photo-1608303588026-884930af2559?mark=https%3A%2F%2Fimages.unsplash.com%2Fopengraph%2Flogo.png&mark-w=64&mark-align=top%2Cleft&mark-pad=50&h=630&w=1200&crop=faces%2Cedges&blend-w=1&blend=000000&blend-mode=normal&blend-alpha=10&auto=format&fit=crop&q=60&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0",
+    "author": "Pedro Miranda",
+    "local": "/portal/proyectos.webp",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license",
+    "verifiedOn": "2026-12-18",
+    "bytes": 140898
+  },
+  {
+    "name": "oficios",
+    "page": "https://unsplash.com/photos/woodworking-tools-and-blueprints-organized-on-a-dark-workshop-wall-HpWW5FDwq5M",
+    "image": "https://images.unsplash.com/photo-1779031242599-834f49bd1c2a?mark=https%3A%2F%2Fimages.unsplash.com%2Fopengraph%2Flogo.png&mark-w=64&mark-align=top%2Cleft&mark-pad=50&h=630&w=1200&crop=faces%2Cedges&blend-w=1&blend=000000&blend-mode=normal&blend-alpha=10&auto=format&fit=crop&q=60&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0",
+    "author": "Minh Đức",
+    "local": "/portal/oficios.webp",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license",
+    "verifiedOn": "2026-12-18",
+    "bytes": 64006
+  },
+  {
+    "name": "construccion",
+    "page": "https://unsplash.com/photos/a-construction-site-with-cranes-and-a-building-under-construction-jmWFNK7ZvbY",
+    "image": "https://images.unsplash.com/photo-1659427921734-d4590f1e099f?mark=https%3A%2F%2Fimages.unsplash.com%2Fopengraph%2Flogo.png&mark-w=64&mark-align=top%2Cleft&mark-pad=50&h=630&w=1200&crop=faces%2Cedges&blend-w=1&blend=000000&blend-mode=normal&blend-alpha=10&auto=format&fit=crop&q=60&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0",
+    "author": "Steffen Lemmerzahl",
+    "local": "/portal/construccion.webp",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license",
+    "verifiedOn": "2026-12-18",
+    "bytes": 242042
+  },
+  {
+    "name": "capacitacion",
+    "page": "https://unsplash.com/photos/crowd-of-people-sitting-on-chairs-inside-room-F2KRf_QfCqw",
+    "image": "https://images.unsplash.com/photo-1540575467063-178a50c2df87?mark=https%3A%2F%2Fimages.unsplash.com%2Fopengraph%2Flogo.png&mark-w=64&mark-align=top%2Cleft&mark-pad=50&h=630&w=1200&crop=faces%2Cedges&blend-w=1&blend=000000&blend-mode=normal&blend-alpha=10&auto=format&fit=crop&q=60&ixid=NHwxMjA3fDA&ixlib=rb-4.1.0",
+    "author": "Headway",
+    "local": "/portal/capacitacion.webp",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license",
+    "verifiedOn": "2026-12-18",
+    "bytes": 69552
+  }
+]

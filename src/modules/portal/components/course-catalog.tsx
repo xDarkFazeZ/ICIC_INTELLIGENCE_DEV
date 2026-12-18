@@ -1,154 +1,411 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
-import { ArrowRight, CalendarDays, Clock3, Search } from "lucide-react";
-import { Input, Select } from "@/components/ui/input";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useSearchParams } from "next/navigation";
+import {
+  Search,
+  X,
+  SlidersHorizontal,
+  ArrowRight,
+  ArrowUpRight,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { mxn } from "@/modules/editions/pricing";
-import { offeringDates, offeringHours } from "../format";
+import { Input, Select } from "@/components/ui/input";
+import {
+  Sheet,
+  SheetTrigger,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+  SheetClose,
+} from "@/components/ui/sheet";
+import { periodLabel } from "@/lib/period";
+import {
+  catalogParams,
+  readCatalogQuery,
+  emptyCatalogQuery,
+  type CatalogQuery,
+} from "../catalog-query";
+import { normalizeSearch, modalityLabel } from "../presentation";
+import { CourseCard } from "./course-card";
 import type { PublicOffering } from "../types";
-const normalize = (v: string) =>
-  v
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase();
+
 export function CourseCatalog({ offerings }: { offerings: PublicOffering[] }) {
-  const [query, setQuery] = useState("");
-  const [category, setCategory] = useState("");
-  const filtered = offerings.filter(
-    (o) =>
-      (!category || o.category === category) &&
-      normalize(o.title + " " + (o.description ?? "")).includes(
-        normalize(query),
-      ),
-  );
-  return (
-    <>
-      <section className="border-b border-border pb-8 pt-2">
-        <p className="text-xs font-medium text-muted">
-          ICIC Aguascalientes · Oferta planeada
-        </p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight">
-          Cursos y charlas
-        </h1>
-        <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">
-          Conoce las actividades que estamos preparando y registra tu interés.
-          El equipo dará seguimiento a tu solicitud.
-        </p>
-      </section>
-      <section className="space-y-5" aria-labelledby="oferta-title">
+  const params = useSearchParams();
+  const raw = readCatalogQuery(params);
+  const searchInput = useRef<HTMLInputElement>(null);
+  const appliedSearch = useRef(raw.q);
+  useEffect(() => {
+    if (appliedSearch.current !== raw.q && searchInput.current) {
+      searchInput.current.value = raw.q;
+      appliedSearch.current = raw.q;
+    }
+  }, [raw.q]);
+  const categories = [
+    ...new Set(
+      offerings
+        .map((item) => item.category)
+        .filter((item): item is string => !!item),
+    ),
+  ].sort((a, b) => a.localeCompare(b, "es-MX"));
+  const modalities = [
+    ...new Set(
+      offerings
+        .map((item) => item.modality)
+        .filter((item): item is string => !!item),
+    ),
+  ];
+  const months = [
+    ...new Set(offerings.map((item) => item.period_month.slice(0, 7))),
+  ].sort();
+  const filters: CatalogQuery = {
+    ...raw,
+    categoria: categories.includes(raw.categoria) ? raw.categoria : "",
+    modalidad: modalities.includes(raw.modalidad) ? raw.modalidad : "",
+    mes: months.includes(raw.mes) ? raw.mes : "",
+  };
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const results = useRef<HTMLHeadingElement>(null);
+  const filtered = offerings
+    .filter(
+      (item) =>
+        (!filters.categoria || item.category === filters.categoria) &&
+        (!filters.modalidad || item.modality === filters.modalidad) &&
+        (!filters.mes || item.period_month.slice(0, 7) === filters.mes) &&
+        normalizeSearch(
+          item.title +
+            " " +
+            (item.description ?? "") +
+            " " +
+            (item.category ?? ""),
+        ).includes(normalizeSearch(filters.q)),
+    )
+    .sort((a, b) =>
+      filters.orden === "nombre"
+        ? a.title.localeCompare(b.title, "es-MX")
+        : (a.sessions[0]?.starts_at ?? a.period_month).localeCompare(
+            b.sessions[0]?.starts_at ?? b.period_month,
+          ) || a.title.localeCompare(b.title, "es-MX"),
+    );
+  const count = [filters.categoria, filters.modalidad, filters.mes].filter(
+    Boolean,
+  ).length;
+  const currentQuery = catalogParams(filters).toString();
+  function update(patch: Partial<CatalogQuery>, focus = false) {
+    // History updates synchronously; router hooks can still reflect the previous event.
+    const next = {
+      ...readCatalogQuery(new URLSearchParams(window.location.search)),
+      ...patch,
+    };
+    if (patch.q !== undefined && searchInput.current) {
+      searchInput.current.value = next.q;
+      appliedSearch.current = next.q;
+    }
+    const query = catalogParams(next).toString();
+    window.history.pushState(
+      null,
+      "",
+      window.location.pathname + (query ? "?" + query : ""),
+    );
+    if (focus) {
+      results.current?.focus();
+      results.current?.scrollIntoView({ block: "start", behavior: "instant" });
+    }
+  }
+  function search(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const query = String(new FormData(event.currentTarget).get("q") ?? "")
+      .trim()
+      .slice(0, 160);
+    update({ q: query }, true);
+  }
+  function controls(prefix: string) {
+    return (
+      <div className="store-filter-fields">
         <div>
-          <h2 id="oferta-title" className="text-2xl font-semibold">
-            Próximas capacitaciones
-          </h2>
-          <p className="mt-2 text-sm text-muted">
-            El registro de interés no confirma un lugar. La apertura está sujeta
-            al grupo mínimo y a la confirmación de la actividad.
+          <label htmlFor={prefix + "category"}>Categoría</label>
+          <Select
+            id={prefix + "category"}
+            value={filters.categoria}
+            onChange={(event) => update({ categoria: event.target.value })}
+          >
+            <option value="">Todas las categorías</option>
+            {categories.map((item) => (
+              <option key={item}>{item}</option>
+            ))}
+          </Select>
+        </div>
+        <div>
+          <label htmlFor={prefix + "modality"}>Modalidad</label>
+          <Select
+            id={prefix + "modality"}
+            value={filters.modalidad}
+            onChange={(event) => update({ modalidad: event.target.value })}
+          >
+            <option value="">Todas las modalidades</option>
+            {modalities.map((item) => (
+              <option key={item} value={item}>
+                {modalityLabel(item)}
+              </option>
+            ))}
+          </Select>
+        </div>
+        <div>
+          <label htmlFor={prefix + "month"}>Mes</label>
+          <Select
+            id={prefix + "month"}
+            value={filters.mes}
+            onChange={(event) => update({ mes: event.target.value })}
+          >
+            <option value="">Todos los meses</option>
+            {months.map((item) => (
+              <option key={item} value={item}>
+                {periodLabel(item)}
+              </option>
+            ))}
+          </Select>
+        </div>
+        <div>
+          <label htmlFor={prefix + "order"}>Ordenar por</label>
+          <Select
+            id={prefix + "order"}
+            value={filters.orden}
+            onChange={(event) =>
+              update({
+                orden: event.target.value === "nombre" ? "nombre" : "fecha",
+              })
+            }
+          >
+            <option value="fecha">Fecha próxima</option>
+            <option value="nombre">Nombre del curso</option>
+          </Select>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
+      <section className="store-hero" aria-labelledby="store-hero-title">
+        <Image
+          src="/portal/construccion.webp"
+          alt=""
+          fill
+          preload
+          sizes="(min-width: 1440px) 1360px, 100vw"
+          className="store-hero-photo"
+        />
+        <div className="store-hero-content">
+          <p className="store-eyebrow">ICIC Aguascalientes</p>
+          <h1 id="store-hero-title">¿Qué quieres aprender?</h1>
+          <p className="store-hero-description">
+            Cursos y charlas para profesionales de la construcción.
           </p>
-        </div>
-        <div className="grid gap-3 rounded-xl border border-border bg-white p-4 sm:grid-cols-[1fr_240px]">
-          <div>
-            <label
-              htmlFor="buscar-curso"
-              className="mb-2 flex items-center gap-2 text-sm"
-            >
-              <Search className="size-4" aria-hidden="true" />
-              Buscar capacitación
+          <form
+            className="store-search"
+            role="search"
+            aria-label="Buscar capacitaciones"
+            action="/cursos"
+            method="get"
+            onSubmit={search}
+          >
+            <label htmlFor="store-search-input" className="sr-only">
+              Busca un curso, tema o herramienta
             </label>
+            <Search aria-hidden="true" />
             <Input
-              id="buscar-curso"
+              ref={searchInput}
+              id="store-search-input"
               type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Nombre del curso o charla"
+              name="q"
+              maxLength={160}
+              defaultValue={filters.q}
+              placeholder="Busca un curso o tema…"
+              autoComplete="off"
             />
-          </div>
-          <div>
-            <label htmlFor="categoria" className="mb-2 block text-sm">
-              Categoría
-            </label>
-            <Select
-              id="categoria"
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-            >
-              <option value="">Todas las categorías</option>
-              {[
-                ...new Set(
-                  offerings
-                    .map((o) => o.category)
-                    .filter((c): c is string => !!c),
-                ),
-              ].map((c) => (
-                <option key={c}>{c}</option>
-              ))}
-            </Select>
-          </div>
+            <Button type="submit">
+              Buscar
+              <ArrowRight aria-hidden="true" />
+            </Button>
+          </form>
         </div>
-        <p role="status" className="text-sm text-muted">
-          {filtered.length}{" "}
-          {filtered.length === 1
-            ? "actividad disponible para registrar interés"
-            : "actividades disponibles para registrar interés"}
-        </p>
-        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {filtered.map((o) => (
-            <article
-              key={o.id}
-              className="flex flex-col rounded-xl border border-border bg-card p-6"
-            >
-              <div className="mb-4 flex flex-wrap gap-2">
-                <Badge>
-                  {o.activity_type === "charla" ? "Charla" : "Curso"}
-                </Badge>
-                <Badge>En planeación · Registro de interés</Badge>
-              </div>
-              <h3 className="text-xl font-semibold">{o.title}</h3>
-              <p className="mt-3 flex-1 text-sm leading-6 text-muted">
-                {o.description}
-              </p>
-              <p className="mt-5 flex items-start gap-2 text-sm leading-6">
-                <CalendarDays
-                  className="mt-1 size-4 shrink-0"
-                  aria-hidden="true"
-                />
-                {offeringDates(o)}
-              </p>
-              <p className="mt-3 flex items-center gap-2 text-sm text-muted">
-                <Clock3 className="size-4" aria-hidden="true" />
-                {offeringHours(o)} horas ·{" "}
-                {o.modality ?? "Modalidad por confirmar"}
-              </p>
-              <p className="mt-4 font-semibold">
-                {o.prices.length
-                  ? Math.max(...o.prices.map((p) => Number(p.base_amount))) ===
-                    0
-                    ? "Sin costo"
-                    : "Desde " +
-                      mxn(
-                        Math.min(...o.prices.map((p) => Number(p.base_amount))),
-                      )
-                  : "Tarifas por confirmar"}
-              </p>
-              <Button asChild className="mt-5 w-full">
-                <Link
-                  href={"/cursos/" + o.slug}
-                  aria-label={"Ver detalles de " + o.title}
-                >
-                  Ver detalles
-                  <ArrowRight aria-hidden="true" />
-                </Link>
+        <span className="store-photo-caption">
+          Construcción · Imagen de referencia
+        </span>
+      </section>
+      <nav className="store-categories" aria-label="Categorías de capacitación">
+        <ul>
+          {["", ...categories].map((item) => (
+            <li key={item}>
+              <Button
+                type="button"
+                variant="ghost"
+                aria-pressed={filters.categoria === item}
+                onClick={() => update({ categoria: item })}
+              >
+                {item || "Todas"}
               </Button>
-            </article>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <section className="store-catalog" aria-labelledby="catalog-results">
+        <div className="store-catalog-heading">
+          <div>
+            <h2 id="catalog-results" ref={results} tabIndex={-1}>
+              {filters.q ? "Resultados de búsqueda" : "Cursos y charlas"}
+            </h2>
+          </div>
+          <SheetTrigger asChild>
+            <Button variant="outline" className="store-mobile-filters">
+              <SlidersHorizontal aria-hidden="true" />
+              Filtros{count ? " · " + count : ""}
+            </Button>
+          </SheetTrigger>
+        </div>
+        <div className="store-desktop-filters">{controls("desktop-")}</div>
+        <div className="store-results-line">
+          <p role="status">
+            {filtered.length}{" "}
+            {filtered.length === 1 ? "actividad" : "actividades"}
+            {filters.q ? " para «" + filters.q + "»" : ""}
+          </p>
+          <span>Oferta planeada · Registro de interés</span>
+        </div>
+        {(filters.q || count > 0) && (
+          <div className="store-active-filters" aria-label="Filtros activos">
+            {(
+              [
+                ["q", filters.q],
+                ["categoria", filters.categoria],
+                [
+                  "modalidad",
+                  filters.modalidad ? modalityLabel(filters.modalidad) : "",
+                ],
+                ["mes", filters.mes ? periodLabel(filters.mes) : ""],
+              ] as const
+            )
+              .filter(([, value]) => value)
+              .map(([key, value]) => (
+                <Button
+                  key={key}
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => update({ [key]: "" })}
+                  aria-label={"Quitar filtro: " + value}
+                >
+                  {value}
+                  <X aria-hidden="true" />
+                </Button>
+              ))}
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => update(emptyCatalogQuery)}
+            >
+              Limpiar filtros
+            </Button>
+          </div>
+        )}
+        <div className="store-course-grid">
+          {filtered.map((item, index) => (
+            <CourseCard
+              key={item.id}
+              offering={item}
+              eager={index === 0}
+              href={
+                "/cursos/" +
+                item.slug +
+                (currentQuery ? "?" + currentQuery : "") +
+                (offerings.some(
+                  (other) => other.slug === item.slug && other.id !== item.id,
+                )
+                  ? "#edicion-" + item.id
+                  : "")
+              }
+            />
           ))}
         </div>
         {!filtered.length && (
-          <p className="rounded-xl border border-dashed border-border p-8 text-center text-muted">
-            No encontramos actividades con esos filtros.
-          </p>
+          <div className="store-empty">
+            <Search aria-hidden="true" />
+            <h3>
+              {offerings.length
+                ? "No encontramos esa capacitación"
+                : "Estamos preparando la próxima oferta"}
+            </h3>
+            <p>
+              {offerings.length
+                ? "Prueba con otra palabra o ajusta los filtros para explorar las actividades disponibles."
+                : "Vuelve más adelante para conocer las actividades que podrás consultar."}
+            </p>
+            {offerings.length > 0 && (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => update(emptyCatalogQuery, true)}
+              >
+                Limpiar filtros
+              </Button>
+            )}
+          </div>
         )}
+        <p className="store-catalog-note">
+          El registro de interés no reserva un lugar. La apertura de cada
+          actividad está sujeta a confirmación.
+        </p>
       </section>
-    </>
+      <section className="store-business-banner">
+        <div>
+          <p className="store-eyebrow">Capacitación para empresas</p>
+          <h2>El siguiente paso también puede ser en equipo.</h2>
+          <p>Conoce las opciones de capacitación para tu empresa.</p>
+        </div>
+        <Button asChild variant="outline">
+          <Link href="/empresas">
+            Explorar opciones
+            <ArrowUpRight aria-hidden="true" />
+          </Link>
+        </Button>
+      </section>
+      <SheetContent
+        className="portal-filter-sheet"
+        side="right"
+        showCloseButton={false}
+      >
+        <SheetHeader className="p-0">
+          <div className="flex items-center justify-between gap-3">
+            <SheetTitle>Filtrar capacitaciones</SheetTitle>
+            <SheetClose asChild>
+              <Button variant="ghost" size="icon" aria-label="Cerrar filtros">
+                <X aria-hidden="true" />
+              </Button>
+            </SheetClose>
+          </div>
+          <SheetDescription>
+            Encuentra una actividad para tu próximo paso.
+          </SheetDescription>
+        </SheetHeader>
+        {controls("mobile-")}
+        <div className="store-filter-actions">
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => update(emptyCatalogQuery)}
+          >
+            Limpiar filtros
+          </Button>
+          <SheetClose asChild>
+            <Button type="button">
+              Ver {filtered.length}{" "}
+              {filtered.length === 1 ? "actividad" : "actividades"}
+            </Button>
+          </SheetClose>
+        </div>
+      </SheetContent>
+    </Sheet>
   );
 }

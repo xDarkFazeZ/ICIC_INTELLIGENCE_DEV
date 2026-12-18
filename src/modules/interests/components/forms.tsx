@@ -1,4 +1,5 @@
 "use client";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
@@ -196,12 +197,13 @@ export function CaptureInterestForm({
                   </label>
                   {!personId && (
                     <label className="flex min-h-11 items-start gap-3 text-sm leading-6">
-                      <input
+                      <Checkbox
                         className="mt-1 size-4 shrink-0"
-                        type="checkbox"
                         name="allow_shared_contact"
                         checked={shared}
-                        onChange={(e) => setShared(e.target.checked)}
+                        onCheckedChange={(checked) =>
+                          setShared(checked === true)
+                        }
                       />
                       Confirmé que es otra persona que comparte teléfono o
                       correo.

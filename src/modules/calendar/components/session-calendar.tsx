@@ -20,9 +20,10 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
+import { SessionMonthCalendar } from "./session-month-calendar";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { periodLabel, isMonth } from "@/lib/period";
-import { cn } from "@/lib/utils";
 import {
   addDays,
   dateKey,
@@ -137,6 +138,7 @@ export function SessionCalendar({
   const navigate = (url: string) =>
     startTransition(() => router.push(url, { scroll: false }));
   function selectDay(day: string, focus = false) {
+    if (!isMonth(day.slice(0, 7))) return;
     if (!day.startsWith(month)) {
       navigate(href(day.slice(0, 7), day));
       return;
@@ -158,21 +160,26 @@ export function SessionCalendar({
       next = days[Math.floor(days.indexOf(day) / 7) * 7];
     else if (event.key === "End")
       next = days[Math.floor(days.indexOf(day) / 7) * 7 + 6];
+    else if (event.key === "PageUp" || event.key === "PageDown") {
+      event.preventDefault();
+      const targetMonth = moveMonth(
+        day.slice(0, 7),
+        (event.key === "PageUp" ? -1 : 1) * (event.shiftKey ? 12 : 1),
+      );
+      if (isMonth(targetMonth)) {
+        const targetDays = monthDays(targetMonth).filter((date) =>
+          date.startsWith(targetMonth),
+        );
+        next =
+          targetDays[Math.min(Number(day.slice(8)) - 1, targetDays.length - 1)];
+      }
+    }
     if (next) {
       event.preventDefault();
       selectDay(next, true);
     }
   }
-  const weekdays = [
-    ["Lun", "Lunes"],
-    ["Mar", "Martes"],
-    ["Mié", "Miércoles"],
-    ["Jue", "Jueves"],
-    ["Vie", "Viernes"],
-    ["Sáb", "Sábado"],
-    ["Dom", "Domingo"],
-  ];
-  return (
+  const content = (
     <section
       className="session-calendar"
       aria-label="Calendario de sesiones"
@@ -219,28 +226,19 @@ export function SessionCalendar({
             Hoy
           </Button>
         </div>
-        <div
-          className="calendar-view-switch"
-          role="group"
+        <TabsList
           aria-label="Vista del calendario"
+          className="calendar-mode-tabs"
         >
-          <button
-            type="button"
-            aria-pressed={view === "month"}
-            onClick={() => setView("month")}
-          >
+          <TabsTrigger value="month">
             <LayoutGrid aria-hidden="true" />
             Mes
-          </button>
-          <button
-            type="button"
-            aria-pressed={view === "agenda"}
-            onClick={() => setView("agenda")}
-          >
+          </TabsTrigger>
+          <TabsTrigger value="agenda">
             <List aria-hidden="true" />
             Agenda
-          </button>
-        </div>
+          </TabsTrigger>
+        </TabsList>
       </div>
       <div className="calendar-filters">
         <form action={base} method="get" className="calendar-month-form">
@@ -293,116 +291,19 @@ export function SessionCalendar({
         <span>Hora de Aguascalientes</span>
       </div>
       {view === "month" ? (
-        <div className="calendar-workspace">
+        <TabsContent value="month" className="calendar-workspace">
           <div className="min-w-0">
-            <table className="calendar-grid" aria-labelledby="calendar-month">
-              <caption className="sr-only">
-                Calendario mensual. Selecciona un día para consultar sus
-                sesiones. Usa las flechas para cambiar de día.
-              </caption>
-              <thead>
-                <tr>
-                  {weekdays.map(([short, full]) => (
-                    <th key={full} scope="col">
-                      <abbr title={full}>{short}</abbr>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {Array.from({ length: days.length / 7 }, (_, week) => (
-                  <tr key={week}>
-                    {days.slice(week * 7, week * 7 + 7).map((day) => {
-                      const sessions = byDay.get(day) ?? [],
-                        inMonth = day.startsWith(month);
-                      return (
-                        <td
-                          key={day}
-                          className={cn(
-                            !inMonth && "calendar-other-month",
-                            selectedDay === day && "calendar-selected-day",
-                            day === today && "calendar-today",
-                          )}
-                        >
-                          <button
-                            type="button"
-                            ref={(el) => {
-                              buttons.current[day] = el;
-                            }}
-                            className="calendar-date-button"
-                            tabIndex={selectedDay === day ? 0 : -1}
-                            aria-pressed={selectedDay === day}
-                            aria-controls="calendar-day-details"
-                            aria-current={day === today ? "date" : undefined}
-                            aria-label={
-                              dayLabel(day) +
-                              "; " +
-                              sessions.length +
-                              (sessions.length === 1
-                                ? " sesión"
-                                : " sesiones") +
-                              (!inMonth ? "; cambiar a este mes" : "")
-                            }
-                            onClick={() => selectDay(day)}
-                            onKeyDown={(e) => onDateKey(e, day)}
-                          >
-                            <time dateTime={day}>{Number(day.slice(8))}</time>
-                            {sessions.length > 0 && (
-                              <span
-                                className="calendar-mobile-count"
-                                aria-hidden="true"
-                              >
-                                <span />
-                                {sessions.length}
-                              </span>
-                            )}
-                          </button>
-                          <div className="calendar-day-events">
-                            {sessions.slice(0, 2).map((e) => (
-                              <button
-                                key={e.id}
-                                type="button"
-                                tabIndex={-1}
-                                title={e.title}
-                                className={cn(
-                                  "calendar-event",
-                                  e.status === "cancelada" && "is-cancelled",
-                                )}
-                                aria-label={
-                                  e.title +
-                                  ", " +
-                                  timeLabel(e.starts_at) +
-                                  "; ver sesiones del día"
-                                }
-                                onClick={() => selectDay(day)}
-                              >
-                                <span className="calendar-event-time">
-                                  {timeLabel(e.starts_at)}
-                                </span>
-                                <span className="calendar-event-title">
-                                  {e.title}
-                                </span>
-                              </button>
-                            ))}
-                            {sessions.length > 2 && (
-                              <button
-                                type="button"
-                                tabIndex={-1}
-                                className="calendar-more"
-                                onClick={() => selectDay(day)}
-                              >
-                                +{sessions.length - 2}{" "}
-                                {sessions.length === 3 ? "sesión" : "sesiones"}
-                              </button>
-                            )}
-                          </div>
-                        </td>
-                      );
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <SessionMonthCalendar
+              month={month}
+              today={today}
+              selectedDay={selectedDay}
+              byDay={byDay}
+              selectDay={selectDay}
+              onDateKey={onDateKey}
+              registerButton={(day, element) => {
+                buttons.current[day] = element;
+              }}
+            />
             <p className="calendar-keyboard-help">
               Selecciona una fecha para consultar el detalle. Con teclado:
               flechas para cambiar de día; Inicio y Fin para recorrer la semana.
@@ -436,22 +337,23 @@ export function SessionCalendar({
                   <CalendarDays aria-hidden="true" />
                   <p>No hay sesiones este día.</p>
                   {filtered.length > 0 && (
-                    <button
+                    <Button
                       type="button"
+                      variant="link"
                       onClick={() =>
                         selectDay(dateKey(filtered[0].starts_at), true)
                       }
                     >
                       Ir al primer día con sesiones
-                    </button>
+                    </Button>
                   )}
                 </div>
               )}
             </div>
           </section>
-        </div>
+        </TabsContent>
       ) : (
-        <div className="calendar-agenda">
+        <TabsContent value="agenda" className="calendar-agenda">
           {[...byDay].map(([day, items]) => (
             <section key={day} className="calendar-agenda-day">
               <h3>{dayLabel(day)}</h3>
@@ -472,7 +374,7 @@ export function SessionCalendar({
               <p>No hay sesiones registradas para este mes y filtro.</p>
             </div>
           )}
-        </div>
+        </TabsContent>
       )}
       <p className="calendar-footnote">
         {administrative
@@ -480,5 +382,14 @@ export function SessionCalendar({
           : "Las actividades están sujetas a confirmación. Registra tu interés desde el detalle; no se reserva un lugar."}
       </p>
     </section>
+  );
+  return (
+    <Tabs
+      value={view}
+      onValueChange={(value) => setView(value as "month" | "agenda")}
+      className="gap-0"
+    >
+      {content}
+    </Tabs>
   );
 }

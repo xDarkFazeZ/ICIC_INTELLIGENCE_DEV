@@ -6,6 +6,7 @@ import { PageHeading } from "@/components/ui/page-heading";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { CourseForm } from "@/modules/courses/components/course-form";
+import { imageUrl } from "@/modules/courses/schemas/image";
 import { CourseLoading } from "@/modules/courses/components/course-loading";
 import { CourseProblem } from "@/modules/courses/components/course-problem";
 import { getCourseService } from "@/modules/courses/server/context";
@@ -55,6 +56,10 @@ async function EditCourseContent({
       <CourseForm
         key={course.id + ":" + courseRevision(course)}
         mode="edit"
+        initialImage={{
+          src: imageUrl(course.id, course.image_path),
+          alt: course.image_alt ?? "",
+        }}
         action={action}
         initialValues={{
           title: course.title,

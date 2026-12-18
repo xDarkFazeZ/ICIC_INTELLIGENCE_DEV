@@ -23,7 +23,7 @@ export async function getPublicOfferings(): Promise<PublicOffering[]> {
   const [courses, prices, sessions] = await Promise.all([
     db
       .from("courses")
-      .select("id,title,slug,category,description")
+      .select("*")
       .is("archived_at", null)
       .eq("active", true)
       .in(
@@ -57,6 +57,8 @@ export async function getPublicOfferings(): Promise<PublicOffering[]> {
         period_month: e.period_month,
         slug: c.slug,
         title: c.title,
+        image_path: c.image_path,
+        image_alt: c.image_alt,
         category: c.category,
         description: c.description,
         prices: prices.data?.filter((p) => p.edition_id === e.id) ?? [],

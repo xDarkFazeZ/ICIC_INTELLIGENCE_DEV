@@ -787,3 +787,146 @@ next typegen → npm run lint → tsc --noEmit → npm run build: correctos. Se 
 git diff --check correcto. Servidor restaurado en 127.0.0.1:3000; vista de revisión verificada
 después de compilar. No se borró ningún dato, ni se reactivó Tablaroca, ni se aplicaron migraciones.
 Se mantienen seguridad local/DEV, RLS y autenticación/autorización aplazadas. Sin despliegue o Jenkins.
+
+
+## Componentes shadcn/ui en administración — 17 de diciembre de 2026
+
+Se aplicó frontend-design sin consultar Figma. Se incorporaron desde el registro oficial
+new-york-v4 Button, Input, Textarea, Native Select, Card, Badge, Table, Checkbox, Sheet,
+Tabs y Calendar. La configuración vive en components.json; las primitivas se adaptan a
+los tokens ICIC y conservan las APIs existentes. El logo public/ICIC.jpg permanece intacto.
+Dependencias fijadas: radix-ui 1.9.0, react-day-picker 10.0.3 y date-fns 4.4.0.
+La procedencia y el aviso MIT se documentan en DISENO_FRONTEND y THIRD_PARTY_NOTICES.
+
+AdminShell utiliza Sheet para navegación móvil, con cierre al navegar/cambiar a escritorio,
+Escape y restauración del foco. Dashboard, cursos, ediciones y solicitudes utilizan los
+componentes de Table. Los formularios conservan sus nombres, opciones nativas, valores
+FormData, validaciones, confirmaciones y estados de envío; Checkbox mantiene el valor on.
+
+AdministrativeCalendar adapta Calendar con celdas de sesiones, horario de Aguascalientes,
+selección, detalle diario y teclado. Tabs conecta Mes/Agenda. El generador emplea Calendar
+en modo multiple, restringido al periodo, y Checkbox para los días de la semana del rango.
+La lógica de generación, duplicados, traslapes y guardado explícito no cambia.
+
+Revisión en navegador local: calendario/agenda, filtro por BIM Essentials, mes siguiente,
+cruce de mes con flechas, Hoy y salto al mes; selección de 14, 18 y 20 de enero con tres
+sesiones de 16:00 a 20:00 añadidas solo al formulario; checkbox de ubicación y su input
+nativo con valor on; menú móvil con Escape y retorno al disparador; catálogo y búsqueda
+sin coincidencias; comprobación del portal con las primitivas compartidas.
+Segunda pasada a 320, 375, 768, 1280 y 1440 px entre formularios, dashboard, catálogo y
+calendario. Se corrigió el recorte de columnas del selector en formularios estrechos,
+se tradujeron las etiquetas de selección y se verificó el límite de teclado del periodo.
+Las tablas anchas se desplazan en su propia región, sin desbordar la página. La consola
+no registró nuevos errores después de las correcciones.
+
+Validación final: next typegen, ESLint, tsc --noEmit y next build exitosos en ese orden;
+35 páginas generadas. npm test: 45 pruebas aprobadas, 0 fallidas. Prettier y git diff
+--check correctos. Validación local; no se ejecutó Jenkins. No hubo migraciones,
+escrituras de negocio, eliminaciones, cambios de autenticación ni autorización.
+
+
+## shadcn/ui en el portal del cliente — 18 de diciembre de 2026
+
+Se aplicó frontend-design sobre las primitivas existentes, sin consultar Figma ni añadir
+paquetes. PublicShell conserva cabecera horizontal, logo oficial public/ICIC.jpg,
+navegación pública y pie propios. La navegación utiliza Button/asChild y Sheet a la
+derecha para móvil; sus enlaces no incluyen administración. Los estilos específicos
+se aíslan en src/components/portal/portal.css, importado por el layout público.
+
+El catálogo compone Card/Header/Content/Footer con las fechas, modalidades, tarifas,
+búsqueda y categorías existentes. Se distinguen falta de oferta y filtros sin resultados;
+Limpiar filtros restablece únicamente el estado local. El registro utiliza Card y Checkbox,
+con controles existentes Input, NativeSelect, Textarea y Button. Se mantiene la Server
+Action submitPortalInterest, Zod, RPC, request_id, edición, payload y respuesta genérica.
+Checkbox envía on y restaura su valor después de una validación fallida. El foco del error
+apunta al control visible mediante su ID; el progreso y el éxito conservan su significado.
+
+La cuadrícula antes denominada AdministrativeCalendar pasa a SessionMonthCalendar,
+compartida por ambos contextos. El portal utiliza Calendar y Tabs para Mes/Agenda, con
+las consultas y enlaces públicos existentes. Se mantienen filtro, Hoy, salto al mes,
+detalle por día y America/Mexico_City. RePág/AvPág navegan por los meses del servidor;
+los meses fuera de 2000–2099 se rechazan en la selección.
+
+Revisión de navegador: filtro BIM, búsqueda sin coincidencias y limpieza, detalle del
+curso y formulario independiente, casilla de contacto, errores persistentes y foco.
+Dos envíos deliberadamente inválidos comprobaron: falta de intención de contacto recibe
+foco en Checkbox; nombre demasiado corto recibe foco en Nombre completo, con la casilla,
+actividad, comentarios y request_id conservados. Ambos se rechazan antes del acceso a
+la BD. No se envió una solicitud válida ni se probó un nuevo guardado real en Supabase.
+
+Se verificaron selección del 20 de enero, detalle con enlaces a actividades públicas,
+Mes/Agenda, filtro persistente al cambiar de mes, ausencia de sesiones en febrero,
+RePág y Hoy. Se comprobó también el calendario administrativo después de la extracción
+compartida. Menú móvil: apertura, Escape, devolución del foco y navegación/cierre.
+Segunda pasada en 320, 375, 768, 1280 y 1440 px, sin desborde de página. Se ajustaron
+el selector de mes apilado a 320 px y comentarios con altura mínima de 96 px. Consola
+sin errores ni advertencias en la revisión. Contrastes calculados: texto secundario
+5.99:1, selección de navegación 5.65:1, aviso 5.63:1, botón principal 6.39:1, foco 6.60:1
+y borde de campo 3.12:1; no constituye una auditoría completa de accesibilidad.
+
+Validación final después de los ajustes: next typegen, npm run lint, tsc --noEmit y
+npm run build correctos en ese orden; 35 páginas generadas. npm test: 45 aprobadas,
+0 fallidas. Prettier y git diff --check correctos. Los archivos de acciones, esquema,
+repositorio público, cliente Supabase y migraciones permanecen sin cambios. No se
+implementaron autenticación/autorización ni se ejecutaron despliegues o Jenkins.
+
+
+## Portal storefront — frontend-client-design — 18 de diciembre de 2026
+
+Se aplicó la nueva skill pública, sin consultar Figma. El usuario confirmó que no había
+fotografía institucional y autorizó usar un banco de imágenes. Se verificaron seis fotos
+gratuitas de Unsplash y su licencia; los WebP locales, autores y fuentes se documentan en
+RECURSOS_PORTAL.md y public/portal/photo-sources.json. La cabecera y el pie conservan el
+logo oficial public/ICIC.jpg. Las fotos se identifican como referencias, sin atribuirlas a ICIC.
+
+La dirección usa blanco cálido, tipografía oscura, rojo contenido, cabecera horizontal con
+fotografía arquitectónica, buscador protagonista y categorías procedentes de la oferta real.
+El catálogo usa Card y Button personalizados, NativeSelect y Sheet para filtros móviles.
+Grid verificado: una columna a 360/390 px, dos a 768, tres a 1024 y cuatro a 1440. Las tarjetas
+incluyen fotografía 16:10, nombre completo, periodo, modalidad, sesiones/duración y tarifa
+mínima con tipo de participante. El cálculo usa priceQuote existente, sin cambiar reglas
+comerciales. No se agregaron reseñas, urgencia, pagos, favoritos ni disponibilidad ficticia.
+
+Archivos principales: src/components/portal/public-shell.tsx y portal.css;
+src/modules/portal/catalog-query.ts y presentation.ts; componentes course-catalog.tsx,
+course-card.tsx, live-views.tsx e interest-form.tsx; páginas públicas de detalle, empresas y
+seguimiento. Los tokens y refinamientos se acotan al portal y sus Sheet, sin editar primitivas
+compartidas. No se añadieron paquetes, rutas duplicadas ni columnas de imagen en la BD.
+
+Búsqueda por Enter, categorías, modalidad, mes y orden por fecha/nombre actualizan parámetros
+públicos permitidos. Detalle y breadcrumb conservan filtros; Atrás restaura consulta y campo.
+Los cambios rápidos toman el estado de window.location para evitar perder filtros mientras
+useSearchParams termina su transición. El input se conserva sin remontarlo por cada filtro.
+El periodo de la fuente es una fecha completa: solo su presentación/comparación de filtro se
+normaliza a YYYY-MM. Los datos persistidos se conservan intactos.
+
+La ficha separa título y fotografía, sesiones, condiciones, tarifas y resumen de edición. La
+acción de interés aparece antes de los datos secundarios del resumen y dirige al formulario
+por ancla con foco. Se mantienen la edición explícita, request_id, Server Action, Zod, RPC y
+respuestas del servicio. Las ediciones múltiples tienen enlaces explícitos por grupo. No se
+habilita preinscripción ni se muestra una confirmación de inscripción o reserva de cupo.
+Empresas y seguimiento conservan los límites funcionales del prototipo. Los posibles accesos
+virtuales privados no se imprimen en la nueva ficha.
+
+Revisión inicial y segunda pasada visual en navegador: 360, 390, 768, 1024 y 1440 px, además
+de reflujo a 720 px como referencia de layout; no fue una medición formal de zoom 200%.
+Se revisaron recortes de fotos, proporciones, nombres extensos, contraste, búsqueda con Enter,
+sin coincidencias, limpieza, orden y filtros combinados, filtros de mes con datos reales,
+regreso desde ficha y navegación Atrás, Sheet móvil, cierre con Escape y retorno de foco.
+Registro inválido con nombre corto: foco en Nombre completo, casilla marcada y request_id
+conservados. No se envió una solicitud válida ni se efectuaron escrituras de negocio.
+La agenda pública, las páginas de empresas y seguimiento y los enlaces de navegación siguen
+funcionando. Se ajustaron jerarquía móvil, CTA de ficha, altura de comentarios, carga de las
+imágenes principales y lectura del hero en tableta. Sin nuevos errores o advertencias de consola
+tras las correcciones; no se midieron métricas de producción LCP/INP/CLS ni se certificó WCAG.
+
+Contrastes calculados sobre superficies efectivas de tokens: texto principal 15.01:1,
+secundario 5.92:1, categoría seleccionada 14.08:1, texto de hero sobre su placa clara 13.34:1,
+CTA 6.39:1 y borde de campo 3.12:1. Se respeta reduced motion en las microinteracciones.
+
+Validación final: next typegen, ESLint, tsc --noEmit y next build correctos; 35 páginas
+generadas. npm test: 45 aprobadas, cero fallidas. Prettier y git diff --check correctos.
+Comparación SHA-256 inicial/final de 14 rutas protegidas: administrador, primitivas UI,
+calendario compartido, globals.css, servicios y esquemas del portal, Supabase, cotizador,
+paquetes/lockfile y configuración Next sin cambios. Se reutilizó el servidor local por loopback.
+No se ejecutaron migraciones, autenticación, Jenkins, despliegues ni cambios de infraestructura.

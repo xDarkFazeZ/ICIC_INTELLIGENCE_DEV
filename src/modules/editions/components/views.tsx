@@ -1,3 +1,10 @@
+import {
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from "@/components/ui/table";
 import { DataTable } from "@/components/ui/data-table";
 import { StatusBadge } from "@/components/ui/status-badge";
 import Link from "next/link";
@@ -177,25 +184,25 @@ export async function EditionList({
             label="Ediciones de cursos"
             className="editions-catalog-table"
           >
-            <thead>
-              <tr>
-                <th>Curso y edición</th>
-                <th>Periodo y fechas</th>
-                <th>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Curso y edición</TableHead>
+                <TableHead>Periodo y fechas</TableHead>
+                <TableHead>
                   Estado de
                   <br />
                   edición
-                </th>
-                <th className="numeric">Intereses</th>
-                <th className="numeric">Preinscritos</th>
-                <th className="numeric">Confirmados</th>
-                <th className="numeric">Acciones</th>
-              </tr>
-            </thead>
-            <tbody>
+                </TableHead>
+                <TableHead className="numeric">Intereses</TableHead>
+                <TableHead className="numeric">Preinscritos</TableHead>
+                <TableHead className="numeric">Confirmados</TableHead>
+                <TableHead className="numeric">Acciones</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {result.items.map((e) => (
-                <tr key={e.id}>
-                  <td>
+                <TableRow key={e.id}>
+                  <TableCell>
                     <Link
                       className="row-title"
                       href={"/admin/ediciones/" + e.id}
@@ -213,8 +220,8 @@ export async function EditionList({
                       {e.capacity ?? "por confirmar"} · Mínimo{" "}
                       {e.min_participants}
                     </span>
-                  </td>
-                  <td>
+                  </TableCell>
+                  <TableCell>
                     <span className="whitespace-nowrap">
                       {periodLabel(e.period_month)}
                     </span>
@@ -223,14 +230,16 @@ export async function EditionList({
                       <br />
                       {displayDate(e.end_date)}
                     </span>
-                  </td>
-                  <td>
+                  </TableCell>
+                  <TableCell>
                     <StatusBadge status={e.status} />
-                  </td>
-                  <td className="numeric">{e.linked_interests}</td>
-                  <td className="numeric">{e.preinscribed}</td>
-                  <td className="numeric">{e.confirmed}</td>
-                  <td>
+                  </TableCell>
+                  <TableCell className="numeric">
+                    {e.linked_interests}
+                  </TableCell>
+                  <TableCell className="numeric">{e.preinscribed}</TableCell>
+                  <TableCell className="numeric">{e.confirmed}</TableCell>
+                  <TableCell>
                     <div className="row-actions">
                       <Button asChild variant="ghost" size="sm">
                         <Link
@@ -270,10 +279,10 @@ export async function EditionList({
                         </Button>
                       )}
                     </div>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
+            </TableBody>
           </DataTable>
         ) : (
           <div className="empty-state">

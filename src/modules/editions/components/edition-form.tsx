@@ -1,4 +1,5 @@
 "use client";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
@@ -277,11 +278,12 @@ export function EditionForm({
           ])}
           {field("location", "Ubicación o enlace", "text", 300)}
           <label className="flex min-h-11 items-center gap-3 text-sm">
-            <input
-              type="checkbox"
+            <Checkbox
               name="location_confirmed"
               checked={locationConfirmed}
-              onChange={(e) => setLocationConfirmed(e.target.checked)}
+              onCheckedChange={(checked) =>
+                setLocationConfirmed(checked === true)
+              }
               className="size-4"
             />
             Ubicación confirmada

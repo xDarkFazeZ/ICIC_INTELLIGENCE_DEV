@@ -49,7 +49,7 @@ export async function createCourseAction(
     };
   let course;
   try {
-    const service = await getCourseService(true);
+    const service = await getCourseService(true, form);
     course = await service.create(readForm(form));
   } catch (error) {
     return actionError(error);
@@ -76,7 +76,7 @@ export async function updateCourseAction(
   form: FormData,
 ): Promise<CourseFormState> {
   try {
-    const service = await getCourseService(true);
+    const service = await getCourseService(true, form);
     await service.update(id, revision, readForm(form));
   } catch (error) {
     return actionError(error);

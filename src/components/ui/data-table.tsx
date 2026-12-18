@@ -1,5 +1,6 @@
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
+import { Table, TableCaption } from "./table";
 export function DataTable({
   label,
   children,
@@ -7,16 +8,17 @@ export function DataTable({
   ...props
 }: ComponentProps<"table"> & { label: string }) {
   return (
-    <div
-      className="data-table-scroll"
-      role="region"
-      aria-label={label + ", tabla desplazable"}
-      tabIndex={0}
+    <Table
+      {...props}
+      className={cn("data-table", className)}
+      containerProps={{
+        role: "region",
+        "aria-label": label + ", tabla desplazable",
+        tabIndex: 0,
+      }}
     >
-      <table {...props} className={cn("data-table", className)}>
-        <caption className="sr-only">{label}</caption>
-        {children}
-      </table>
-    </div>
+      <TableCaption className="sr-only">{label}</TableCaption>
+      {children}
+    </Table>
   );
 }

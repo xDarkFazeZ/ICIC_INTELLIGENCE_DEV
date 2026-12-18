@@ -3,10 +3,13 @@ import {
   CourseContent,
   PortalLoading,
 } from "@/modules/portal/components/live-views";
-export default function Page({ params }: PageProps<"/cursos/[slug]">) {
+export default function Page({
+  params,
+  searchParams,
+}: PageProps<"/cursos/[slug]">) {
   return (
     <Suspense fallback={<PortalLoading />}>
-      <CourseContent params={params} />
+      <CourseContent params={params} searchParams={searchParams} />
     </Suspense>
   );
 }

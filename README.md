@@ -11,14 +11,17 @@ La primera etapa del frontend administrativo incluye:
 - Dashboard con oferta, sesiones, demanda mensual y revisión de contactos desde Supabase.
 - Páginas de entrada para clientes, solicitudes, seguimiento, demanda, planeación,
   calendario, catálogo de cursos, inscripciones, pagos, asistencia, comunicaciones y reportes.
-- Componentes reutilizables de botón (Radix Slot y variantes), campos, tablas accesibles,
-  secciones de formulario, tarjeta, badge y encabezado.
+- Componentes shadcn/ui adaptados a ICIC: botones, campos, Native Select, tablas,
+  tarjetas, badges, Checkbox, Tabs, Sheet y Calendar; se conservan las secciones de formulario y encabezados propios.
 
 La interfaz usa una dirección visual propia: sidebar claro agrupado por tareas, tablas operativas,
 métricas compactas y formularios por secciones. La identidad institucional utiliza el logotipo oficial
 `public/ICIC.jpg`, tipografía Inter y tokens compartidos. Los módulos pendientes se identifican en la navegación.
 El dashboard consulta el plan mensual y sus pendientes; ambos calendarios incorporan cuadrícula mensual,
 filtros, navegación, agenda y detalle diario. Implementación y límites: [diseño frontend](docs/DISENO_FRONTEND.md).
+El administrador utiliza Calendar de shadcn/ui para la consulta mensual y la selección de días
+en el generador de sesiones, Tabs para Mes/Agenda y Sheet para la navegación móvil.
+La configuración está en `components.json`; las primitivas viven en `src/components/ui`.
 
 El programa base de enero de 2027 incluye nueve actividades (lote inicial de cinco y ampliación de cuatro),
 con 34 sesiones y 137 horas. El portal muestra únicamente la oferta habilitada de cursos activos.
@@ -254,6 +257,13 @@ reintento, conflicto de revisión, rechazo de traslapes y permisos, revirtiendo 
 El portal del cliente tiene layout, encabezado, navegación y pie de página propios,
 separados de `/admin`. No muestra enlaces al panel administrativo.
 
+La dirección pública vigente sigue `frontend-client-design`: cabecera fotográfica con búsqueda,
+categorías reales y grid de 1/2/3/4 columnas. Búsqueda, categoría, modalidad, mes y orden se
+conservan en la URL y al volver del detalle. Las fichas separan fotografía, sesiones, tarifas,
+resumen de edición y formulario de interés. Las tarifas mínimas identifican el tipo de participante;
+el cálculo sigue usando el cotizador existente. Las fotografías de banco autorizadas son
+recursos locales de referencia, con [fuentes y licencias](docs/RECURSOS_PORTAL.md).
+
 - `/` y `/cursos`: catálogo desde Supabase, con búsqueda, categorías y estado sin resultados.
 - `/cursos/[slug]`: sesiones, tarifas, condiciones provisionales y formulario de interés por edición.
 - `/calendario`: calendario mensual y agenda de sesiones; enero de 2027 reúne las cinco actividades reales y sus 18 sesiones.
@@ -265,7 +275,12 @@ separados de `/admin`. No muestra enlaces al panel administrativo.
 Las pantallas se encuentran en `src/app/(public)/`. El grupo `(public)` organiza
 el código y no forma parte de las URLs. Los componentes y el acceso a datos están en
 `src/modules/portal/` y `src/components/portal/`. Solo las primitivas de interfaz
-en `src/components/ui/` se comparten con administración.
+en `src/components/ui/` y la vista de sesiones de `src/modules/calendar/` se comparten con administración.
+El portal utiliza Card para la oferta y el registro, Checkbox para la intención de contacto,
+Calendar y Tabs para Mes/Agenda y Sheet para el menú público móvil. Conserva su cabecera,
+navegación y pie propios; sus ajustes visuales están aislados en `src/components/portal/portal.css`.
+La incorporación de estos componentes mantiene la Server Action, la validación Zod, la clave
+por formulario y los contratos del registro de interés.
 
 El formulario usa una Server Action con Zod y una RPC transaccional privada. El servidor deriva
 curso y mes de la edición elegida; no acepta identidad, importes, origen ni periodo del navegador.

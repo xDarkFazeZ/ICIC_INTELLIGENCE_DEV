@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { PublicShell } from "@/components/portal/public-shell";
+import "@/components/portal/portal.css";
 
 export default function PublicLayout({
   children,

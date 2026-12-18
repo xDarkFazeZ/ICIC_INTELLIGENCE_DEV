@@ -1,4 +1,6 @@
 export type CourseRecord = {
+  image_path?: string | null;
+  image_alt?: string | null;
   archived_at?: string | null;
   id: string;
   title: string;

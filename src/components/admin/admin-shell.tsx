@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { ArrowUpRight, ChevronRight, Menu, X } from "lucide-react";
 import {
   adminHref,
@@ -10,6 +10,14 @@ import {
 } from "@/lib/admin/navigation";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetTrigger,
+  SheetContent,
+  SheetTitle,
+  SheetDescription,
+  SheetClose,
+} from "@/components/ui/sheet";
 import { InstitutionalLogo } from "@/components/institutional-logo";
 import { moduleIcons } from "./module-icons";
 
@@ -170,120 +178,109 @@ function CurrentBreadcrumb() {
   );
 }
 export function AdminShell({ children }: { children: ReactNode }) {
-  const mobileNav = useRef<HTMLDialogElement>(null);
-  const menuButton = useRef<HTMLButtonElement>(null);
-  const scrollLock = useRef<string | null>(null);
   const [open, setOpen] = useState(false);
-  const closeMenu = () => mobileNav.current?.close();
+  const closeMenu = () => setOpen(false);
   useEffect(() => {
     const breakpoint = window.matchMedia("(min-width: 1024px)");
     const closeOnDesktop = () => {
-      if (breakpoint.matches) mobileNav.current?.close();
+      if (breakpoint.matches) setOpen(false);
     };
     breakpoint.addEventListener("change", closeOnDesktop);
     return () => {
       breakpoint.removeEventListener("change", closeOnDesktop);
-      if (scrollLock.current !== null)
-        document.body.style.overflow = scrollLock.current;
     };
   }, []);
   return (
-    <div className="admin-shell">
-      <a href="#contenido" className="skip-link">
-        Saltar al contenido
-      </a>
-      <aside className="admin-sidebar">
-        <Sidebar />
-      </aside>
-      <dialog
-        ref={mobileNav}
-        id="admin-mobile-nav"
-        aria-label="Menú de navegación"
-        className="mobile-dialog"
-        onClose={() => {
-          if (scrollLock.current !== null) {
-            document.body.style.overflow = scrollLock.current;
-            scrollLock.current = null;
-          }
-          setOpen(false);
-          menuButton.current?.focus();
-        }}
-        onClick={(event) => {
-          if (event.target === event.currentTarget) closeMenu();
-        }}
-      >
-        <div className="mobile-nav-panel">
-          <div className="mobile-menu-bar">
-            <span>Navegación</span>
-            <button type="button" onClick={closeMenu} aria-label="Cerrar menú">
-              <X aria-hidden="true" />
-            </button>
+    <Sheet open={open} onOpenChange={setOpen}>
+      <div className="admin-shell">
+        <a href="#contenido" className="skip-link">
+          Saltar al contenido
+        </a>
+        <aside className="admin-sidebar">
+          <Sidebar />
+        </aside>
+        <SheetContent
+          side="left"
+          showCloseButton={false}
+          className="admin-mobile-sheet gap-0 p-0"
+        >
+          <div className="mobile-nav-panel">
+            <div className="mobile-menu-bar">
+              <SheetTitle>Navegación</SheetTitle>
+              <SheetClose asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Cerrar menú"
+                >
+                  <X aria-hidden="true" />
+                </Button>
+              </SheetClose>
+            </div>
+            <SheetDescription className="sr-only">
+              Módulos de administración de ICIC Intelligence.
+            </SheetDescription>
+            <Sidebar onNavigate={closeMenu} />
           </div>
-          <Sidebar onNavigate={closeMenu} />
-        </div>
-      </dialog>
-      <div className="admin-workspace">
-        <header className="admin-header">
-          <div className="header-identity">
-            <Button
-              ref={menuButton}
-              variant="outline"
-              size="icon"
-              aria-label="Abrir menú de navegación"
-              aria-haspopup="dialog"
-              aria-expanded={open}
-              aria-controls="admin-mobile-nav"
-              className="lg:hidden"
-              onClick={() => {
-                mobileNav.current?.showModal();
-                scrollLock.current = document.body.style.overflow;
-                document.body.style.overflow = "hidden";
-                setOpen(true);
-              }}
-            >
-              <Menu aria-hidden="true" />
-            </Button>
-            <Link
-              href="/admin/dashboard"
-              aria-label="ICIC · Ir al dashboard"
-              className="mobile-brand"
-            >
-              <InstitutionalLogo className="logo-compact" alt="ICIC" />
-            </Link>
-            <div className="desktop-breadcrumb">
+        </SheetContent>
+        <div className="admin-workspace">
+          <header className="admin-header">
+            <div className="header-identity">
+              <SheetTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  aria-label="Abrir menú de navegación"
+                  aria-haspopup="dialog"
+                  aria-expanded={open}
+                  className="lg:hidden"
+                >
+                  <Menu aria-hidden="true" />
+                </Button>
+              </SheetTrigger>
+              <Link
+                href="/admin/dashboard"
+                aria-label="ICIC · Ir al dashboard"
+                className="mobile-brand"
+              >
+                <InstitutionalLogo className="logo-compact" alt="ICIC" />
+              </Link>
+              <div className="desktop-breadcrumb">
+                <Suspense fallback={<span>Administración</span>}>
+                  <CurrentBreadcrumb />
+                </Suspense>
+              </div>
+            </div>
+            <div className="header-actions">
+              <Button
+                asChild
+                variant="ghost"
+                size="sm"
+                className="hidden sm:inline-flex"
+              >
+                <Link href="/cursos">
+                  Ver portal
+                  <ArrowUpRight aria-hidden="true" />
+                </Link>
+              </Button>
+              <span className="environment-label">Local</span>
+            </div>
+            <div className="mobile-breadcrumb">
               <Suspense fallback={<span>Administración</span>}>
                 <CurrentBreadcrumb />
               </Suspense>
             </div>
-          </div>
-          <div className="header-actions">
-            <Button
-              asChild
-              variant="ghost"
-              size="sm"
-              className="hidden sm:inline-flex"
-            >
-              <Link href="/cursos">
-                Ver portal
-                <ArrowUpRight aria-hidden="true" />
-              </Link>
-            </Button>
-            <span className="environment-label">Local</span>
-          </div>
-          <div className="mobile-breadcrumb">
-            <Suspense fallback={<span>Administración</span>}>
-              <CurrentBreadcrumb />
-            </Suspense>
-          </div>
-        </header>
-        <main id="contenido" tabIndex={-1} className="admin-content">
-          {children}
-        </main>
-        <footer className="admin-footer">
-          <span>ICIC Intelligence · Aguascalientes</span>
-          <span>Prototipo local de capacitación</span>
-        </footer>
+          </header>
+          <main id="contenido" tabIndex={-1} className="admin-content">
+            {children}
+          </main>
+          <footer className="admin-footer">
+            <span>ICIC Intelligence · Aguascalientes</span>
+            <span>Prototipo local de capacitación</span>
+          </footer>
+        </div>
       </div>
-    </div>
+    </Sheet>
   );
 }

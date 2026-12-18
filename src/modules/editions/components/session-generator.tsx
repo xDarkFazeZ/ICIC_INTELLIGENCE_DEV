@@ -4,7 +4,10 @@ import { CalendarDays } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
 import { isMonth, periodLabel } from "@/lib/period";
-import { dayLabel, monthDays } from "@/modules/calendar/model";
+import { dateKey, dayLabel } from "@/modules/calendar/model";
+import { Calendar } from "@/components/ui/calendar";
+import { Checkbox } from "@/components/ui/checkbox";
+import { es } from "date-fns/locale";
 import {
   appendGeneratedSessions,
   generateSessionDrafts,
@@ -103,7 +106,6 @@ export function SessionGenerator({
       });
     }
   }
-  const calendar = isMonth(period) ? monthDays(period) : [];
   return (
     <details
       className="session-generator"
@@ -186,12 +188,11 @@ export function SessionGenerator({
                   <div className="session-weekdays">
                     {weekdays.map(([day, label]) => (
                       <label key={day}>
-                        <input
-                          type="checkbox"
+                        <Checkbox
                           checked={days.includes(day)}
-                          onChange={(e) => {
+                          onCheckedChange={(checked) => {
                             setDays((current) =>
-                              e.target.checked
+                              checked === true
                                 ? [...current, day]
                                 : current.filter((d) => d !== day),
                             );
@@ -230,47 +231,35 @@ export function SessionGenerator({
               </>
             ) : (
               <div className="session-date-picker">
-                <table>
-                  <caption>{periodLabel(period)} · selecciona los días</caption>
-                  <thead>
-                    <tr>
-                      {weekdays.map(([day, label]) => (
-                        <th scope="col" key={day}>
-                          {label}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {Array.from({ length: calendar.length / 7 }, (_, week) => (
-                      <tr key={week}>
-                        {calendar.slice(week * 7, week * 7 + 7).map((day) => (
-                          <td key={day}>
-                            {day.startsWith(period) ? (
-                              <button
-                                type="button"
-                                aria-label={dayLabel(day)}
-                                aria-pressed={dates.includes(day)}
-                                onClick={() => {
-                                  setDates((current) =>
-                                    current.includes(day)
-                                      ? current.filter((d) => d !== day)
-                                      : [...current, day].sort(),
-                                  );
-                                  setNotice(null);
-                                }}
-                              >
-                                {Number(day.slice(8))}
-                              </button>
-                            ) : (
-                              <span aria-hidden="true" />
-                            )}
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                <Calendar
+                  mode="multiple"
+                  locale={es}
+                  weekStartsOn={1}
+                  timeZone="America/Mexico_City"
+                  month={new Date(period + "-01T12:00:00Z")}
+                  startMonth={new Date(period + "-01T12:00:00Z")}
+                  endMonth={new Date(period + "-01T12:00:00Z")}
+                  hideNavigation
+                  showOutsideDays={false}
+                  classNames={{
+                    weekdays: "",
+                    weekday: "",
+                    week: "",
+                    day: "p-0 text-center",
+                  }}
+                  labels={{
+                    labelDayButton: (date, modifiers) =>
+                      dayLabel(dateKey(date)) +
+                      (modifiers.selected ? ", seleccionado" : ""),
+                    labelGrid: () => "Días de " + periodLabel(period),
+                  }}
+                  selected={dates.map((day) => new Date(day + "T12:00:00Z"))}
+                  onSelect={(selected) => {
+                    setDates((selected ?? []).map(dateKey).sort());
+                    setNotice(null);
+                  }}
+                  aria-label="Selecciona los días de las sesiones"
+                />
                 <p className="text-xs text-muted" role="status">
                   {dates.length}{" "}
                   {dates.length === 1

@@ -23,6 +23,8 @@ export function courseRevision(course: CourseRecord) {
         course.description,
         course.syllabus,
         course.active,
+        course.image_path,
+        course.image_alt,
       ]),
     )
     .digest("hex");

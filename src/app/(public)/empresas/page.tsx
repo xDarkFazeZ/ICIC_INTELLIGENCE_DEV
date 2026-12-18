@@ -1,64 +1,70 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Building2, UsersRound, ClipboardList } from "lucide-react";
-import { PageHeading } from "@/components/ui/page-heading";
-import { Card } from "@/components/ui/card";
+import { ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-
 export const metadata: Metadata = { title: "Capacitación para empresas" };
 export default function CompaniesPage() {
   return (
     <>
-      <PageHeading
-        title="Impulsa el talento de tu equipo"
-        description="Capacitación para empresas afiliadas y no afiliadas de Aguascalientes."
-      />
-      <div className="grid gap-6 md:grid-cols-2">
-        <Card className="flex flex-col">
-          <UsersRound className="size-8 text-info" aria-hidden="true" />
-          <h2 className="mt-5 text-2xl font-semibold">
-            Lugares en cursos abiertos
-          </h2>
-          <p className="mt-4 flex-1 text-sm leading-7 text-muted">
-            Encuentra una edición disponible para integrantes de tu equipo. Cada
-            participante puede registrar su interés. El equipo revisará la
-            disponibilidad y las condiciones de inscripción.
+      <header className="company-intro">
+        <p className="store-eyebrow">ICIC · Empresas</p>
+        <h1>El conocimiento también se construye en equipo.</h1>
+        <p>
+          Explora las alternativas de capacitación para integrantes de tu
+          empresa. Cada modalidad tiene condiciones que el equipo de ICIC
+          revisará contigo.
+        </p>
+      </header>
+      <div className="company-options">
+        <section className="company-option">
+          <div className="company-option-image">
+            <Image
+              src="/portal/capacitacion.webp"
+              alt="Asistentes a una conferencia profesional; imagen de referencia."
+              fill
+              loading="eager"
+              sizes="(min-width: 768px) 50vw, 100vw"
+            />
+          </div>
+          <h2>Lugares en cursos abiertos</h2>
+          <p>
+            Consulta las actividades planeadas para integrantes de tu equipo.
+            Cada participante puede registrar su interés; la disponibilidad y
+            las condiciones se revisan antes de una inscripción.
           </p>
-          <Button asChild variant="outline" className="mt-6 self-start">
+          <Button asChild variant="outline">
             <Link href="/cursos">
               Explorar capacitaciones
-              <ArrowRight aria-hidden="true" />
+              <ArrowUpRight aria-hidden="true" />
             </Link>
           </Button>
-        </Card>
-        <Card className="flex flex-col">
-          <Building2 className="size-8 text-primary" aria-hidden="true" />
-          <h2 className="mt-5 text-2xl font-semibold">
-            Un curso para tu empresa
-          </h2>
-          <p className="mt-4 flex-1 text-sm leading-7 text-muted">
-            La capacitación cerrada requiere una revisión con el equipo de ICIC.
-            Por ahora puedes explorar las actividades planeadas para enero.
+        </section>
+        <section className="company-option">
+          <div className="company-option-image">
+            <Image
+              src="/portal/proyectos.webp"
+              alt="Equipo revisando planos de un proyecto; imagen de referencia."
+              fill
+              loading="eager"
+              sizes="(min-width: 768px) 50vw, 100vw"
+            />
+          </div>
+          <h2>Capacitación para tu empresa</h2>
+          <p>
+            Un curso cerrado requiere revisión específica con el equipo de ICIC.
+            La captura empresarial completa aún está en preparación; puedes
+            consultar la oferta y comentar tus necesidades en una solicitud
+            individual de interés.
           </p>
-          <Button asChild className="mt-6 self-start">
-            <Link href="/cursos">
-              Ver actividades planeadas
-              <ArrowRight aria-hidden="true" />
+          <Button asChild variant="outline">
+            <Link href="/solicitudes">
+              Consultar actividades y solicitar información
+              <ArrowUpRight aria-hidden="true" />
             </Link>
           </Button>
-        </Card>
+        </section>
       </div>
-      <Card>
-        <div className="flex items-center gap-3">
-          <ClipboardList className="size-5 text-info" aria-hidden="true" />
-          <h2 className="text-xl font-semibold">Cuéntanos lo que necesitas</h2>
-        </div>
-        <p className="mt-4 max-w-3xl text-sm leading-7 text-muted">
-          Desde el catálogo puedes enviar una solicitud individual para una
-          actividad planeada. Incluye tus necesidades en los comentarios para
-          que el equipo pueda revisarlas durante el seguimiento.
-        </p>
-      </Card>
     </>
   );
 }

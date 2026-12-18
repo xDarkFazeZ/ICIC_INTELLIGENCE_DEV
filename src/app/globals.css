@@ -68,6 +68,16 @@
   --color-info: var(--info);
   --color-success: var(--success);
   --color-danger: var(--danger);
+  --color-destructive: var(--danger);
+  --color-input: var(--control-border);
+  --color-ring: var(--focus-ring);
+  --color-secondary: var(--surface-muted);
+  --color-secondary-foreground: var(--foreground);
+  --color-accent: var(--surface-muted);
+  --color-accent-foreground: var(--foreground);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--foreground);
   --color-surface-subtle: var(--surface-subtle);
   --color-primary-soft: var(--primary-subtle);
   --color-info-soft: var(--info-soft);
@@ -366,21 +376,6 @@ html {
   color: var(--muted);
   font-size: 12px;
 }
-.mobile-dialog {
-  position: fixed;
-  inset: 0;
-  margin: 0;
-  height: 100dvh;
-  max-height: none;
-  width: 100%;
-  max-width: none;
-  border: 0;
-  background: transparent;
-  padding: 0;
-}
-.mobile-dialog::backdrop {
-  background: rgb(25 40 56 / 30%);
-}
 .mobile-nav-panel {
   display: flex;
   flex-direction: column;
@@ -388,6 +383,17 @@ html {
   height: 100%;
   background: var(--sidebar);
   box-shadow: var(--shadow-overlay);
+}
+.admin-mobile-sheet {
+  width: min(20rem, 88vw);
+  max-width: none;
+  background: var(--sidebar);
+}
+.admin-mobile-sheet .mobile-nav-panel {
+  width: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  box-shadow: none;
 }
 .mobile-menu-bar {
   display: flex;
@@ -1191,7 +1197,7 @@ html {
   border: 1px solid var(--border);
   border-radius: 6px;
 }
-.session-weekdays input {
+.session-weekdays [data-slot="checkbox"] {
   accent-color: var(--foreground);
   width: 16px;
   height: 16px;
@@ -1224,6 +1230,7 @@ html {
 .session-date-picker button {
   display: block;
   width: 100%;
+  min-width: 0;
   min-height: 40px;
   font-size: 13px;
   border-radius: 6px;
@@ -1231,8 +1238,16 @@ html {
 .session-date-picker button:hover {
   background: var(--surface-muted);
 }
-.session-date-picker button[aria-pressed="true"] {
+.session-date-picker button[data-selected-single="true"] {
   color: #fff;
+  background: var(--foreground);
+}
+.session-date-picker [data-slot="calendar"] {
+  width: 100%;
+  padding: 0;
+  background: var(--surface);
+}
+.session-date-picker button[data-selected-single="true"]:hover {
   background: var(--foreground);
 }
 .session-date-picker > p {

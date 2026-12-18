@@ -1,3 +1,10 @@
+import {
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from "@/components/ui/table";
 import { unstable_rethrow } from "next/navigation";
 import Link from "next/link";
 import {
@@ -186,34 +193,34 @@ export async function CourseListContent({
             label="Catálogo de cursos"
             className="course-catalog-table"
           >
-            <thead>
-              <tr>
-                <th>Curso</th>
-                <th>Categoría</th>
-                <th>Nivel</th>
-                <th>Estado</th>
-                <th className="numeric">Interesados</th>
-                <th className="numeric">Acciones</th>
-              </tr>
-            </thead>
-            <tbody>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Curso</TableHead>
+                <TableHead>Categoría</TableHead>
+                <TableHead>Nivel</TableHead>
+                <TableHead>Estado</TableHead>
+                <TableHead className="numeric">Interesados</TableHead>
+                <TableHead className="numeric">Acciones</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {result.records.map((course) => (
-                <tr key={course.id}>
-                  <td>
+                <TableRow key={course.id}>
+                  <TableCell>
                     <Link
                       className="row-title"
                       href={"/admin/cursos/" + course.id + "/editar"}
                     >
                       {course.title}
                     </Link>
-                  </td>
-                  <td className="text-muted">
+                  </TableCell>
+                  <TableCell className="text-muted">
                     {course.category || "Sin categoría"}
-                  </td>
-                  <td className="text-muted whitespace-nowrap">
+                  </TableCell>
+                  <TableCell className="text-muted whitespace-nowrap">
                     {course.level || "Sin nivel"}
-                  </td>
-                  <td>
+                  </TableCell>
+                  <TableCell>
                     <span
                       className={
                         "record-status " + (course.active ? "is-active" : "")
@@ -221,8 +228,8 @@ export async function CourseListContent({
                     >
                       {course.active ? "Activo" : "Inactivo"}
                     </span>
-                  </td>
-                  <td className="numeric">
+                  </TableCell>
+                  <TableCell className="numeric">
                     <Link
                       className="count-link"
                       href={interestListHref({
@@ -239,8 +246,8 @@ export async function CourseListContent({
                     >
                       {peopleCounts.get(course.id) ?? 0}
                     </Link>
-                  </td>
-                  <td>
+                  </TableCell>
+                  <TableCell>
                     <div className="row-actions">
                       <Button asChild variant="ghost" size="sm">
                         <Link
@@ -274,10 +281,10 @@ export async function CourseListContent({
                         </Link>
                       </Button>
                     </div>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
+            </TableBody>
           </DataTable>
         ) : (
           <div className="empty-state">

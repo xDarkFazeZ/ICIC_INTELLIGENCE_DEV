@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { CourseImageField, type InitialImage } from "./course-image-field";
 import { Save, LoaderCircle, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FormSection } from "@/components/ui/form-section";
@@ -70,12 +71,14 @@ const fields = [
 ] as const;
 
 export function CourseForm({
+  initialImage,
   action,
   initialValues,
   mode,
   returnInterestId,
 }: {
   action: CourseFormAction;
+  initialImage?: InitialImage;
   initialValues?: CourseFormValues;
   mode: "create" | "edit";
   returnInterestId?: string;
@@ -84,7 +87,15 @@ export function CourseForm({
     initialValues ?? blankValues,
   );
   const [customSlug, setCustomSlug] = useState(mode === "edit");
-  const [state, formAction, pending] = useActionState(action, initialState);
+  const image = useRef<Blob | null>(null);
+  const [processing, setProcessing] = useState(false);
+  const [state, formAction, pending] = useActionState(
+    async (prev: CourseFormState, data: FormData) => {
+      if (image.current) data.set("image", image.current, "cover.webp");
+      return action(prev, data);
+    },
+    initialState,
+  );
   const errorSummary = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (state.status !== "error") return;
@@ -153,6 +164,9 @@ export function CourseForm({
       </div>
       <form
         action={formAction}
+        onSubmit={(event) => {
+          if (processing) event.preventDefault();
+        }}
         noValidate
         aria-label={mode === "create" ? "Alta de curso" : "Edición de curso"}
         aria-busy={pending}
@@ -192,6 +206,11 @@ export function CourseForm({
               .filter((f) => ["description", "syllabus"].includes(f.name))
               .map(renderField)}
           </FormSection>
+          <CourseImageField
+            initial={initialImage}
+            fileRef={image}
+            busy={setProcessing}
+          />
           <FormSection title="Disponibilidad">
             <div className="form-field is-wide">
               <label htmlFor="course-active">Estado del catálogo</label>
@@ -228,7 +247,7 @@ export function CourseForm({
           </FormSection>
         </fieldset>
         <div className="form-actions">
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" disabled={pending || processing}>
             {pending ? (
               <LoaderCircle className="animate-spin" aria-hidden="true" />
             ) : (

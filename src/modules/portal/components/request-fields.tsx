@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { Input, Select } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 
 export function Field({
   name,
@@ -25,7 +26,7 @@ export function Field({
       {error && (
         <p
           id={prefix + name + "-error"}
-          className="text-xs leading-5 text-primary"
+          className="text-xs leading-5 text-danger"
         >
           {error}
         </p>
@@ -167,10 +168,9 @@ export function DemoConsent({ error }: { error?: string }) {
   return (
     <div>
       <label className="flex items-start gap-3 text-xs leading-6 text-muted">
-        <input
+        <Checkbox
           id="demoConsent"
           name="demoConsent"
-          type="checkbox"
           className="mt-1.5 size-4 shrink-0 accent-primary"
           aria-invalid={!!error}
           aria-describedby={error ? "demoConsent-error" : undefined}

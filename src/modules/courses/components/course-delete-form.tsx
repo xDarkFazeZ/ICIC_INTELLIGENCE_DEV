@@ -1,4 +1,5 @@
 "use client";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Trash2, LoaderCircle } from "lucide-react";
@@ -38,13 +39,14 @@ export function CourseDeleteForm({
           className="notice notice-error"
         >
           {state.message}{" "}
-          <button
+          <Button
             type="button"
+            variant="link"
             className="underline"
             onClick={() => window.location.reload()}
           >
             Volver a revisar
-          </button>
+          </Button>
         </div>
       )}
       <fieldset disabled={pending} className="min-w-0 space-y-4">
@@ -70,13 +72,12 @@ export function CourseDeleteForm({
           />
         </div>
         <label className="flex min-h-11 items-start gap-3 text-sm leading-6">
-          <input
+          <Checkbox
             className="mt-1 size-4 shrink-0 accent-danger"
-            type="checkbox"
             name="acknowledged"
             required
             checked={acknowledged}
-            onChange={(e) => setAcknowledged(e.target.checked)}
+            onCheckedChange={(checked) => setAcknowledged(checked === true)}
           />
           Entiendo que se eliminará definitivamente el curso mostrado y que no
           podré recuperarlo desde el sistema.

@@ -1,4 +1,5 @@
 import "server-only";
+import { removeImage } from "../server/images";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import {
@@ -60,6 +61,12 @@ export class SupabaseCourseDeletionRepository implements CourseDeletionRepositor
     return result.data;
   }
   async remove(id: string, revision: string, confirmation: string) {
+    const current = await this.db
+      .from("courses")
+      .select("*")
+      .eq("id", id)
+      .maybeSingle();
+    if (current.error) fail(current.error);
     const { data, error } = await this.db
       .rpc("icic_delete_course", {
         p_course_id: id,
@@ -73,6 +80,7 @@ export class SupabaseCourseDeletionRepository implements CourseDeletionRepositor
         "database",
         "No se pudo comprobar el borrado. Revisa el catálogo.",
       );
+    await removeImage(this.db, id, current.data?.image_path);
     return data;
   }
 }

@@ -1,3 +1,10 @@
+import {
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from "@/components/ui/table";
 import { DataTable } from "@/components/ui/data-table";
 import Link from "next/link";
 import { notFound, unstable_rethrow } from "next/navigation";
@@ -347,28 +354,28 @@ export async function InterestListContent({
             label="Solicitudes individuales"
             className="interests-table"
           >
-            <thead>
-              <tr>
-                <th>Persona</th>
-                <th>Curso o tema</th>
-                <th>Periodo</th>
-                <th>Canal y registro</th>
-                <th>Estado</th>
-                <th>Acciones</th>
-              </tr>
-            </thead>
-            <tbody>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Persona</TableHead>
+                <TableHead>Curso o tema</TableHead>
+                <TableHead>Periodo</TableHead>
+                <TableHead>Canal y registro</TableHead>
+                <TableHead>Estado</TableHead>
+                <TableHead>Acciones</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {result.items.map((i) => (
-                <tr key={i.id}>
-                  <td>
+                <TableRow key={i.id}>
+                  <TableCell>
                     <Link
                       className="row-title"
                       href={interestListHref({ personId: i.person_id })}
                     >
                       {i.person.full_name}
                     </Link>
-                  </td>
-                  <td>
+                  </TableCell>
+                  <TableCell>
                     <Link
                       className="row-title"
                       href={"/admin/solicitudes/" + i.id}
@@ -378,11 +385,11 @@ export async function InterestListContent({
                     <span className="row-meta">
                       {i.course ? "En catálogo" : "Fuera del catálogo"}
                     </span>
-                  </td>
-                  <td className="whitespace-nowrap">
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">
                     {periodLabel(i.period_month)}
-                  </td>
-                  <td>
+                  </TableCell>
+                  <TableCell>
                     <span>
                       {(
                         {
@@ -395,11 +402,11 @@ export async function InterestListContent({
                       )[i.source] ?? i.source}
                     </span>
                     <span className="row-meta">{date(i.created_at)}</span>
-                  </td>
-                  <td>
+                  </TableCell>
+                  <TableCell>
                     <Badge>{interestStatusLabels[i.status] ?? i.status}</Badge>
-                  </td>
-                  <td>
+                  </TableCell>
+                  <TableCell>
                     <Button asChild variant="ghost" size="sm">
                       <Link
                         href={"/admin/solicitudes/" + i.id}
@@ -413,10 +420,10 @@ export async function InterestListContent({
                         Historial
                       </Link>
                     </Button>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
+            </TableBody>
           </DataTable>
         ) : (
           <p className="empty-state">

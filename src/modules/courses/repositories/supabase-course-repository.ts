@@ -1,4 +1,5 @@
 import "server-only";
+import { withImage } from "../server/images";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import { CourseError } from "../errors";
@@ -27,7 +28,10 @@ function databaseError(error: { code?: string }, writing = false): never {
   );
 }
 export class SupabaseCourseRepository implements CourseRepository {
-  constructor(private readonly db: SupabaseClient<Database>) {}
+  constructor(
+    private readonly db: SupabaseClient<Database>,
+    private readonly form?: FormData,
+  ) {}
   async list(query: CourseListQuery): Promise<CourseList> {
     let request = this.db
       .from("courses")
@@ -57,7 +61,7 @@ export class SupabaseCourseRepository implements CourseRepository {
   async findById(id: string) {
     const { data, error } = await this.db
       .from("courses")
-      .select(columns)
+      .select("*")
       .is("archived_at", null)
       .eq("id", id)
       .abortSignal(AbortSignal.timeout(15000))
@@ -66,44 +70,56 @@ export class SupabaseCourseRepository implements CourseRepository {
     return data;
   }
   async create(input: CourseWrite) {
-    const { data, error } = await this.db
-      .from("courses")
-      .insert(input)
-      .select(columns)
-      .abortSignal(AbortSignal.timeout(15000))
-      .single();
-    if (error) databaseError(error, true);
-    if (!data)
-      throw new CourseError(
-        "database",
-        "No se pudo comprobar el guardado. Revisa el listado antes de volver a intentarlo.",
-      );
-    return data;
+    return withImage(this.db, this.form, null, async (fields) => {
+      const { data, error } = await this.db
+        .from("courses")
+        .insert({ ...input, ...fields })
+        .select("*")
+        .abortSignal(AbortSignal.timeout(15000))
+        .single();
+      if (error) databaseError(error, true);
+      if (!data)
+        throw new CourseError(
+          "database",
+          "No se pudo comprobar el guardado. Revisa el listado antes de volver a intentarlo.",
+        );
+      return data;
+    });
   }
   async update(id: string, input: CourseWrite, expected: CourseRecord) {
-    let request = this.db
-      .from("courses")
-      .update(input)
-      .is("archived_at", null)
-      .eq("id", id)
-      .eq("title", expected.title)
-      .eq("slug", expected.slug)
-      .eq("active", expected.active);
-    for (const field of [
-      "category",
-      "level",
-      "description",
-      "syllabus",
-    ] as const) {
-      const value = expected[field];
-      request =
-        value === null ? request.is(field, null) : request.eq(field, value);
-    }
-    const { data, error } = await request
-      .select(columns)
-      .abortSignal(AbortSignal.timeout(15000))
-      .maybeSingle();
-    if (error) databaseError(error, true);
-    return data;
+    return withImage(this.db, this.form, expected, async (fields) => {
+      let request = this.db
+        .from("courses")
+        .update({
+          ...input,
+          ...("image_path" in fields
+            ? { image_path: fields.image_path, image_alt: fields.image_alt }
+            : {}),
+        })
+        .is("archived_at", null)
+        .eq("id", id)
+        .eq("title", expected.title)
+        .eq("slug", expected.slug)
+        .eq("active", expected.active);
+      for (const field of [
+        "category",
+        "level",
+        "description",
+        "syllabus",
+        "image_path",
+        "image_alt",
+      ] as const) {
+        const value = expected[field];
+        if (value === undefined) continue;
+        request =
+          value === null ? request.is(field, null) : request.eq(field, value);
+      }
+      const { data, error } = await request
+        .select("*")
+        .abortSignal(AbortSignal.timeout(15000))
+        .maybeSingle();
+      if (error) databaseError(error, true);
+      return data;
+    });
   }
 }
