@@ -11,6 +11,7 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Input, Select } from "@/components/ui/input";
 import {
   Sheet,
@@ -129,7 +130,7 @@ export function CourseCatalog({ offerings }: { offerings: PublicOffering[] }) {
           <Select
             id={prefix + "category"}
             value={filters.categoria}
-            onChange={(event) => update({ categoria: event.target.value })}
+            onValueChange={(nextValue) => update({ categoria: nextValue })}
           >
             <option value="">Todas las categorías</option>
             {categories.map((item) => (
@@ -142,7 +143,7 @@ export function CourseCatalog({ offerings }: { offerings: PublicOffering[] }) {
           <Select
             id={prefix + "modality"}
             value={filters.modalidad}
-            onChange={(event) => update({ modalidad: event.target.value })}
+            onValueChange={(nextValue) => update({ modalidad: nextValue })}
           >
             <option value="">Todas las modalidades</option>
             {modalities.map((item) => (
@@ -154,27 +155,26 @@ export function CourseCatalog({ offerings }: { offerings: PublicOffering[] }) {
         </div>
         <div>
           <label htmlFor={prefix + "month"}>Mes</label>
-          <Select
+          <DatePicker
             id={prefix + "month"}
+            type="month"
+            placeholder="Todos los meses"
+            availableMonths={months}
+            min={months[0]}
+            max={months.at(-1)}
+            disabled={!months.length}
             value={filters.mes}
-            onChange={(event) => update({ mes: event.target.value })}
-          >
-            <option value="">Todos los meses</option>
-            {months.map((item) => (
-              <option key={item} value={item}>
-                {periodLabel(item)}
-              </option>
-            ))}
-          </Select>
+            onValueChange={(mes) => update({ mes })}
+          />
         </div>
         <div>
           <label htmlFor={prefix + "order"}>Ordenar por</label>
           <Select
             id={prefix + "order"}
             value={filters.orden}
-            onChange={(event) =>
+            onValueChange={(nextValue) =>
               update({
-                orden: event.target.value === "nombre" ? "nombre" : "fecha",
+                orden: nextValue === "nombre" ? "nombre" : "fecha",
               })
             }
           >
@@ -193,11 +193,10 @@ export function CourseCatalog({ offerings }: { offerings: PublicOffering[] }) {
           alt=""
           fill
           preload
-          sizes="(min-width: 1440px) 1360px, 100vw"
+          sizes="(min-width: 1440px) 580px, (min-width: 900px) 42vw, 1px"
           className="store-hero-photo"
         />
         <div className="store-hero-content">
-          <p className="store-eyebrow">ICIC Aguascalientes</p>
           <h1 id="store-hero-title">¿Qué quieres aprender?</h1>
           <p className="store-hero-description">
             Cursos y charlas para profesionales de la construcción.

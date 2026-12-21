@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FlaskConical, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { InstitutionalLogo } from "@/components/institutional-logo";
 import { Button } from "@/components/ui/button";
@@ -75,10 +75,6 @@ export function PublicShell({ children }: { children: ReactNode }) {
         >
           Saltar al contenido
         </a>
-        <div className="portal-notice">
-          <FlaskConical className="mr-1.5 inline size-3.5" aria-hidden="true" />
-          Prototipo local · Oferta planeada y registro de interés
-        </div>
         <header className="border-b border-border bg-card">
           <div className="portal-header">
             <Link

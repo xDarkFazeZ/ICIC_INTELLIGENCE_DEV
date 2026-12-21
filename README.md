@@ -3,6 +3,10 @@
 Sistema de gestión e inteligencia de capacitación de ICIC–CMIC Aguascalientes.
 Monolito modular con Next.js App Router, TypeScript, Tailwind CSS y Supabase.
 
+## Despliegue
+
+[Guía de Vercel con Supabase de desarrollo](docs/VERCEL.md). El panel usa Supabase Auth y requiere un perfil activo con rol admin.
+
 ## Estado del prototipo
 
 La primera etapa del frontend administrativo incluye:
@@ -34,7 +38,7 @@ o marcar días específicos en un calendario. El generador conserva las sesiones
 exactos, rechaza traslapes y amplía las fechas de la edición cuando hace falta. Después de revisar las filas,
 pulsa «Guardar cambios» o «Crear edición» para persistirlas; generar no guarda ni publica por sí solo.
 Los demás módulos administrativos conservan sus páginas de entrada. Drive y Resend
-continúan desactivados en estos flujos. Login, sesiones y permisos siguen aplazados.
+continúan desactivados en estos flujos. El acceso al panel requiere Supabase Auth y un perfil administrativo activo.
 
 ## Catálogo administrativo conectado
 
@@ -62,7 +66,7 @@ La migración correspondiente es `20261217000100_safe_course_deletion.sql`.
 El navegador llama a Server Actions de Next.js. El servidor valida los datos con
 Zod y utiliza un servicio y un repositorio para acceder a Supabase. La clave
 secreta permanece exclusivamente en módulos de servidor. Cada operación comprueba
-el contexto local; no depende solo del proxy.
+el entorno, el dominio y los permisos en el servidor.
 
 En .env.local deben existir las variables del [ejemplo](.env.example), con la
 URL y las claves del proyecto DEV. Además:
@@ -74,8 +78,7 @@ ICIC_SUPABASE_DEV_PROJECT_REF=TU_PROJECT_REF_DEV
 
 La referencia debe coincidir con el hostname de NEXT_PUBLIC_SUPABASE_URL. Sin
 configuración DEV confirmada, el módulo falla cerrado. Las mutaciones también
-requieren un Origin local coincidente. Estos controles siguen siendo temporales
-hasta incorporar autenticación y autorización.
+requieren un origen coincidente. En Vercel se exige HTTPS.
 
 Se conserva la unicidad del identificador (slug) y la edición rechaza formularios
 desactualizados para evitar sobrescribir cambios de otra ventana. No se eliminan
@@ -131,7 +134,7 @@ Migraciones versionadas, aplicadas únicamente al DEV confirmado `igxhaubdnfdyfm
   periodo solicitado, asignación a edición y clasificación mensual de demanda.
 
 Las funciones solo son ejecutables por `service_role`; RLS permanece habilitado y cada lectura/escritura
-usa la barrera de prototipo local del servidor. Los eventos dejan `staff_id` nulo hasta implementar sesiones.
+valida el entorno en el servidor. Los eventos históricos pueden tener `staff_id` nulo.
 La tabla de claves de captura contiene datos del formulario: su política de retención y limpieza se debe
 definir antes de usar datos reales. No se envían mensajes ni se registran consentimientos implícitos.
 
@@ -149,7 +152,7 @@ Las solicitudes empresariales, el seguimiento comercial completo y las inscripci
 
 - `/admin/ediciones`: listado paginado con filtros por curso, mes y estado.
 - `/admin/ediciones/nueva`: elegir un curso existente y capturar grupo, mes, origen institucional o
-  por demanda, fechas, modalidad, ubicación, cupo mínimo/máximo, precio público base e impuesto en MXN.
+  por demanda, fechas, modalidad, ubicación, mínimo de participantes, precio público base e impuesto en MXN.
 - `/admin/ediciones/[id]`: consulta y edición, solicitudes vinculadas y conteos de preinscritos/confirmados
   reales de esa edición. Incluye accesos a la demanda del curso en el mes y a otra edición del mismo curso.
 - `/admin/ediciones/[id]/eliminar`: revisión y confirmación de borrado permanente solo para borradores
@@ -197,7 +200,7 @@ npx supabase db query --remote=igxhaubdnfdyfmogadkd --file supabase/tests/editio
 
 Verifican el caso 10/5, reutilización por mes, histórico, jerarquía sin doble conteo, asignación,
 reintentos, conflictos de revisión, fechas y permisos. La suite anterior de intereses también se mantiene.
-RLS permanece habilitado, las RPC son exclusivas de `service_role` y cada operación usa el contexto local DEV.
+RLS permanece habilitado, las RPC son exclusivas de `service_role` y cada operación usa el contexto DEV autorizado.
 
 La migración `20261217000200_safe_edition_deletion.sql` agrega la revisión y el borrado transaccional
 de ediciones. Se aplicó y registró en el historial del proyecto `igxhaubdnfdyfmogadkd` el 17 de
@@ -208,7 +211,7 @@ borrado atómico y conservación de sesiones, tarifas e historial; la prueba SQL
 ## Programa inicial de enero de 2027
 
 El [plan de enero](http://127.0.0.1:3000/admin/ediciones?periodo=2027-01) contiene cinco actividades
-de la meta de diez, todas en borrador, con 18 sesiones y 70 horas. El curso se conserva en el catálogo
+en el primer lote, todas en borrador, con 18 sesiones y 70 horas. El curso se conserva en el catálogo
 y cada grupo tiene su edición. Las fechas discontinuas se guardan como sesiones individuales en
 `edition_sessions`; las horas se interpretan en America/Mexico_City y se almacenan como timestamptz.
 
@@ -220,7 +223,7 @@ y cada grupo tiene su edición. Las fechas discontinuas se guardan como sesiones
 | Integración de Expedientes y Propuestas Técnicas | 18, 20, 22, 25 y 26 | 16:00–20:00 | 5 |
 | Formación de Auditores ISO 14001:2015 (título completo en catálogo) | 11 y 12 | 16:00–20:00 | 5 |
 
-Cupos máximos nulos, por confirmar. Antonio de Loera y Vega Guerrero se capturaron como responsables
+Antonio de Loera y Vega Guerrero se capturaron como responsables
 propuestos; los demás quedan pendientes. Las aulas/salón permanecen por confirmar y los temarios
 vacíos se marcan para entrega individual. No se crearon perfiles de instructor a partir de nombres
 provisionales, ni se enviaron mensajes o temarios. Alcanzar el mínimo no publica automáticamente.
@@ -239,7 +242,7 @@ pagos y emisión de documentos corresponden al posterior flujo operativo de insc
 Migraciones aplicadas únicamente a DEV:
 
 - `20261215000100_edition_program_sessions_prices.sql`: programa transaccional, tarifas, sesiones,
-  datos provisionales, entrega de temario y cupo pendiente en borradores/cancelaciones.
+  datos provisionales, entrega de temario y sesiones en borradores.
 - `20261215000200_final_prices_invoice_tax.sql`: impide impuestos fijos adicionales a tarifas finales.
 
 Fuente revisable: `data/planning/january-2027.json`. `node scripts/prepare-january-plan.mjs` sincroniza
@@ -296,11 +299,11 @@ Una consulta repetida de la misma persona para el mismo curso y mes reutiliza su
 Solo se muestran ediciones públicas, con curso activo, sin archivar y con `portal_interest_enabled=true`.
 Los estados admitidos son borrador, aprobada y publicada. Mostrar un borrador como **planeado**
 para recibir interés no constituye aprobación ni publicación operativa. Las sedes, responsables
-y cupos pendientes se muestran como tales; los temarios se compartirán individualmente.
+pendientes se muestran como tales; los temarios se compartirán individualmente.
 
 Migraciones DEV aplicadas: `20261215000300_portal_interest_and_archiving.sql` y
 `20261215000400_portal_public_visibility.sql`. Se mantienen RLS, claves exclusivamente en servidor,
-restricción a loopback y Origin coincidente; aún no se habilita acceso desde Internet.
+dominios autorizados y comprobación de origen en las escrituras.
 
 `supabase/planning/202701_portal_launch_dev.sql` habilitó exclusivamente las cinco ediciones reales
 y archivó los cursos PRUEBA, Excel y FASAR confirmados como pruebas, sus solicitudes y los perfiles
@@ -354,10 +357,7 @@ npm start
 Remove-Item Env:ICIC_LOCAL_PROTOTYPE
 ```
 
-El panel se bloquea en producción por defecto. La variable anterior habilita su
-vista previa y el proxy exige un hostname loopback. Los scripts de desarrollo y
-producción escuchan en loopback. Estos controles son una barrera temporal del prototipo,
-no autenticación. No publicarlo mediante túneles, proxies ni interfaces de red abiertas.
+La opción anterior solo permite la vista previa local. Para Vercel sigue [la guía de despliegue](docs/VERCEL.md).
 
 ## Estructura
 
@@ -379,7 +379,7 @@ src/
     editions/             Ediciones, precio público, periodos y métricas por edición
     portal/               Catálogo, registro individual, validación y revisión privada
     dashboard/            Resumen mensual conectado a Supabase
-  proxy.ts                Barrera temporal del panel local
+  proxy.ts                Validación del dominio y renovación de sesión
 ```
 
 La lógica de negocio y el acceso a datos se incorporarán dentro de sus módulos,
@@ -390,5 +390,4 @@ Referencia: [contexto de arquitectura v0.4.0](docs/ICIC_Intelligence_Contexto_Ar
 Avances y validación: [bitácora](docs/BITACORA.md).
 
 El siguiente corte funcional será confirmar responsables y espacios, validar recursos y aprobar la oferta para
-habilitar el flujo operativo de preinscripciones sobre la oferta que hoy recibe interés. La autenticación y autorización
-se mantienen aplazadas hasta su etapa correspondiente, antes de exponer el panel.
+habilitar el flujo operativo de preinscripciones sobre la oferta que hoy recibe interés.

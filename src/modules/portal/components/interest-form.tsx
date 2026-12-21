@@ -88,8 +88,7 @@ export function InterestForm({
           Registrar mi interés
         </h2>
         <CardDescription className="leading-6">
-          Deja tus datos para que el equipo te contacte sobre esta actividad. No
-          se realiza ningún cobro.
+          ICIC te contactará para dar seguimiento a tu solicitud.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -107,25 +106,34 @@ export function InterestForm({
               {state.message}
             </p>
           )}
-          <Field
-            prefix={prefix}
-            name="edition_id"
-            label="Actividad y edición"
-            error={errors.edition_id}
-          >
-            <Select
-              {...fieldProps("edition_id", errors, prefix)}
-              defaultValue={state.values?.edition_id ?? selectedId ?? ""}
-              required
+          {selectedId && options.length === 1 && options[0].id === selectedId ? (
+            <div className="space-y-1">
+              <input type="hidden" name="edition_id" value={selectedId} />
+              <p className="text-xs text-muted">Actividad y edición</p>
+              <p className="text-sm font-medium wrap-anywhere">{options[0].title}</p>
+              {errors.edition_id && <p role="alert" className="field-error">{errors.edition_id}</p>}
+            </div>
+          ) : (
+            <Field
+              prefix={prefix}
+              name="edition_id"
+              label="Actividad y edición"
+              error={errors.edition_id}
             >
-              <option value="">Selecciona una actividad</option>
-              {options.map((o) => (
-                <option key={o.id} value={o.id}>
-                  {o.title}
-                </option>
-              ))}
-            </Select>
-          </Field>
+              <Select
+                {...fieldProps("edition_id", errors, prefix)}
+                defaultValue={state.values?.edition_id ?? selectedId ?? ""}
+                required
+              >
+                <option value="">Selecciona una actividad</option>
+                {options.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.title}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          )}
           <Field
             prefix={prefix}
             name="full_name"
@@ -140,38 +148,41 @@ export function InterestForm({
               required
             />
           </Field>
-          <p className="text-xs text-muted">
-            Indica al menos un medio de contacto.
-          </p>
-          <Field
-            prefix={prefix}
-            name="email"
-            label="Correo electrónico"
-            error={errors.email}
-          >
-            <Input
-              {...fieldProps("email", errors, prefix)}
-              type="email"
-              autoComplete="email"
-              maxLength={254}
-              defaultValue={state.values?.email ?? ""}
-            />
-          </Field>
-          <Field
-            prefix={prefix}
-            name="phone_e164"
-            label="Teléfono"
-            error={errors.phone_e164}
-          >
-            <Input
-              {...fieldProps("phone_e164", errors, prefix)}
-              type="tel"
-              autoComplete="tel"
-              maxLength={30}
-              placeholder="10 dígitos o prefijo internacional"
-              defaultValue={state.values?.phone_e164 ?? ""}
-            />
-          </Field>
+          <fieldset className="contact-methods">
+            <legend>¿Cómo te contactamos?</legend>
+            <p className="field-help">Escribe tu correo, tu teléfono o ambos.</p>
+            <div className="contact-fields">
+              <Field
+                prefix={prefix}
+                name="email"
+                label="Correo electrónico"
+                error={errors.email}
+              >
+                <Input
+                  {...fieldProps("email", errors, prefix)}
+                  type="email"
+                  autoComplete="email"
+                  maxLength={254}
+                  defaultValue={state.values?.email ?? ""}
+                />
+              </Field>
+              <Field
+                prefix={prefix}
+                name="phone_e164"
+                label="Teléfono"
+                error={errors.phone_e164}
+              >
+                <Input
+                  {...fieldProps("phone_e164", errors, prefix)}
+                  type="tel"
+                  autoComplete="tel"
+                  maxLength={30}
+                  placeholder="Ej. 449 123 4567"
+                  defaultValue={state.values?.phone_e164 ?? ""}
+                />
+              </Field>
+            </div>
+          </fieldset>
           <Field
             prefix={prefix}
             name="notes"
@@ -212,7 +223,7 @@ export function InterestForm({
             {pending && (
               <LoaderCircle aria-hidden="true" className="animate-spin" />
             )}
-            {pending ? "Guardando solicitud…" : "Enviar mi interés"}
+            {pending ? "Guardando solicitud…" : "Enviar solicitud"}
           </Button>
         </form>
       </CardContent>

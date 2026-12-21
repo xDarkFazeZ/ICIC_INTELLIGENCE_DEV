@@ -1,4 +1,5 @@
 "use client";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -95,7 +96,7 @@ export function CaptureInterestForm({
         {options?.multiline ? (
           <Textarea {...props} rows={3} />
         ) : (
-          <Input {...props} type={options?.type ?? "text"} />
+          <Input {...props} type={options?.type ?? "text"} onValueChange={(value) => setValues((v) => ({ ...v, [name]: value }))} />
         )}
         <p id={id + "-help"} className="text-xs leading-5 text-muted">
           {options?.help}
@@ -111,11 +112,9 @@ export function CaptureInterestForm({
   return (
     <Card className="record-surface">
       <div className="record-heading">
-        <h2 className="text-lg font-semibold">Registrar interés individual</h2>
+        <h2 className="text-lg font-semibold">Datos de la solicitud</h2>
         <p className="mt-2 text-sm leading-6 text-muted">
-          Usa datos ficticios en este prototipo DEV. Los campos con * son
-          obligatorios. Al guardar se registran juntos la persona, su interés y
-          el historial.
+          Los campos con * son obligatorios.
         </p>
       </div>
       <form
@@ -131,7 +130,7 @@ export function CaptureInterestForm({
             ref={summary}
             role="alert"
             tabIndex={-1}
-            className="rounded-lg border border-primary/30 bg-[#fbecef] p-4 text-sm leading-6 text-primary"
+            className="notice notice-error"
           >
             {state.message}
           </div>
@@ -161,40 +160,34 @@ export function CaptureInterestForm({
                   <legend className="px-2 text-sm font-semibold">
                     Revisa las coincidencias de contacto
                   </legend>
-                  {state.matches.map((p) => (
-                    <label
-                      key={p.id}
-                      className="flex min-h-11 items-start gap-3 text-sm leading-6"
-                    >
-                      <input
-                        className="mt-1 size-4 shrink-0"
-                        type="radio"
-                        name="person_id"
-                        value={p.id}
-                        checked={personId === p.id}
-                        onChange={() => {
-                          setPersonId(p.id);
-                          setShared(false);
-                        }}
-                      />
-                      <span>
-                        <strong>{p.full_name}</strong>
-                        <br />
-                        {p.phone_e164} {p.email}
-                      </span>
+                  <RadioGroup
+                    aria-label="Persona interesada"
+                    name="person_id"
+                    value={personId}
+                    disabled={pending}
+                    onValueChange={(id) => {
+                      setPersonId(id);
+                      setShared(false);
+                    }}
+                  >
+                    {state.matches.map((p) => (
+                      <label
+                        key={p.id}
+                        className="flex min-h-11 items-start gap-3 text-sm leading-6"
+                      >
+                        <RadioGroupItem className="mt-1" value={p.id} />
+                        <span>
+                          <strong>{p.full_name}</strong>
+                          <br />
+                          {p.phone_e164} {p.email}
+                        </span>
+                      </label>
+                    ))}
+                    <label className="flex min-h-11 items-center gap-3 text-sm">
+                      <RadioGroupItem value="" />
+                      Crear otra persona
                     </label>
-                  ))}
-                  <label className="flex min-h-11 items-center gap-3 text-sm">
-                    <input
-                      className="size-4"
-                      type="radio"
-                      name="person_id"
-                      value=""
-                      checked={!personId}
-                      onChange={() => setPersonId("")}
-                    />
-                    Crear otra persona
-                  </label>
+                  </RadioGroup>
                   {!personId && (
                     <label className="flex min-h-11 items-start gap-3 text-sm leading-6">
                       <Checkbox
@@ -236,8 +229,8 @@ export function CaptureInterestForm({
                       id="interest-employment"
                       name="employment"
                       value={values.employment}
-                      onChange={(e) =>
-                        setValues((v) => ({ ...v, employment: e.target.value }))
+                      onValueChange={(nextValue) =>
+                        setValues((v) => ({ ...v, employment: nextValue }))
                       }
                     >
                       <option value="">Sin especificar</option>
@@ -263,8 +256,8 @@ export function CaptureInterestForm({
                 id="interest-course_id"
                 name="course_id"
                 value={values.course_id}
-                onChange={(e) =>
-                  setValues((v) => ({ ...v, course_id: e.target.value }))
+                onValueChange={(nextValue) =>
+                  setValues((v) => ({ ...v, course_id: nextValue }))
                 }
                 aria-describedby="course-choice-help"
               >
@@ -313,8 +306,8 @@ export function CaptureInterestForm({
                 name="source"
                 required
                 value={values.source}
-                onChange={(e) =>
-                  setValues((v) => ({ ...v, source: e.target.value }))
+                onValueChange={(nextValue) =>
+                  setValues((v) => ({ ...v, source: nextValue }))
                 }
               >
                 <option value="presencial">Presencial</option>
@@ -384,7 +377,7 @@ export function InterestPeriodForm({
             ref={summary}
             role="alert"
             tabIndex={-1}
-            className="rounded-lg bg-[#fbecef] p-4 text-sm text-primary"
+            className="notice notice-error"
           >
             {state.message}
           </div>
@@ -408,8 +401,8 @@ export function InterestPeriodForm({
               min="2000-01"
               max="2099-12"
               value={month}
-              onChange={(e) => {
-                setMonth(e.target.value);
+              onValueChange={(nextValue) => {
+                setMonth(nextValue);
                 setEdition("");
               }}
             />
@@ -426,7 +419,7 @@ export function InterestPeriodForm({
               id="interest-edition-update"
               name="edition_id"
               value={edition}
-              onChange={(e) => setEdition(e.target.value)}
+              onValueChange={(nextValue) => setEdition(nextValue)}
             >
               <option value="">Sin edición asignada</option>
               {options.map((e) => (
@@ -473,7 +466,7 @@ export function LinkInterestForm({
           ref={summary}
           role="alert"
           tabIndex={-1}
-          className="rounded-lg bg-[#fbecef] p-4 text-sm text-primary"
+          className="notice notice-error"
         >
           {state.message}
         </div>
@@ -487,7 +480,7 @@ export function LinkInterestForm({
         required
         disabled={pending}
         value={course}
-        onChange={(e) => setCourse(e.target.value)}
+        onValueChange={(nextValue) => setCourse(nextValue)}
       >
         <option value="">Selecciona un curso</option>
         {courses.map((c) => (

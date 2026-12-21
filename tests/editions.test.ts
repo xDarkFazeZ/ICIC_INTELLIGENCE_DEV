@@ -53,13 +53,13 @@ test("dos ediciones reutilizan la identidad del curso y conservan meses y precio
   assert.equal(writes[0].payload.label, "Enero · Grupo 1");
   assert.notEqual(writes[0].payload.public_base, writes[1].payload.public_base);
 });
-test("fechas inválidas, periodo distinto al inicio, cupos y precio inválidos no se guardan", async () => {
+test("fechas inválidas, periodo distinto al inicio, mínimos y precio inválidos no se guardan", async () => {
   for (const changes of [
     { start_date: "2027-02-30" },
     { period_month: "2027-13" },
     { start_date: "2027-02-01" },
     { end_date: "2027-01-01" },
-    { capacity: "4" },
+    { min_participants: "0" },
     { public_base: "-10" },
     { public_base: "", public_tax: "50" },
     { status: "publicada" },
@@ -496,4 +496,19 @@ test("enero adicional: cuatro actividades, 16 sesiones, 67 horas y precios acord
       readFileSync("data/planning/january-2027-additional.json", "utf8"),
     ),
   );
+});
+
+import { personHours } from "../src/modules/dashboard/person-hours";
+
+test("horas-hombre: cinco personas por cinco sesiones de cuatro horas", () => {
+  const sessions = Array.from({length:5}, (_,i) => ({
+    starts_at: "2027-01-0"+(i+1)+"T15:00:00Z",
+    ends_at: "2027-01-0"+(i+1)+"T19:00:00Z",
+  }));
+  const group = {period:"2027-01-01", confirmed:5, sessions};
+  const { totals, missing } = personHours([group, {...group,confirmed:0},
+    {...group,period:"2027-02-01",confirmed:2}, {...group,sessions:[]}]);
+  assert.equal(totals.length,12);
+  assert.deepEqual(totals.slice(0,3),[100,40,0]);
+  assert.equal(missing,1);
 });

@@ -1,8 +1,8 @@
 import "server-only";
-import { getPrototypeDatabase } from "@/lib/supabase/server";
+import { getPortalDatabase } from "@/lib/supabase/server";
 import type { PublicOffering } from "../types";
 export async function getPublicOfferings(): Promise<PublicOffering[]> {
-  const db = await getPrototypeDatabase();
+  const db = await getPortalDatabase();
   const editions = await db
     .from("course_editions")
     .select(

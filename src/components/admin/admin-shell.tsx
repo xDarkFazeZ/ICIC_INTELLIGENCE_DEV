@@ -1,8 +1,10 @@
 "use client";
+import { DropdownMenu } from "radix-ui";
+import { logout } from "@/app/login/actions";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useState, type ReactNode } from "react";
-import { ArrowUpRight, ChevronRight, Menu, X } from "lucide-react";
+import { ArrowUpRight, ChevronRight, LogOut, Menu, Plus, X } from "lucide-react";
 import {
   adminHref,
   adminModules,
@@ -22,20 +24,32 @@ import { InstitutionalLogo } from "@/components/institutional-logo";
 import { moduleIcons } from "./module-icons";
 
 const workspaceGroups = [
-  {
-    title: "Espacio de trabajo",
-    slugs: ["dashboard", "calendario", "solicitudes"],
-  },
-  {
-    title: "Programación",
-    slugs: ["cursos", "ediciones", "planeacion", "demanda"],
-  },
-  {
-    title: "Gestión",
-    slugs: ["clientes", "seguimiento", "inscripciones", "pagos", "asistencia"],
-  },
-  { title: "Herramientas", slugs: ["comunicaciones", "reportes"] },
+  { title: "Actividad", slugs: ["dashboard", "solicitudes", "calendario"] },
+  { title: "Programación", slugs: ["cursos", "ediciones"] },
 ];
+
+function CreateMenu() {
+  return (
+    <DropdownMenu.Root>
+      <DropdownMenu.Trigger asChild>
+        <Button size="sm" variant="outline"><Plus aria-hidden="true" />Crear</Button>
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Portal>
+        <DropdownMenu.Content align="end" sideOffset={8} className="z-50 min-w-52 rounded-xl border border-border bg-surface p-1.5 shadow-lg">
+          {[
+            ["Registrar interés", "/admin/solicitudes/nueva"],
+            ["Crear curso", "/admin/cursos/nuevo"],
+            ["Programar edición", "/admin/ediciones/nueva"],
+          ].map(([label, href]) => (
+            <DropdownMenu.Item key={href} asChild>
+              <Link href={href} className="flex min-h-11 items-center rounded-lg px-3 text-sm data-[highlighted]:bg-surface-muted">{label}</Link>
+            </DropdownMenu.Item>
+          ))}
+        </DropdownMenu.Content>
+      </DropdownMenu.Portal>
+    </DropdownMenu.Root>
+  );
+}
 
 function Navigation({
   pathname,
@@ -51,6 +65,7 @@ function Navigation({
           <p className="sidebar-group-label">{group.title}</p>
           <ul>
             {group.slugs
+              .filter((slug) => operationalModules.has(slug))
               .map((slug) => adminModules.find((item) => item.slug === slug)!)
               .map((item) => {
                 const href = adminHref(item.slug),
@@ -64,20 +79,10 @@ function Navigation({
                       onClick={onNavigate}
                       aria-current={active ? "page" : undefined}
                       className={cn("sidebar-link", active && "is-active")}
-                      title={
-                        !operationalModules.has(item.slug)
-                          ? "En preparación"
-                          : undefined
-                      }
                     >
                       <Icon aria-hidden="true" />
                       <span>{item.title}</span>
-                      {!operationalModules.has(item.slug) && (
-                        <>
-                          <span className="nav-pending" aria-hidden="true" />
-                          <span className="sr-only"> — En preparación</span>
-                        </>
-                      )}
+
                     </Link>
                   </li>
                 );
@@ -113,10 +118,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           Portal del cliente
           <ArrowUpRight aria-hidden="true" />
         </Link>
-        <p>
-          <span className="nav-pending !ml-0" aria-hidden="true" />
-          En preparación
-        </p>
+
       </div>
     </>
   );
@@ -141,16 +143,6 @@ function CurrentBreadcrumb() {
           : tail === "portal"
             ? "Revisión del portal"
             : "Detalle";
-  if (!nested)
-    return (
-      <span className="text-[13px] text-muted">
-        Capacitación{" "}
-        <span className="mx-2 text-border" aria-hidden="true">
-          /
-        </span>{" "}
-        Aguascalientes
-      </span>
-    );
   return (
     <nav aria-label="Ruta de navegación" className="admin-breadcrumb">
       <ol>
@@ -241,7 +233,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
               </SheetTrigger>
               <Link
                 href="/admin/dashboard"
-                aria-label="ICIC · Ir al dashboard"
+                aria-label="ICIC · Ir al inicio"
                 className="mobile-brand"
               >
                 <InstitutionalLogo className="logo-compact" alt="ICIC" />
@@ -253,18 +245,13 @@ export function AdminShell({ children }: { children: ReactNode }) {
               </div>
             </div>
             <div className="header-actions">
-              <Button
-                asChild
-                variant="ghost"
-                size="sm"
-                className="hidden sm:inline-flex"
-              >
-                <Link href="/cursos">
-                  Ver portal
-                  <ArrowUpRight aria-hidden="true" />
-                </Link>
-              </Button>
-              <span className="environment-label">Local</span>
+              <CreateMenu />
+              <form action={logout}>
+                <Button type="submit" size="sm" variant="ghost" aria-label="Cerrar sesión" title="Cerrar sesión">
+                  <LogOut aria-hidden="true" />
+                  <span className="hidden sm:inline">Cerrar sesión</span>
+                </Button>
+              </form>
             </div>
             <div className="mobile-breadcrumb">
               <Suspense fallback={<span>Administración</span>}>
@@ -277,7 +264,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           </main>
           <footer className="admin-footer">
             <span>ICIC Intelligence · Aguascalientes</span>
-            <span>Prototipo local de capacitación</span>
+
           </footer>
         </div>
       </div>

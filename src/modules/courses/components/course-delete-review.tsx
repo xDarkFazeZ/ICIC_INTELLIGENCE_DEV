@@ -91,7 +91,7 @@ export async function CourseDeleteReview({ id }: { id: string }) {
               <h3 className="font-semibold">Borrado permanente</h3>
               <p className="mt-1 text-sm">
                 Este curso no tiene datos relacionados. Se eliminará su registro
-                de Supabase y dejará de aparecer en el catálogo administrativo.
+                y dejará de aparecer en el catálogo administrativo.
               </p>
             </div>
             <CourseDeleteForm

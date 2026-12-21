@@ -5,7 +5,7 @@ import {
   DashboardLoading,
 } from "@/modules/dashboard/components/live-dashboard";
 
-export const metadata: Metadata = { title: "Dashboard" };
+export const metadata: Metadata = { title: "Inicio" };
 
 export default function DashboardPage({
   searchParams,

@@ -5,7 +5,7 @@ export function CourseLoading() {
       aria-label="Cargando catálogo de cursos"
       className="space-y-5"
     >
-      <p className="text-sm text-muted">Cargando cursos de Supabase DEV…</p>
+      <p className="text-sm text-muted">Cargando cursos…</p>
       <div
         aria-hidden="true"
         className="h-20 animate-pulse rounded-xl border border-border bg-white"

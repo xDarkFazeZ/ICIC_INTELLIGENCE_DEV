@@ -1,18 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { hasLoopbackHost } from "./lib/prototype/loopback";
+import { allowsAppRequest } from "./lib/prototype/data-policy";
+import { authClient } from "./lib/admin/session";
 
-// Barrera temporal del prototipo; no sustituye autenticación ni autorización.
-// Next.js puede reconstruir nextUrl con localhost: validar también el Host recibido.
-export function proxy(request: NextRequest) {
-  const enabled =
-    process.env.NODE_ENV === "development" ||
-    process.env.ICIC_LOCAL_PROTOTYPE === "true";
-  const localHost = hasLoopbackHost(request.headers);
-
-  if (!enabled || !localHost) {
+export async function proxy(request: NextRequest) {
+  if (!allowsAppRequest(process.env, request.headers)) {
     return new NextResponse(
-      "El prototipo administrativo está disponible únicamente en el entorno local.",
+      "Acceso restringido.",
       {
         status: 403,
         headers: {
@@ -24,9 +18,27 @@ export function proxy(request: NextRequest) {
     );
   }
 
-  const response = NextResponse.next();
+  let response = NextResponse.next();
+  if (request.nextUrl.pathname.startsWith("/admin")) {
+    const client = authClient(request.headers, {
+      getAll: () => request.cookies.getAll(),
+      setAll: (changes, responseHeaders) => {
+        for (const { name, value } of changes) request.cookies.set(name, value);
+        response = NextResponse.next({ request });
+        for (const { name, value, options } of changes) response.cookies.set(name, value, options);
+        for (const [key, value] of Object.entries(responseHeaders)) response.headers.set(key, value);
+      },
+    });
+    const { data, error } = await client.auth.getClaims();
+    if (error || !data?.claims.sub) {
+      const login = NextResponse.redirect(new URL("/login", request.url), 303);
+      for (const cookie of response.cookies.getAll()) login.cookies.set(cookie);
+      response = login;
+    }
+  }
+  response.headers.set("Cache-Control", "private, no-store");
   response.headers.set("X-Robots-Tag", "noindex, nofollow");
   return response;
 }
 
-export const config = { matcher: ["/admin/:path*"] };
+export const config = { matcher: ["/admin/:path*", "/login"] };

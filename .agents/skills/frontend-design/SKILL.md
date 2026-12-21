@@ -1,9 +1,20 @@
 ---
 name: frontend-design
-description: Diseña, rediseña e implementa interfaces de ICIC Intelligence con una dirección visual propia, contemporánea y de calidad de producto empresarial. Activa esta skill al trabajar en el frontend, layouts, navegación, dashboards, tablas, formularios, calendarios, flujos operativos y portal público. No uses los prototipos de Figma como referencia visual. Conserva el logo oficial de ICIC en public/, las reglas de negocio, la seguridad y la arquitectura del repositorio.
+description: Diseña la administración de ICIC y componentes compartidos. Aplica a navegación, tablas, formularios, resúmenes y calendario operativo. Para el portal público consulta frontend-client-design.
 ---
 
 # Frontend Design — ICIC Intelligence
+
+## Prioridades de diseño
+
+Ante contradicciones visuales posteriores, aplica primero estos criterios. Conserva las reglas de negocio y accesibilidad.
+
+- Verifica tres recorridos desde cualquier módulo: registrar interés, programar una edición y consultar las sesiones de hoy.
+- Agrupa destinos operativos en listas cortas. Reúne accesos globales en Crear y reserva una acción principal por vista. Evita enlaces duplicados y grupos de un solo destino.
+- En tablas deja visibles búsqueda y filtros activos. Separa las acciones destructivas. En formularios conserva lo escrito ante errores e indica cómo corregir cada campo.
+- En el calendario une sesiones consecutivas de una edición. Respeta interrupciones, cancelaciones y cambios de semana. Prueba solapamientos y acceso al detalle diario.
+- Reutiliza shadcn/ui y variables del proyecto. Usa texto oscuro, fondos claros y rojo institucional para la acción principal. Separa con espacio antes de añadir bordes. Suprime instrucciones que repitan el título o el botón.
+- Revisa a 375 y 1280 px con teclado y puntero. Documenta qué recorridos se completaron y cuáles no se pudieron verificar.
 
 ## 1. Mandato de diseño
 

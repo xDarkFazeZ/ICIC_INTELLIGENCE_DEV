@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { HoursChart } from "./hours-chart";
 import {
   TableHeader,
   TableBody,
@@ -67,7 +69,7 @@ export async function LiveDashboard({
           Revisa el periodo o vuelve a intentar la consulta.
         </p>
         <Button asChild variant="outline">
-          <Link href="/admin/dashboard">Volver al dashboard</Link>
+          <Link href="/admin/dashboard">Volver al inicio</Link>
         </Button>
       </Card>
     );
@@ -76,7 +78,6 @@ export async function LiveDashboard({
     month,
     editions,
     demand,
-    plan,
     review,
     activity,
     sessions,
@@ -86,12 +87,11 @@ export async function LiveDashboard({
     editionHref = "/admin/ediciones" + query;
   const pending = demand.reduce((n, c) => n + Number(c.people_count), 0),
     confirmed = demand.reduce((n, c) => n + Number(c.confirmed_count), 0);
-  const target = plan ? plan.institutional_target + plan.demand_target : null;
   const metrics = [
     {
-      label: "Ediciones en el plan",
+      label: "Ediciones del mes",
       value: editions.length,
-      note: target ? "Meta mensual: " + target : "Periodo seleccionado",
+      note: "Sin canceladas",
       href: editionHref,
     },
     {
@@ -125,21 +125,12 @@ export async function LiveDashboard({
       count: editions.filter((e) => !e.location_confirmed).length,
       detail: "Por confirmar",
     },
-    {
-      label: "Cupos máximos",
-      count: editions.filter((e) => e.capacity === null).length,
-      detail: "Por definir",
-    },
   ];
   return (
     <div className="operations">
       <PageHeading
-        title="Operación"
-        description={
-          "Resumen de " +
-          periodLabel(month) +
-          ". Planeación y seguimiento de capacitación."
-        }
+        title="Resumen mensual"
+        description={periodLabel(month)}
         action={
           <div className="operations-tools">
             <form
@@ -287,7 +278,7 @@ export async function LiveDashboard({
                     <TableHead>Capacitación</TableHead>
                     <TableHead>Programación</TableHead>
                     <TableHead>Estado</TableHead>
-                    <TableHead className="numeric">Cupo</TableHead>
+                    <TableHead className="numeric">Mínimo</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -321,10 +312,7 @@ export async function LiveDashboard({
                         <StatusBadge status={e.status} />
                       </TableCell>
                       <TableCell className="numeric">
-                        {e.capacity ?? "Por definir"}
-                        <span className="row-meta">
-                          Mínimo {e.min_participants}
-                        </span>
+                        {e.min_participants}
                       </TableCell>
                     </TableRow>
                   ))}
@@ -415,39 +403,6 @@ export async function LiveDashboard({
           </section>
         </div>
         <aside className="operations-rail" aria-label="Planeación y pendientes">
-          <section
-            className="rail-section monthly-goal"
-            aria-labelledby="monthly-goal-title"
-          >
-            <h2 id="monthly-goal-title">Meta del mes</h2>
-            {target && target > 0 ? (
-              <>
-                <div className="goal-value">
-                  <strong>{editions.length}</strong>
-                  <span>/ {target} ediciones</span>
-                </div>
-                <progress
-                  value={Math.min(editions.length, target)}
-                  max={target}
-                  aria-label="Ediciones preparadas respecto a la meta mensual"
-                />
-                <p>
-                  {plan!.institutional_target} institucionales y{" "}
-                  {plan!.demand_target} por demanda.
-                </p>
-                <span className="goal-note">
-                  {Math.round((editions.length / target) * 100)}% de la meta de
-                  programación
-                </span>
-              </>
-            ) : (
-              <p>No hay una meta configurada para este periodo.</p>
-            )}
-            <Link href={editionHref}>
-              Consultar el plan
-              <ArrowRight aria-hidden="true" />
-            </Link>
-          </section>
           <section className="rail-section" aria-labelledby="ready-title">
             <div className="rail-heading">
               <h2 id="ready-title">Antes de abrir un grupo</h2>
@@ -516,6 +471,9 @@ export async function LiveDashboard({
           </section>
         </aside>
       </div>
+      <Suspense fallback={<Card role="status">Calculando horas-hombre…</Card>}>
+        <HoursChart month={month} />
+      </Suspense>
     </div>
   );
 }

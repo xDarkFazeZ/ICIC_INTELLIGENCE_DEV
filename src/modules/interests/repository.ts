@@ -42,7 +42,7 @@ function fail(
     throw new InterestError(messages[error.message]);
   if (error.code === "PGRST202")
     throw new InterestError(
-      "Falta aplicar la migración del flujo de interesados en Supabase DEV.",
+      "El servicio no está disponible. Contacta al administrador.",
     );
   throw new InterestError(
     writing

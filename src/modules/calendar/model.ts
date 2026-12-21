@@ -89,3 +89,40 @@ export const timeLabel = (instant: string) =>
     hour12: false,
     timeZone: CALENDAR_TIME_ZONE,
   }).format(new Date(instant));
+
+type Session = import("./types").CalendarSession;
+type Bar = { event: Session; days: string[]; row: number; sameTime: boolean };
+
+export function calendarBars(month: string, byDay: Map<string, Session[]>) {
+  const starts = new Map<string, Bar[]>();
+  const days = monthDays(month);
+  for (let i = 0; i < days.length; i += 7) {
+    const week = days.slice(i, i + 7);
+    const bars: Bar[] = [];
+    for (const day of week) {
+      for (const event of byDay.get(day) ?? []) {
+        const previous = bars.find(b =>
+          b.event.edition_id === event.edition_id &&
+          b.event.status === event.status &&
+          b.days.at(-1) === addDays(day, -1)
+        );
+        if (previous) {
+          previous.days.push(day);
+          previous.sameTime &&= timeLabel(previous.event.starts_at) === timeLabel(event.starts_at)
+            && timeLabel(previous.event.ends_at) === timeLabel(event.ends_at);
+        } else {
+          bars.push({ event, days: [day], row: 1, sameTime: true });
+        }
+      }
+    }
+    // Reserve a consistent row across every occupied date, longest runs first.
+    const occupied = new Set<string>();
+    for (const bar of bars.sort((a,b) => b.days.length - a.days.length)) {
+      while (bar.days.some(day => occupied.has(day + ":" + bar.row))) bar.row++;
+      for (const day of bar.days) occupied.add(day + ":" + bar.row);
+      const start = bar.days[0];
+      starts.set(start, [...(starts.get(start) ?? []), bar]);
+    }
+  }
+  return starts;
+}

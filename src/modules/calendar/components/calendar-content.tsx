@@ -130,7 +130,7 @@ export async function CalendarContent({
         }
         description={
           administrative
-            ? "Coordina las sesiones de cada edición. Horarios de Aguascalientes; las condiciones pendientes se mantienen por confirmar."
+            ? "Selecciona un día para ver sus sesiones. Las barras unen días consecutivos de una edición. Horarios de Aguascalientes."
             : "Consulta las actividades planeadas y elige un día para conocer sus sesiones. Horarios de Aguascalientes."
         }
       />

@@ -111,3 +111,32 @@ test("los fallos de contexto nunca exponen credenciales", () => {
       !error.message.includes(env.SUPABASE_SECRET_KEY!),
   );
 });
+
+const hosted = {
+  ...env, NODE_ENV: "production", VERCEL: "1", VERCEL_ENV: "production",
+  VERCEL_URL: "deployment.vercel.app", VERCEL_BRANCH_URL: "branch.vercel.app",
+  VERCEL_PROJECT_PRODUCTION_URL: "icic.vercel.app", ICIC_VERCEL_DEV: "true",
+};
+function secure(host: string, origin = "https://" + host, forwarded = host) {
+  const h = headers(host, origin, forwarded);
+  h.set("x-forwarded-proto", "https");
+  return h;
+}
+test("Vercel permite dominios exactos y escrituras HTTPS del propio origen", () => {
+  for (const host of [hosted.VERCEL_URL, hosted.VERCEL_BRANCH_URL, hosted.VERCEL_PROJECT_PRODUCTION_URL]) {
+    assert.equal(getPrototypeSettings(hosted, secure(host), true).projectRef, ref);
+  }
+  assert.equal(getPrototypeSettings({...hosted, VERCEL_ENV: "preview"}, secure(hosted.VERCEL_URL)).projectRef, ref);
+});
+test("Vercel rechaza dominios ajenos, reenvíos, HTTP y entornos no autorizados", () => {
+  const host = hosted.VERCEL_PROJECT_PRODUCTION_URL;
+  for (const h of [secure("other.vercel.app"), secure(host+".example"), secure(host, "http://"+host),
+    secure(host, "https://"+hosted.VERCEL_URL), secure(host, undefined, "other.example"),
+    headers(host, "https://"+host), secure("localhost:3000")]) {
+    assert.throws(() => getPrototypeSettings(hosted, h, true), PrototypeAccessError);
+  }
+  for (const patch of [{ICIC_VERCEL_DEV: undefined}, {VERCEL_ENV: "preview"}, {ICIC_DATA_ENV:"production"},
+    {ICIC_SUPABASE_DEV_PROJECT_REF:"b".repeat(20)}]) {
+    assert.throws(() => getPrototypeSettings({...hosted,...patch}, secure(host)), PrototypeAccessError);
+  }
+});

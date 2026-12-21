@@ -23,7 +23,6 @@ export async function saveEditionAction(
       "location",
       "syllabus",
       "min_participants",
-      "capacity",
       "notes",
       "public_base",
       "public_tax",

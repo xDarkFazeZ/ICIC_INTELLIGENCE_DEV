@@ -3,9 +3,13 @@ import { cn } from "@/lib/utils";
 import { inputClasses } from "./control-styles";
 export { inputClasses } from "./control-styles";
 export { Textarea } from "./textarea";
-export { NativeSelect as Select } from "./native-select";
+import { DatePicker } from "./date-picker";
+export { Select } from "./select";
 
-function Input({ className, type, ...props }: React.ComponentProps<"input">) {
+function Input({ className, type, onValueChange, ...props }: React.ComponentProps<"input"> & { onValueChange?: (value: string) => void }) {
+  if (type === "date" || type === "month" || type === "time" || type === "datetime-local") {
+    return <DatePicker {...props} onValueChange={onValueChange} type={type} className={className} />;
+  }
   return (
     <input
       type={type}

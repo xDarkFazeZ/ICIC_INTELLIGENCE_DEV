@@ -127,17 +127,16 @@ export function ProgramEditor({
                       <Select
                         id="public-tax-mode"
                         value={p.tax_mode}
-                        onChange={(e) =>
+                        onValueChange={(nextValue) =>
                           onPrices(
                             prices.map((current, i) =>
                               i === index
                                 ? {
                                     ...current,
-                                    tax_mode: e.target
-                                      .value as PriceInput["tax_mode"],
+                                    tax_mode: nextValue as PriceInput["tax_mode"],
                                     tax_amount: "0",
                                     invoice_tax_rate:
-                                      e.target.value === "invoice_optional"
+                                      nextValue === "invoice_optional"
                                         ? "16"
                                         : "0",
                                   }
@@ -225,8 +224,8 @@ export function ProgramEditor({
                 id={"session-start-" + s.id}
                 type="datetime-local"
                 value={s.starts_local}
-                onChange={(e) =>
-                  setSession(index, "starts_local", e.target.value)
+                onValueChange={(nextValue) =>
+                  setSession(index, "starts_local", nextValue)
                 }
               />
             </div>
@@ -238,8 +237,8 @@ export function ProgramEditor({
                 id={"session-end-" + s.id}
                 type="datetime-local"
                 value={s.ends_local}
-                onChange={(e) =>
-                  setSession(index, "ends_local", e.target.value)
+                onValueChange={(nextValue) =>
+                  setSession(index, "ends_local", nextValue)
                 }
               />
             </div>

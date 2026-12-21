@@ -10,10 +10,10 @@ export default function AdminNotFound() {
         No encontramos esta página
       </h1>
       <p className="mt-3 text-sm text-muted">
-        Puedes continuar desde el dashboard o elegir un módulo en el menú.
+        Puedes continuar desde el inicio o elegir un módulo en el menú.
       </p>
       <Button asChild className="mt-6">
-        <Link href="/admin/dashboard">Ir al dashboard</Link>
+        <Link href="/admin/dashboard">Ir al inicio</Link>
       </Button>
     </Card>
   );

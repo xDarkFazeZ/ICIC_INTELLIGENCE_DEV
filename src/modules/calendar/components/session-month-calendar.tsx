@@ -3,6 +3,7 @@
 import {
   createContext,
   useContext,
+  useMemo,
   type ComponentProps,
   type KeyboardEvent,
 } from "react";
@@ -10,10 +11,11 @@ import { Day, type DayButton } from "react-day-picker";
 import { es } from "date-fns/locale";
 import { Calendar, CalendarDayButton } from "@/components/ui/calendar";
 import { cn } from "@/lib/utils";
-import { dateKey, dayLabel, timeLabel } from "../model";
+import { calendarBars, dateKey, dayLabel, timeLabel } from "../model";
 import type { CalendarSession } from "../types";
 
 type CalendarContextValue = {
+  bars: ReturnType<typeof calendarBars>;
   byDay: Map<string, CalendarSession[]>;
   selectDay: (day: string) => void;
   onDateKey: (event: KeyboardEvent<HTMLButtonElement>, day: string) => void;
@@ -34,9 +36,9 @@ function SessionDay({
   className,
   ...props
 }: ComponentProps<typeof Day>) {
-  const { byDay, selectDay } = useSessions();
+  const { bars, selectDay } = useSessions();
   const key = dateKey(day.date);
-  const sessions = byDay.get(key) ?? [];
+  const sessions = bars.get(key) ?? [];
   return (
     <Day
       day={day}
@@ -51,41 +53,34 @@ function SessionDay({
     >
       {children}
       <div className="calendar-day-events">
-        {sessions.slice(0, 2).map((event) => (
-          <button
-            key={event.id}
-            type="button"
-            tabIndex={-1}
-            title={event.title}
-            className={cn(
-              "calendar-event",
-              event.status === "cancelada" && "is-cancelled",
-            )}
-            aria-label={
-              event.title +
-              ", " +
-              timeLabel(event.starts_at) +
-              "; ver sesiones del día"
-            }
-            onClick={() => selectDay(key)}
-          >
-            <span className="calendar-event-time">
-              {timeLabel(event.starts_at)}
-            </span>
-            <span className="calendar-event-title">{event.title}</span>
-          </button>
-        ))}
-        {sessions.length > 2 && (
-          <button
-            type="button"
-            tabIndex={-1}
-            className="calendar-more"
-            onClick={() => selectDay(key)}
-          >
-            +{sessions.length - 2}{" "}
-            {sessions.length === 3 ? "sesión" : "sesiones"}
-          </button>
-        )}
+        {sessions.map(({ event, days, row, sameTime }) => {
+          const span = days.length;
+          const time = sameTime
+            ? timeLabel(event.starts_at) + " – " + timeLabel(event.ends_at)
+            : "Horarios variables";
+          const label = [event.title, event.edition_label, time, dayLabel(key),
+            span > 1 && dayLabel(days[span - 1]), event.status].filter(Boolean).join(" · ");
+          return (
+            <button
+              key={event.id}
+              type="button"
+              tabIndex={-1}
+              title={label}
+              data-span={span}
+              aria-label={label}
+              className={cn("calendar-event", event.status === "cancelada" && "is-cancelled")}
+              style={{ gridRow: row, width: "calc(" + span * 100 + "% + " + (span - 1) + "px - 6px)" }}
+              onClick={(e) => {
+                const rect = e.currentTarget.getBoundingClientRect();
+                const index = e.detail ? Math.floor((e.clientX - rect.left) * span / rect.width) : 0;
+                selectDay(days[index] ?? key);
+              }}
+            >
+              <span className="calendar-event-title">{event.title}{span > 1 && event.edition_label && " · " + event.edition_label}</span>
+              <span className="calendar-event-time">{span > 1 ? time : timeLabel(event.starts_at)}</span>
+            </button>
+          );
+        })}
       </div>
     </Day>
   );
@@ -136,13 +131,15 @@ export function SessionMonthCalendar({
   today,
   selectedDay,
   ...context
-}: CalendarContextValue & {
+}: Omit<CalendarContextValue, "bars"> & {
   month: string;
   today: string;
   selectedDay: string;
 }) {
+  const { byDay } = context;
+  const bars = useMemo(() => calendarBars(month, byDay), [month, byDay]);
   return (
-    <CalendarContext.Provider value={context}>
+    <CalendarContext.Provider value={{ ...context, bars }}>
       <Calendar
         mode="single"
         required

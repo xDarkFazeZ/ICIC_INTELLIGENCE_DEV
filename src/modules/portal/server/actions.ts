@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { unstable_rethrow, redirect } from "next/navigation";
 import { z } from "zod";
-import { getPrototypeDatabase } from "@/lib/supabase/server";
+import { getPrototypeDatabase, getPortalDatabase } from "@/lib/supabase/server";
 import { portalInterestSchema } from "../schema";
 import type { PortalFormState } from "../types";
 
@@ -34,7 +34,7 @@ export async function submitPortalInterest(
       ),
     };
   try {
-    const db = await getPrototypeDatabase(true);
+    const db = await getPortalDatabase(true);
     const { request_id, edition_id, full_name, email, phone_e164, notes } =
       parsed.data;
     const { error } = await db

@@ -36,8 +36,6 @@ export function EditionForm({
     location: edition?.location ?? "",
     syllabus: edition?.syllabus ?? "",
     min_participants: String(edition?.min_participants ?? 1),
-    capacity:
-      edition?.capacity === null || !edition ? "" : String(edition.capacity),
     activity_type: edition?.activity_type ?? "curso",
     facilitator_name: edition?.facilitator_name ?? "",
     facilitator_role: edition?.facilitator_role ?? "instructor",
@@ -117,6 +115,7 @@ export function EditionForm({
           <Input
             {...props}
             type={type}
+            onValueChange={(value) => change(name, value)}
             min={
               type === "number" ? 1 : type === "month" ? "2000-01" : undefined
             }
@@ -153,7 +152,7 @@ export function EditionForm({
           value={values[name]}
           aria-invalid={!!error}
           aria-describedby={error ? "edition-" + name + "-error" : undefined}
-          onChange={(e) => change(name, e.target.value)}
+          onValueChange={(nextValue) => change(name, nextValue)}
         >
           {options.map(([key, text]) => (
             <option key={key} value={key}>
@@ -174,9 +173,7 @@ export function EditionForm({
       <div className="record-heading">
         <h2 className="text-lg font-semibold">Datos de la edición</h2>
         <p className="text-sm leading-6 text-muted">
-          El curso conserva su identidad; esta edición tiene su propio mes,
-          fechas, cupo y precio. Los campos con * son obligatorios. Usa datos de
-          planeación que puedes ajustar después.
+          Define el grupo, las fechas y las tarifas. Los campos con * son obligatorios.
         </p>
       </div>
       <form
@@ -193,7 +190,7 @@ export function EditionForm({
             ref={summary}
             role="alert"
             tabIndex={-1}
-            className="rounded-lg bg-[#fbecef] p-4 text-sm leading-6 text-primary"
+            className="notice notice-error"
           >
             {state.message}
           </div>
@@ -247,6 +244,7 @@ export function EditionForm({
             ["virtual", "Virtual"],
             ["hibrida", "Híbrida"],
           ])}
+          <h3 className="form-divider">Fechas y participantes</h3>
           {field("start_date", "Fecha de inicio", "date", 10)}
           {field("end_date", "Fecha de fin", "date", 10)}
           {field(
@@ -256,12 +254,10 @@ export function EditionForm({
             5,
             true,
           )}
-          {field("capacity", "Cupo máximo", "number", 5)}
           <p className="text-xs leading-6 text-muted md:col-span-2">
-            El cupo máximo puede quedar vacío mientras la edición esté en
-            planeación. El mínimo indica cuántas personas se requieren para
-            abrir el grupo.
+            El mínimo permite abrir el grupo.
           </p>
+          <h3 className="form-divider">Responsable y ubicación</h3>
           {select("activity_type", "Actividad", [
             ["curso", "Curso"],
             ["charla", "Charla"],
@@ -326,6 +322,7 @@ export function EditionForm({
             Una edición finalizada requiere fechas y no puede terminar en el
             futuro.
           </p>
+          <h3 className="form-divider">Temario y notas</h3>
           {select("syllabus_delivery", "Entrega del temario", [
             ["individual", "Se compartirá individualmente"],
             ["incluido", "Incluir en la edición"],

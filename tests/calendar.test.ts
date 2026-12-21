@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  calendarBars,
   addDays,
   dateKey,
   isDateKey,
@@ -39,4 +40,15 @@ test("calendario: los límites del mes usan Aguascalientes y respetan cambios hi
   assert.equal(monthUtcRange("2027-07").from, "2027-07-01T06:00:00.000Z");
   assert.equal(dateKey("2027-01-15T00:30:00Z"), "2027-01-14");
   assert.equal(dateKey("2027-01-01T05:59:59Z"), "2026-12-31");
+});
+
+test("agrupa la semana, respeta huecos, solapamientos y lunes", () => {
+  const days = monthDays("2027-01").slice(7, 15);
+  const sessions = new Map(days.map((day,i) => [day, (i === 2 ? ["a"] : ["a","b"]).map(id => ({
+    edition_id: id, starts_at: day+"T15:00:00Z", ends_at: day+"T16:00:00Z"
+  } as import("../src/modules/calendar/types").CalendarSession))]));
+  const bars = calendarBars("2027-01", sessions);
+  assert.deepEqual(bars.get(days[0])?.map(b => [b.days.length,b.row]), [[7,1],[2,2]]);
+  assert.equal(bars.get(days[3])?.[0].days.length,4);
+  assert.equal(bars.get(days[7])?.[0].days.length,1);
 });

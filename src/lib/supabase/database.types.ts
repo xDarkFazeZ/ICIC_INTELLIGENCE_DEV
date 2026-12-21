@@ -18,6 +18,12 @@ import type {
 export type Database = {
   public: {
     Tables: {
+      staff_profiles: {
+        Row: { id: string; full_name: string; role: string; active: boolean; created_at: string };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       portal_interest_requests: {
         Row: PortalReceipt;
         Insert: never;

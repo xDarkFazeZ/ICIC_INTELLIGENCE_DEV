@@ -98,7 +98,7 @@ export default function EditCoursePage(
     <>
       <PageHeading
         title="Editar curso"
-        description="Actualiza los datos del catálogo. Los cambios se guardan en Supabase DEV."
+        description="Actualiza los datos del catálogo."
       />
       <Suspense fallback={<CourseLoading />}>
         <EditCourseContent {...props} />

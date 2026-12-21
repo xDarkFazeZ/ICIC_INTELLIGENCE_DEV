@@ -1,3 +1,4 @@
+import { getEditionRepository } from "@/modules/editions/server/context";
 import {
   TableHeader,
   TableBody,
@@ -88,8 +89,7 @@ function CourseSearch({
         Buscar cursos
       </Button>
       <p className="w-full text-xs leading-5 text-muted">
-        Se muestran hasta 25 coincidencias. Busca antes de iniciar la captura
-        para encontrar otros cursos.
+        Consulta la demanda de hasta 25 coincidencias. El selector incluye el catálogo completo.
       </p>
     </form>
   );
@@ -479,19 +479,13 @@ export async function NewInterestContent({
         ? repo.person(personId)
         : Promise.resolve(null),
       query.length >= 2 ? repo.searchPeople(query) : Promise.resolve([]),
-      repo.courses(courseQuery),
+      courseQuery ? repo.courses(courseQuery) : Promise.resolve([]),
+      (await getEditionRepository()).courseOptions(initialCourseId),
     ]);
     if (personId && !data[0])
       throw new InterestError(
         "No encontramos a la persona seleccionada. Vuelve a buscarla.",
       );
-    if (initialCourseId && !data[2].some((c) => c.id === initialCourseId)) {
-      const { getEditionRepository } =
-        await import("@/modules/editions/server/context");
-      data[2] = await (
-        await getEditionRepository()
-      ).courseOptions(courseQuery, initialCourseId);
-    }
     counts = await repo.courseCounts(
       data[2].map((c) => c.id),
       initialPeriod || undefined,
@@ -499,7 +493,7 @@ export async function NewInterestContent({
   } catch (error) {
     return <Problem error={error} />;
   }
-  const [person, people, courses] = data;
+  const [person, people, courses, options] = data;
   return (
     <>
       <Card className="space-y-5">
@@ -559,7 +553,7 @@ export async function NewInterestContent({
         key={(person?.id ?? "new") + initialCourseId + initialPeriod}
         requestId={randomUUID()}
         person={person}
-        courses={courses}
+        courses={options}
         initialCourseId={initialCourseId}
         initialPeriod={initialPeriod}
       />
@@ -584,7 +578,8 @@ export async function InterestDetailContent({
     const { item, events } = result;
     const canLink =
       !item.course_id && openInterestStatuses.some((s) => s === item.status);
-    const courses = canLink ? await repo.courses(courseQuery) : [];
+    const courses = canLink && courseQuery ? await repo.courses(courseQuery) : [];
+    const options = canLink ? await (await getEditionRepository()).courseOptions() : [];
     const counts = await repo.courseCounts(
       item.course_id ? [item.course_id] : courses.map((c) => c.id),
       item.period_month?.slice(0, 7) ?? "sin-periodo",
@@ -596,6 +591,7 @@ export async function InterestDetailContent({
       item,
       events,
       canLink,
+      options,
       courses,
       counts,
       editions,
@@ -604,9 +600,9 @@ export async function InterestDetailContent({
   } catch (error) {
     return <Problem error={error} />;
   }
-  const { item, events, canLink, courses, counts, editions, isPending } = data;
+  const { item, events, canLink, courses, options, counts, editions, isPending } = data;
   const notice: Record<string, string> = {
-    creado: "Persona e interés guardados en Supabase DEV.",
+    creado: "Persona e interés guardados.",
     consulta:
       "Consulta añadida al historial de la misma persona. No se creó otro interés.",
     vinculado:
@@ -627,7 +623,7 @@ export async function InterestDetailContent({
       {notice[value(query.resultado)] && (
         <div
           role="status"
-          className="rounded-lg border border-success/20 bg-[#e7f4ed] p-4 text-sm leading-6 text-success"
+          className="notice notice-success"
         >
           {notice[value(query.resultado)]}
         </div>
@@ -721,9 +717,9 @@ export async function InterestDetailContent({
             <LinkInterestForm
               key={value(query.seleccionar)}
               interestId={id}
-              courses={courses}
+              courses={options}
               selectedCourse={
-                courses.some((c) => c.id === value(query.seleccionar))
+                options.some((c) => c.id === value(query.seleccionar))
                   ? value(query.seleccionar)
                   : ""
               }

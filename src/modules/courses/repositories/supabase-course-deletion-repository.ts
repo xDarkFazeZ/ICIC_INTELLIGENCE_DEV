@@ -33,7 +33,7 @@ function fail(error: { code?: string; message?: string }): never {
   throw new CourseDeletionError(
     "database",
     error.code === "PGRST202"
-      ? "La función de borrado no está disponible en esta base de datos. Revisa las migraciones de DEV."
+      ? "No se puede eliminar el registro en este momento."
       : "No se pudo comprobar la operación. Revisa el catálogo antes de volver a intentarlo.",
   );
 }

@@ -9,11 +9,9 @@ export default function CompaniesPage() {
     <>
       <header className="company-intro">
         <p className="store-eyebrow">ICIC · Empresas</p>
-        <h1>El conocimiento también se construye en equipo.</h1>
+        <h1>Capacitación para tu equipo</h1>
         <p>
-          Explora las alternativas de capacitación para integrantes de tu
-          empresa. Cada modalidad tiene condiciones que el equipo de ICIC
-          revisará contigo.
+          Elige un curso abierto o solicita una capacitación para tu empresa.
         </p>
       </header>
       <div className="company-options">

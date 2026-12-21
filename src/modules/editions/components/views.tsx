@@ -76,16 +76,15 @@ export async function EditionList({
     )
       throw new EditionError("Revisa los filtros de curso, periodo y estado.");
     const repo = await getEditionRepository();
-    const [result, courses, plan] = await Promise.all([
+    const [result, courses] = await Promise.all([
       repo.list({ page, courseId, period, status }),
-      repo.courseOptions("", courseId),
-      period ? repo.planningSummary(period) : Promise.resolve(null),
+      repo.courseOptions(courseId),
     ]);
-    data = { result, courses, plan };
+    data = { result, courses };
   } catch (error) {
     return <Problem error={error} />;
   }
-  const { result, courses, plan } = data;
+  const { result, courses } = data;
   const notice = value(params.resultado);
   const href = (p: number) =>
     "/admin/ediciones?" +
@@ -101,19 +100,6 @@ export async function EditionList({
         <p role="status" className="notice notice-success">
           Edición eliminada correctamente.
         </p>
-      )}
-      {plan && (
-        <div className="collection-plan-summary">
-          <strong>Plan de {periodLabel(plan.month)}</strong>
-          <span>
-            {plan.programmed} / {plan.institutional_target + plan.demand_target}{" "}
-            ediciones
-          </span>
-          <span>
-            {plan.institutional_target} institucionales · {plan.demand_target}{" "}
-            por demanda
-          </span>
-        </div>
       )}
       <section className="collection-surface" aria-label="Ediciones de cursos">
         <div className="collection-toolbar">
@@ -216,8 +202,7 @@ export async function EditionList({
                         : e.course_active
                           ? "Activo"
                           : "Inactivo"}{" "}
-                      · {e.label ?? "Edición sin nombre"} · Cupo{" "}
-                      {e.capacity ?? "por confirmar"} · Mínimo{" "}
+                      · {e.label ?? "Edición sin nombre"} · Mínimo{" "}
                       {e.min_participants}
                     </span>
                   </TableCell>
@@ -338,38 +323,12 @@ export async function NewEdition({
       throw new EditionError("El curso o el periodo no es válido.");
     courses = await (
       await getEditionRepository()
-    ).courseOptions(value(params.q).slice(0, 80), courseId);
+    ).courseOptions(courseId);
   } catch (error) {
     return <Problem error={error} />;
   }
   return (
     <>
-      <Card>
-        <form
-          method="get"
-          aria-label="Buscar curso para la edición"
-          className="flex flex-wrap items-end gap-3"
-        >
-          <div className="min-w-0 flex-1 space-y-2">
-            <label htmlFor="new-edition-search" className="text-sm font-medium">
-              Buscar curso del catálogo
-            </label>
-            <Input
-              id="new-edition-search"
-              name="q"
-              defaultValue={value(params.q)}
-              maxLength={80}
-            />
-          </div>
-          <Button variant="outline" type="submit">
-            Buscar curso
-          </Button>
-          <p className="w-full text-xs text-muted">
-            Hasta 25 coincidencias. Busca antes de iniciar la captura; se
-            reutiliza el curso, sin duplicarlo.
-          </p>
-        </form>
-      </Card>
       <EditionForm
         key={courseId + period}
         id={randomUUID()}
@@ -395,7 +354,7 @@ export async function EditionDetail({
     const edition = await repo.detail(id);
     if (!edition) notFound();
     const [courses, demand] = await Promise.all([
-      repo.courseOptions("", edition.course_id),
+      repo.courseOptions(edition.course_id),
       (await getInterestRepository()).courseCounts(
         [edition.course_id],
         edition.period_month?.slice(0, 7) ?? "sin-periodo",
@@ -412,9 +371,9 @@ export async function EditionDetail({
       {value(query.resultado) === "guardado" && (
         <p
           role="status"
-          className="rounded-lg bg-[#e7f4ed] p-4 text-sm text-success"
+          className="notice notice-success"
         >
-          Edición guardada en Supabase DEV.
+          Edición guardada.
         </p>
       )}
       <Card className="space-y-4">

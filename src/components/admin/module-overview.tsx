@@ -38,7 +38,7 @@ export function ModuleOverview({ slug }: { slug: AdminSlug }) {
         </p>
         <Button asChild variant="outline" className="mt-5">
           <Link href="/admin/dashboard">
-            Volver al dashboard
+            Volver al inicio
             <ArrowRight aria-hidden="true" />
           </Link>
         </Button>

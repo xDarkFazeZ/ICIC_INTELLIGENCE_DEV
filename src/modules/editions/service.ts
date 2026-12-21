@@ -48,10 +48,6 @@ export const editionInput = z
     syllabus: z.string().trim().max(12000),
     notes: z.string().trim().max(2000),
     min_participants: z.coerce.number().int().min(1).max(10000),
-    capacity: z.preprocess(
-      (v) => (v === "" || v === null ? null : v),
-      z.coerce.number().int().min(1).max(10000).nullable(),
-    ),
     activity_type: z.enum(["curso", "charla"]).default("curso"),
     facilitator_name: z.string().trim().max(160).default(""),
     facilitator_role: z.enum(["instructor", "ponentes"]).default("instructor"),
@@ -77,10 +73,6 @@ export const editionInput = z
       );
     if (v.end_date && (!v.start_date || v.end_date < v.start_date))
       issue("end_date", "La fecha final debe ser igual o posterior al inicio.");
-    if (v.capacity !== null && v.capacity < v.min_participants)
-      issue("capacity", "El cupo debe ser igual o mayor al mínimo.");
-    if (v.capacity === null && !["borrador", "cancelada"].includes(v.status))
-      issue("capacity", "Define el cupo para una edición finalizada.");
     if (v.facilitator_status !== "pendiente" && !v.facilitator_name)
       issue("facilitator_name", "Escribe el nombre del instructor o ponente.");
     if (v.location_confirmed && !v.location)
@@ -158,6 +150,7 @@ export class EditionService {
     const publicPrice = prices.find((p) => p.price_type === "publico");
     return this.repository.save(id as string, revision as number, {
       ...data,
+      capacity: null,
       prices,
       public_base: publicPrice?.base_amount ?? "",
       public_tax: publicPrice?.tax_amount ?? "",

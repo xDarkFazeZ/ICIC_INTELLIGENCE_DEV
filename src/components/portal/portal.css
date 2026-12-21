@@ -28,14 +28,7 @@
   white-space: normal;
   text-align: center;
 }
-.public-portal .portal-notice {
-  padding: 5px 16px;
-  background: #f0f1ee;
-  border-bottom: 1px solid var(--border);
-  color: var(--muted-foreground);
-  font-size: 12px;
-  text-align: center;
-}
+
 .public-portal .portal-header {
   max-width: 1440px;
   min-height: 88px;
@@ -113,52 +106,25 @@
 }
 .public-portal .store-hero {
   position: relative;
-  isolation: isolate;
-  min-height: 280px;
   overflow: hidden;
-  border-radius: 10px;
-  background: #192838;
-  color: white;
+  border-radius: 18px;
+  background: #f3f5f6;
+  color: var(--foreground);
 }
 .public-portal .store-hero-photo {
   object-fit: cover;
-  object-position: center 52%;
-  z-index: -2;
-}
-.public-portal .store-hero::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(
-    90deg,
-    #112437 0%,
-    rgba(17, 36, 55, 0.91) 40%,
-    rgba(17, 36, 55, 0.1) 85%
-  );
-}
-.public-portal .store-hero .store-eyebrow {
-  color: #fff;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 14px;
-}
-.public-portal .store-hero .store-eyebrow::before {
-  content: "";
-  background: #ef5261;
-  width: 28px;
-  height: 3px;
+  width: 42% !important;
+  left: auto !important;
+  border-radius: 16px;
 }
 .public-portal .store-hero-content {
   position: relative;
-  padding: 34px 40px;
-  width: 68%;
-  max-width: 850px;
+  padding: clamp(24px, 3vw, 44px);
+  width: 58%;
 }
 .public-portal .store-hero h1 {
   max-width: 720px;
-  font-size: clamp(32px, 3.5vw, 50px);
+  font-size: clamp(30px, 3vw, 44px);
   line-height: 1.08;
   letter-spacing: -0.045em;
   font-weight: 600;
@@ -167,7 +133,7 @@
   margin-top: 14px;
   font-size: 15px;
   line-height: 1.5;
-  color: #fff;
+  color: var(--muted);
 }
 .public-portal .store-search {
   margin-top: 24px;
@@ -279,7 +245,7 @@
   font-size: 12px;
   font-weight: 500;
 }
-.store-filter-fields select {
+.store-filter-fields .picker-trigger {
   width: 100%;
   min-width: 0;
   text-overflow: ellipsis;
@@ -725,14 +691,14 @@
 .public-portal .portal-transaction {
   max-width: 1120px;
   margin-inline: auto;
-  padding-top: 0;
+  padding-top: 24px;
   border: 0;
 }
 .public-portal .portal-transaction-intro h1,
 .public-portal .edition-interest > div > h2 {
-  font-size: 36px;
+  font-size: clamp(26px, 2.6vw, 36px);
   line-height: 1.2;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: -0.04em;
 }
 .public-portal .portal-transaction-intro > p,
@@ -742,6 +708,8 @@
   line-height: 1.8;
 }
 .public-portal .portal-interest-card {
+  container-type: inline-size;
+  overflow: clip;
   padding: 0;
   min-width: 0;
   scroll-margin-top: 24px;
@@ -753,7 +721,7 @@
 .public-portal .portal-interest-card > [data-slot="card-content"] {
   padding: 24px;
 }
-.public-portal .portal-interest-card select {
+.public-portal .portal-interest-card .picker-trigger {
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -788,7 +756,7 @@
   margin-bottom: 40px;
 }
 .public-portal .company-intro h1 {
-  font-size: clamp(32px, 4vw, 50px);
+  font-size: clamp(28px, 3vw, 40px);
   line-height: 1.1;
   letter-spacing: -0.045em;
   font-weight: 500;
@@ -863,13 +831,8 @@
   .public-portal .store-course-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .public-portal .store-hero-content {
-    width: 82%;
-    padding: 32px;
-  }
-  .public-portal .store-hero h1 {
-    max-width: 440px;
-  }
+
+
   .public-portal .store-catalog {
     display: block;
   }
@@ -925,23 +888,11 @@
   .public-portal .portal-main > * + * {
     margin-top: 24px;
   }
-  .public-portal .store-hero {
-    min-height: 0;
-  }
-  .public-portal .store-hero-content {
-    width: 100%;
-    padding: 28px 20px 48px;
-  }
-  .public-portal .store-hero::after {
-    background: rgba(17, 36, 55, 0.82);
-  }
-  .public-portal .store-hero h1 {
-    font-size: 34px;
-    max-width: 350px;
-  }
-  .public-portal .store-hero-description {
-    font-size: 14px;
-  }
+
+
+
+
+
   .public-portal .store-search {
     padding-left: 12px;
     gap: 8px;
@@ -1059,4 +1010,65 @@
     img {
     transform: none;
   }
+}
+
+.public-portal .store-search:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.public-portal .store-course-card {
+  border-radius: 14px;
+  overflow: hidden;
+}
+.public-portal .store-course-card:is(:hover, :focus-within) {
+  border-color: var(--control-border);
+}
+@media (max-width: 899px) {
+  .public-portal .store-hero-photo,
+  .public-portal .store-photo-caption { display: none; }
+  .public-portal .store-hero-content { width: 100%; padding: 24px 16px; }
+  .public-portal .store-hero h1 { font-size: clamp(24px, 6vw, 32px); }
+  .public-portal .store-hero-description { margin-top: 8px; font-size: 14px; }
+  .public-portal .store-search { margin-top: 16px; }
+}
+
+.public-portal .contact-methods {
+  min-width: 0;
+  padding-top: 4px;
+}
+.public-portal .contact-methods legend {
+  font-weight: 600;
+  font-size: 15px;
+}
+.public-portal .contact-fields {
+  display: grid;
+  gap: 16px;
+  margin-top: 12px;
+}
+@container (min-width: 490px) {
+  .contact-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.public-portal .portal-consent {
+  padding: 14px;
+  background: var(--surface-subtle);
+  border-radius: var(--radius-control);
+}
+.public-portal :is(.course-detail-image,.company-option-image) {
+  border-radius: var(--radius-surface);
+  overflow: hidden;
+}
+.public-portal .edition-interest,
+.public-portal .portal-transaction {
+  gap: clamp(24px, 4vw, 56px);
+}
+.public-portal .edition-interest > div > p,
+.public-portal .portal-transaction-intro > p {
+  margin-top: 12px;
+  line-height: 1.6;
+}
+@media (max-width: 767px) {
+  .public-portal .portal-transaction { padding-top: 12px; }
+  .public-portal .portal-interest-card h2 { font-size: 19px; }
+  .public-portal .course-detail-heading { gap: 16px; padding-block: 0 16px; }
+  .public-portal .edition-content > section { padding-block: 20px; }
 }

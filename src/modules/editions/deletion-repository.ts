@@ -37,7 +37,7 @@ function fail(error: { code?: string; message?: string }): never {
   throw new EditionDeletionError(
     "database",
     error.code === "PGRST202"
-      ? "La función de eliminación de ediciones no está disponible. Revisa las migraciones de DEV."
+      ? "No se puede eliminar el registro en este momento."
       : "No se pudo comprobar la operación. Revisa el listado antes de volver a intentarlo.",
   );
 }

@@ -11,7 +11,7 @@ export type AdminModule = {
 export const adminModules = [
   {
     slug: "dashboard",
-    title: "Dashboard",
+    title: "Inicio",
     group: "Inicio",
     description: "Una vista general de la operación de capacitación.",
     scope: "Resumen mensual de planeación, demanda y solicitudes del sistema.",

@@ -265,7 +265,7 @@ export function SessionCalendar({
           <Select
             id="calendar-course"
             value={course}
-            onChange={(e) => navigate(href(month, undefined, e.target.value))}
+            onValueChange={(nextValue) => navigate(href(month, undefined, nextValue))}
             disabled={pending}
           >
             <option value="">Todas las capacitaciones</option>

@@ -140,8 +140,8 @@ export function SessionGenerator({
               <Select
                 id="session-generator-mode"
                 value={mode}
-                onChange={(e) => {
-                  setMode(e.target.value as SessionGeneration["mode"]);
+                onValueChange={(nextValue) => {
+                  setMode(nextValue as SessionGeneration["mode"]);
                   setNotice(null);
                 }}
               >
@@ -160,8 +160,8 @@ export function SessionGenerator({
                       min={period + "-01"}
                       max="2099-12-31"
                       value={from}
-                      onChange={(e) => {
-                        setFrom(e.target.value);
+                      onValueChange={(nextValue) => {
+                        setFrom(nextValue);
                         setNotice(null);
                       }}
                     />
@@ -174,8 +174,8 @@ export function SessionGenerator({
                       min={from || period + "-01"}
                       max="2099-12-31"
                       value={to}
-                      onChange={(e) => {
-                        setTo(e.target.value);
+                      onValueChange={(nextValue) => {
+                        setTo(nextValue);
                         setNotice(null);
                       }}
                     />
@@ -277,8 +277,8 @@ export function SessionGenerator({
                   id="session-generator-start-time"
                   type="time"
                   value={startTime}
-                  onChange={(e) => {
-                    setStartTime(e.target.value);
+                  onValueChange={(nextValue) => {
+                    setStartTime(nextValue);
                     setNotice(null);
                   }}
                 />
@@ -291,8 +291,8 @@ export function SessionGenerator({
                   id="session-generator-end-time"
                   type="time"
                   value={endTime}
-                  onChange={(e) => {
-                    setEndTime(e.target.value);
+                  onValueChange={(nextValue) => {
+                    setEndTime(nextValue);
                     setNotice(null);
                   }}
                 />

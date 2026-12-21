@@ -1,4 +1,5 @@
 "use client";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useActionState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -23,42 +24,32 @@ export function PortalReviewForm({
         <legend className="mb-3 text-sm font-semibold">
           Confirma a quién corresponde esta solicitud
         </legend>
-        {matches.map((p) => (
-          <div key={p.id} className="rounded border border-border p-3 text-sm">
-            <label className="flex items-start gap-3">
-              <input
-                type="radio"
-                name="person_id"
-                value={p.id}
-                required
-                className="mt-1"
-              />
-              <span>
-                {p.full_name}
-                <span className="mt-1 block text-muted">
-                  {p.email ?? "Sin correo"} · {p.phone_e164 ?? "Sin teléfono"}
+        <RadioGroup name="person_id" aria-label="Persona de la solicitud" required disabled={pending}>
+          {matches.map((p) => (
+            <div key={p.id} className="rounded border border-border p-3 text-sm">
+              <label className="flex items-start gap-3">
+                <RadioGroupItem value={p.id} className="mt-1" />
+                <span>
+                  {p.full_name}
+                  <span className="mt-1 block text-muted">
+                    {p.email ?? "Sin correo"} · {p.phone_e164 ?? "Sin teléfono"}
+                  </span>
                 </span>
-              </span>
-            </label>
-            <Link
-              href={"/admin/solicitudes/nueva?persona=" + p.id}
-              className="mt-2 inline-block text-xs text-primary underline"
-            >
-              Revisar persona en administración
-            </Link>
-          </div>
-        ))}
-        <label className="flex items-start gap-3 text-sm leading-6">
-          <input
-            type="radio"
-            name="person_id"
-            value="new"
-            required
-            className="mt-1"
-          />
-          Confirmé que es otra persona que comparte el medio de contacto. Crear
-          un perfil separado.
-        </label>
+              </label>
+              <Link
+                href={"/admin/solicitudes/nueva?persona=" + p.id}
+                className="mt-2 inline-block text-xs text-primary underline"
+              >
+                Revisar persona en administración
+              </Link>
+            </div>
+          ))}
+          <label className="flex items-start gap-3 text-sm leading-6">
+            <RadioGroupItem value="new" className="mt-1" />
+            Confirmé que es otra persona que comparte el medio de contacto. Crear
+            un perfil separado.
+          </label>
+        </RadioGroup>
       </fieldset>
       {state.message && (
         <p role="alert" className="text-sm text-primary">

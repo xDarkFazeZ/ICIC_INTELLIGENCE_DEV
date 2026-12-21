@@ -34,8 +34,6 @@ function fail(error: { message?: string; code?: string }): never {
       "Esta edición requiere el flujo de aprobación y publicación para modificarla.",
     ICIC_EDITION_NOT_FOUND: "No encontramos la edición.",
     ICIC_COURSE_NOT_FOUND: "El curso ya no está disponible.",
-    ICIC_EDITION_CAPACITY:
-      "El cupo no puede ser menor al número de inscripciones confirmadas.",
     ICIC_EDITION_PRICE_IN_USE:
       "El precio está referenciado por una inscripción y debe conservarse.",
     ICIC_REQUEST_CHANGED:
@@ -44,7 +42,7 @@ function fail(error: { message?: string; code?: string }): never {
   throw new EditionError(
     messages[error.message ?? ""] ??
       (error.code === "PGRST202"
-        ? "Falta aplicar la migración de ediciones en DEV."
+        ? "El servicio no está disponible. Contacta al administrador."
         : "No se pudo comprobar la operación. Revisa el listado o reintenta con el mismo formulario."),
   );
 }
@@ -63,17 +61,21 @@ export class EditionRepository implements EditionWriter {
       throw new EditionError("No se recibió confirmación del guardado.");
     return data;
   }
-  async courseOptions(query = "", selectedId?: string) {
-    const { data, error } = await this.db
-      .from("courses")
-      .select("id,title,active")
-      .is("archived_at", null)
-      .ilike("title", "%" + query.replace(/[\\%_]/g, "\\$&") + "%")
-      .order("title")
-      .limit(25)
-      .abortSignal(timeout());
-    if (error) fail(error);
-    const options = data ?? [];
+  async courseOptions(selectedId?: string) {
+    const options = [];
+    for (let offset = 0; ; offset += 500) {
+      const { data, error } = await this.db
+        .from("courses")
+        .select("id,title,active")
+        .is("archived_at", null)
+        .order("title")
+        .order("id")
+        .range(offset, offset + 499)
+        .abortSignal(timeout());
+      if (error) fail(error);
+      options.push(...(data ?? []));
+      if (!data || data.length < 500) break;
+    }
     if (selectedId && !options.some((c) => c.id === selectedId)) {
       const { data: course, error: courseError } = await this.db
         .from("courses")

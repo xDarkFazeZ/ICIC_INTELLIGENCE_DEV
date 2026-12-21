@@ -1,9 +1,19 @@
 ---
 name: frontend-client-design
-description: Diseña, rediseña e implementa el portal público de ICIC Intelligence como una tienda departamental digital de capacitación profesional. Usar para home, catálogo, búsqueda, filtros, fichas de cursos, interés, solicitudes empresariales, preinscripción, Mi inscripción, comprobantes y respuesta de asistencia. Utiliza shadcn/ui, Tailwind CSS y el logotipo oficial de ICIC en public/. Prioriza fotografía institucional, composición editorial, búsqueda protagonista y cuadrícula comercial. No seguir Figma ni aplicar al panel administrativo. Respetar arquitectura, seguridad y reglas de negocio vigentes.
+description: Diseña el portal público de ICIC, catálogo, búsqueda, fichas, calendario público, empresas y seguimiento del cliente.
 ---
 
 # ICIC Intelligence — Client Storefront Design
+
+## Prioridades de diseño
+
+Ante contradicciones visuales posteriores, aplica primero estos criterios. Conserva las reglas de negocio y accesibilidad.
+
+- Comprueba dos recorridos: encontrar un curso por tema y fecha, y solicitar capacitación para una empresa. Conserva los filtros al volver.
+- Prioriza una pregunta breve, búsqueda y categorías. Usa fotografía lateral en escritorio. En móvil acerca los primeros resultados al buscador y omite imágenes decorativas. Elimina anuncios sin contenido útil.
+- Alinea fecha, modalidad, precio y acción en las tarjetas. En fichas distingue el curso de las ediciones disponibles. Explica el efecto real del registro antes de enviar.
+- Reutiliza shadcn/ui y variables del proyecto. Usa texto oscuro, fondos claros y rojo institucional para la acción principal. Separa con espacio antes de añadir bordes. Suprime instrucciones que repitan el título o el botón.
+- Revisa a 375 y 1280 px con teclado y puntero. Documenta qué recorridos se completaron y cuáles no se pudieron verificar.
 
 ## 1. Mandato y alcance
 

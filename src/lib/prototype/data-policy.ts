@@ -2,6 +2,12 @@ import { hasLoopbackHost } from "./loopback";
 
 export type PrototypeEnvironment = {
   NODE_ENV?: string;
+  VERCEL?: string;
+  VERCEL_ENV?: string;
+  VERCEL_URL?: string;
+  VERCEL_BRANCH_URL?: string;
+  VERCEL_PROJECT_PRODUCTION_URL?: string;
+  ICIC_VERCEL_DEV?: string;
   ICIC_LOCAL_PROTOTYPE?: string;
   ICIC_DATA_ENV?: string;
   ICIC_SUPABASE_DEV_PROJECT_REF?: string;
@@ -11,24 +17,35 @@ export type PrototypeEnvironment = {
 export class PrototypeAccessError extends Error {
   constructor() {
     super(
-      "La conexión de datos requiere el prototipo local y un proyecto Supabase DEV confirmado. Revisa la configuración del servidor.",
+      "No se pudo conectar al servicio de datos. Contacta al administrador.",
     );
     this.name = "PrototypeAccessError";
   }
 }
+export function allowsAppRequest(env: PrototypeEnvironment, headers: Pick<Headers, "get">) {
+  if (env.ICIC_DATA_ENV !== "development") return false;
+  if (env.VERCEL !== "1" || env.VERCEL_ENV === "development") {
+    return (env.NODE_ENV === "development" || env.ICIC_LOCAL_PROTOTYPE === "true")
+      && hasLoopbackHost(headers);
+  }
+  if (env.ICIC_VERCEL_DEV !== "true" ||
+      (env.VERCEL_ENV !== "preview" && env.VERCEL_ENV !== "production")) return false;
+
+  const host = headers.get("host")?.toLowerCase();
+  const forwarded = headers.get("x-forwarded-host")?.toLowerCase();
+  const domains = [env.VERCEL_URL, env.VERCEL_BRANCH_URL];
+  if (env.VERCEL_ENV === "production") domains.push(env.VERCEL_PROJECT_PRODUCTION_URL);
+  return !!host && (!forwarded || forwarded === host)
+    && headers.get("x-forwarded-proto") === "https"
+    && domains.some(domain => domain?.toLowerCase() === host);
+}
+
 export function getPrototypeSettings(
   env: PrototypeEnvironment,
   requestHeaders: Pick<Headers, "get">,
   mutation = false,
 ) {
-  const allowedRuntime =
-    env.NODE_ENV === "development" || env.ICIC_LOCAL_PROTOTYPE === "true";
-  if (
-    !allowedRuntime ||
-    env.ICIC_DATA_ENV !== "development" ||
-    !hasLoopbackHost(requestHeaders)
-  )
-    throw new PrototypeAccessError();
+  if (!allowsAppRequest(env, requestHeaders)) throw new PrototypeAccessError();
   const projectRef = env.ICIC_SUPABASE_DEV_PROJECT_REF;
   if (
     !projectRef ||
@@ -62,6 +79,7 @@ export function getPrototypeSettings(
       throw new PrototypeAccessError();
     }
     if (
+      (env.VERCEL === "1" && env.VERCEL_ENV !== "development" && origin.protocol !== "https:") ||
       !["http:", "https:"].includes(origin.protocol) ||
       origin.host.toLowerCase() !==
         (requestHeaders.get("host") ?? "").toLowerCase() ||

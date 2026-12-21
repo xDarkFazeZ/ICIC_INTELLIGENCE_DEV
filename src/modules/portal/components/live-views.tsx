@@ -65,17 +65,9 @@ export async function InterestContent() {
   return (
     <div className="portal-transaction">
       <div className="portal-transaction-intro">
-        <p className="store-eyebrow">Registro de interés</p>
-        <h1>Tu próxima capacitación empieza con una conversación.</h1>
-        <p>
-          Elige una actividad y deja un medio de contacto. El equipo de ICIC
-          revisará tu solicitud para darle seguimiento.
-        </p>
-        <p>
-          Este registro no genera cobros, no reserva un lugar ni confirma una
-          inscripción.
-        </p>
-        <Button asChild variant="outline" className="mt-6">
+        <h1>Solicitar información</h1>
+        <p>Elige una actividad y dinos cómo contactarte. El registro es gratuito y no reserva un lugar.</p>
+        <Button asChild variant="link" className="mt-3 px-0">
           <Link href="/cursos">
             <ArrowLeft aria-hidden="true" />
             Explorar capacitaciones
@@ -133,7 +125,7 @@ export async function CourseContent({
           <h1>{all[0].title}</h1>
           <p>
             {all[0].description ??
-              "Conoce las fechas, las condiciones de la actividad y las tarifas. Registra tu interés para recibir seguimiento del equipo de ICIC."}
+              "Consulta las fechas y tarifas de cada edición."}
           </p>
         </div>
         <div className="course-detail-image">
@@ -322,10 +314,6 @@ export async function CourseContent({
                     <dt>Mínimo para abrir</dt>
                     <dd>{item.min_participants} participantes</dd>
                   </div>
-                  <div>
-                    <dt>Cupo máximo</dt>
-                    <dd>{item.capacity ?? "Por confirmar"}</dd>
-                  </div>
                 </dl>
                 <p>
                   Solicitar información no reserva un lugar. La apertura está
@@ -335,13 +323,8 @@ export async function CourseContent({
             </div>
             <div className="edition-interest">
               <div>
-                <p className="store-eyebrow">Tu siguiente paso</p>
-                <h2>¿Te interesa esta capacitación?</h2>
-                <p>
-                  Deja tus datos para que el equipo te contacte sobre esta
-                  edición. Podrás consultar las condiciones antes de tramitar
-                  una inscripción.
-                </p>
+                <h2>¿Te interesa esta edición?</h2>
+                <p>Recibe información sobre las fechas y los requisitos antes de inscribirte.</p>
               </div>
               <InterestForm
                 anchorId={formId}

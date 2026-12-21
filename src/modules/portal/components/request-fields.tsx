@@ -18,7 +18,7 @@ export function Field({
   prefix?: string;
 }) {
   return (
-    <div className="space-y-2">
+    <div className="form-field">
       <label htmlFor={prefix + name} className="block text-sm font-medium">
         {label}
       </label>
@@ -26,7 +26,7 @@ export function Field({
       {error && (
         <p
           id={prefix + name + "-error"}
-          className="text-xs leading-5 text-danger"
+          className="field-error"
         >
           {error}
         </p>
@@ -65,7 +65,7 @@ export function ContactFields({
         <Select
           {...fieldProps("customerType", errors)}
           value={customerType}
-          onChange={(event) => onTypeChange(event.target.value)}
+          onValueChange={(nextValue) => onTypeChange(nextValue)}
         >
           <option value="individual">Individual</option>
           <option value="afiliada">Empresa afiliada</option>

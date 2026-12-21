@@ -6,13 +6,8 @@ export default function Page() {
   return (
     <section className="portal-transaction">
       <div className="portal-transaction-intro">
-        <p className="store-eyebrow">Seguimiento de tu solicitud</p>
-        <h1>Seguimos en contacto.</h1>
-        <p>
-          El equipo dará seguimiento mediante el contacto que registraste. Por
-          ahora, el portal permite solicitar información; las inscripciones se
-          revisan con administración.
-        </p>
+        <h1>Seguimiento de tu solicitud</h1>
+        <p>El equipo de ICIC te contactará por el correo o teléfono que registraste para revisar tu inscripción.</p>
         <p>Registrar interés no confirma un lugar ni genera un cobro.</p>
         <Button asChild variant="outline" className="mt-6">
           <Link href="/cursos">

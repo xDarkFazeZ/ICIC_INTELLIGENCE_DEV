@@ -218,10 +218,10 @@ export function CourseForm({
                 id="course-active"
                 name="active"
                 value={values.active}
-                onChange={(event) =>
+                onValueChange={(nextValue) =>
                   setValues((v) => ({
                     ...v,
-                    active: event.target.value as "true" | "false",
+                    active: nextValue as "true" | "false",
                   }))
                 }
                 aria-invalid={!!state.fieldErrors?.active}

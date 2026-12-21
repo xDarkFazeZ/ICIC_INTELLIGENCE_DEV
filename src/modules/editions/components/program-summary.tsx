@@ -47,8 +47,7 @@ export function ProgramSummary({ edition }: { edition: EditionItem }) {
         <div>
           <dt className="text-muted">Participantes para apertura</dt>
           <dd>
-            Mínimo {edition.min_participants} · Cupo máximo{" "}
-            {edition.capacity ?? "por confirmar"}
+            Mínimo {edition.min_participants}
           </dd>
         </div>
         <div>

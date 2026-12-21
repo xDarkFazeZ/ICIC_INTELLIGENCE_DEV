@@ -21,7 +21,7 @@ export function CourseProblem({ message }: { message: string }) {
           Reintentar
         </Button>
         <Button asChild variant="ghost">
-          <Link href="/admin/dashboard">Volver al dashboard</Link>
+          <Link href="/admin/dashboard">Volver al inicio</Link>
         </Button>
       </div>
     </Card>

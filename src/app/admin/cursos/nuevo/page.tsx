@@ -29,7 +29,7 @@ async function CreateCourseContent({
         message={
           error instanceof PrototypeAccessError
             ? error.message
-            : "No se pudo preparar la conexión de desarrollo."
+            : "No se pudo cargar el formulario. Intenta de nuevo."
         }
       />
     );

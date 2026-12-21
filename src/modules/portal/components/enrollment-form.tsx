@@ -91,7 +91,7 @@ export function EnrollmentForm({ edition }: { edition: PublicEdition }) {
         {Object.keys(errors).length > 0 && (
           <p
             role="alert"
-            className="rounded-md bg-[#fbecef] p-3 text-sm text-primary"
+            className="notice notice-error"
           >
             Revisa los campos señalados para continuar.
           </p>
@@ -133,8 +133,7 @@ export function EnrollmentForm({ edition }: { edition: PublicEdition }) {
           <ArrowRight aria-hidden="true" />
         </Button>
         <p className="text-xs leading-5 text-muted">
-          Edición de ejemplo: {edition.id}. La cobertura y el cupo se
-          verificarán antes de una confirmación real.
+          Edición de ejemplo: {edition.id}. La cobertura se verificará antes de una confirmación real.
         </p>
       </form>
     </Card>
