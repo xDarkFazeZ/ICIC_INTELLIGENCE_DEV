@@ -71,6 +71,7 @@ export function Directory({ rows, initialQuery, initialStatus }: {
             <div>
               {row.status==="interesada" ? "Sin orden" : row.grouped ? "Orden grupal" : row.quoted_total===null ? "Pago pendiente" :
                 row.quoted_total===0 ? "Sin costo" : row.quoted_total <= (row.paid ?? 0) ? "Pagado" : "Pendiente "+mxn(row.quoted_total-(row.paid ?? 0))}
+              {!row.grouped && (row.paid ?? 0) > 0 && <p className="mt-1 text-xs text-muted">Pagado {mxn(row.paid ?? 0)}</p>}
               {row.order_id && <p className="mt-1 text-xs text-muted">{row.price_type ? priceTypeLabel(row.price_type) : "Tarifa por definir"}</p>}
             </div>
             <ChevronRight size={18} aria-hidden="true" className="absolute right-1 top-4 text-muted md:static" />

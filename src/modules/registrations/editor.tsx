@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import type { EditionPrice } from "@/modules/editions/types";
-import { mxn } from "@/modules/editions/pricing";
+import { PaymentSummary } from "./payment-summary";
 import { priceTypeLabel } from "@/modules/portal/presentation";
 import { PriceFields } from "@/modules/interests/components/registration-fields";
 import { saveRegistration } from "./actions";
@@ -54,11 +54,13 @@ export function Editor({ row, prices, suffix }: { row: DirectoryRow; prices: Edi
           <Link className="text-primary underline" href={"/admin/solicitudes/"+row.interest_id}>Ver interés y preinscribir</Link>
         </> : <>
           <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
-            <strong>{row.quoted_total === null ? "Pago pendiente" : "Total registrado "+mxn(row.quoted_total)}</strong>
+            {row.quoted_total === null && <strong>Pago pendiente · Tarifa por definir</strong>}
+            {row.grouped && <strong>Pago por orden grupal</strong>}
             {row.price_type && <span>{priceTypeLabel(row.price_type)}</span>}
             {!editPrice && <span>{row.requires_invoice === null ? "Factura por definir" : row.requires_invoice ? "Con factura" : "Sin factura"}</span>}
             <Link className="font-medium text-primary underline" href={"/admin/pagos#o-"+row.order_id}>Ver orden de pago</Link>
           </div>
+          {!row.grouped && row.quoted_total !== null && <PaymentSummary total={row.quoted_total} paid={row.paid ?? 0} />}
           {row.can_quote && prices.length ? <>
             {row.quoted_total !== null && <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={editPrice} onChange={e=>setEditPrice(e.target.checked)} />

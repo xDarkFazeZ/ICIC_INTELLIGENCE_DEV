@@ -1,3 +1,5 @@
+import { PaymentForm } from "./registrations/payment-form";
+import { PaymentSummary } from "./registrations/payment-summary";
 import Link from "next/link";
 import { normalizeSearch } from "./portal/presentation";
 import { redirect } from "next/navigation";
@@ -29,22 +31,29 @@ async function register(form: FormData) {
   redirect("/admin/pagos?estado=registrada#o-" + (order || data));
 }
 
-async function settle(form: FormData) {
+async function recordPayment(order: string, balance: number, previous: string, form: FormData): Promise<string> {
   "use server";
+  const amount = String(form.get("amount") ?? "");
+  const reference = String(form.get("reference") ?? "").trim();
+  if (!/^\d+(\.\d{1,2})?$/.test(amount) || Number(amount) <= 0 || Number(amount) > balance)
+    return "Verifica el importe recibido y el saldo.";
+  if (!reference || reference.length > 120) return "Escribe la referencia o número de recibo.";
   const db = await getPrototypeDatabase(true);
-  const o_id = String(form.get("order"));
-  const { error } = await db.rpc("icic_settle", {
-    o_id, actor: await requireAdmin(), method_in: String(form.get("method")),
-    ref_in: String(form.get("reference") ?? ""), expected: Number(form.get("amount")),
+  const { data: remaining, error } = await db.rpc("icic_record_payment", {
+    o_id: order, actor: await requireAdmin(), method_in: String(form.get("method")),
+    ref_in: reference, amount_in: Number(amount), expected_balance: balance,
   });
   if (error) {
-    const reason = error.message === "GROUP_FULL" ? "sin-cupo" :
-      error.message === "GROUP_CLOSED" ? "cerrado" :
-      error.message === "INVALID_BALANCE" ? "saldo" : "error";
-    redirect("/admin/pagos?estado=" + reason + "#o-" + encodeURIComponent(o_id));
+    const errors: Record<string,string> = {
+      GROUP_FULL: "El grupo no tiene cupo suficiente. No se registró el pago.",
+      GROUP_CLOSED: "El grupo ya no admite inscripciones. No se registró el pago.",
+      DUPLICATE_REFERENCE: "Ya existe un pago con esa referencia en esta orden. Comprueba el historial.",
+      INVALID_BALANCE: "El saldo cambió o hay un pago en revisión. Actualiza la página antes de continuar.",
+    };
+    return errors[error.message] ?? "No se pudo verificar el pago. Actualiza el historial antes de reintentarlo.";
   }
   revalidatePath("/admin", "layout");
-  redirect("/admin/pagos?estado=pagada&orden=" + o_id + "#o-" + o_id);
+  redirect("/admin/pagos?estado=" + (remaining === 0 ? "pagada" : "abono") + "&orden=" + order + "#o-" + order);
 }
 
 function participants(label: string) {
@@ -82,9 +91,17 @@ export async function Billing({ searchParams }: Pick<PageProps<"/admin/pagos">, 
   const rows = (data ?? []).filter(row => {
     const text = normalizeSearch([row.participants,row.course,row.edition].join(" "));
     return terms.every(t => text.includes(t)) &&
-      (!filter || (filter === "pendiente" ? due(row) : filter === "revision" ? row.reviewing : !due(row))) &&
+      (!filter || (filter === "pendiente" ? due(row) : filter === "parcial" ? row.paid > 0 && due(row) : filter === "revision" ? row.reviewing : !due(row))) &&
       (!rate || (row.price_type ?? "sin") === rate);
   }).sort((a,b) => Number(due(b)) - Number(due(a)));
+  const paidOrders = rows.filter(row => row.paid > 0).map(row => row.order_id);
+  const history = paidOrders.length
+    ? await db.rpc("icic_payment_history", { order_ids: paidOrders })
+    : { data: [], error: null };
+  const entriesByOrder = new Map(history.data?.map(item => [item.order_id, item.entries]));
+  const localDate = new Intl.DateTimeFormat("es-MX", {
+    dateStyle: "medium", timeStyle: "short", timeZone: "America/Mexico_City",
+  });
   return (
     <div className="space-y-5">
       <h1 className="text-2xl font-semibold">Pagos</h1>
@@ -96,6 +113,7 @@ export async function Billing({ searchParams }: Pick<PageProps<"/admin/pagos">, 
           <label className="grid min-w-0 gap-2">Estado del pago
             <select name="pago" defaultValue={filter} className={field}>
               <option value="">Todos</option><option value="pendiente">Sin pagar o con saldo</option>
+              <option value="parcial">Con abonos y saldo</option>
               <option value="revision">En revisión</option><option value="cubierto">Sin saldo pendiente</option>
             </select>
           </label>
@@ -112,9 +130,6 @@ export async function Billing({ searchParams }: Pick<PageProps<"/admin/pagos">, 
       </Card>
       {error ? <p role="alert">No se pudieron consultar las órdenes.</p> :
         <p role="status" className="text-sm text-muted">{rows.length === 1 ? "1 orden" : rows.length + " órdenes"} · {rows.filter(due).length} con pago pendiente</p>}
-      {state === "sin-cupo" && <p role="alert">No hay cupo suficiente en el grupo. No se registró el pago. Revisa los lugares disponibles antes de volver a intentarlo.</p>}
-      {state === "cerrado" && <p role="alert">Este grupo ya no admite inscripciones. No se registró el pago.</p>}
-      {state === "saldo" && <p role="alert">La orden cambió o el importe no coincide con el saldo. Comprueba los pagos registrados antes de volver a intentarlo.</p>}
       {state === "error" && <p role="alert">No se pudo completar la operación. Verifica la edición, la tarifa y el saldo antes de volver a intentarlo.</p>}
       {rows.map(row => {
         if (row.total === null) return (
@@ -127,37 +142,41 @@ export async function Billing({ searchParams }: Pick<PageProps<"/admin/pagos">, 
             </details>
           </Card>
         );
-        const balance = Math.round((row.total - row.paid)*100)/100;
+        const balance = (Math.round(row.total * 100) - Math.round(row.paid * 100)) / 100;
+        const entries = entriesByOrder.get(row.order_id);
         return (
           <Card className="space-y-3 scroll-mt-24 target:ring-2" id={"o-"+row.order_id} key={row.order_id}>
             <h2 className="whitespace-pre-line font-semibold">{participants(row.participants)}</h2>
             <p className="text-sm text-muted">{row.course} · {row.edition}</p>
+            {state === "abono" && params.orden === row.order_id && balance > 0 && row.paid > 0 &&
+              <p role="status" className="font-medium text-success">Abono registrado. La preinscripción se mantiene hasta liquidar.</p>}
             {state === "pagada" && params.orden === row.order_id && balance === 0 && row.paid > 0 &&
               <p role="status" className="font-medium text-success">Pago validado e inscripción confirmada en este grupo.</p>}
             <Link className="inline-block text-sm font-medium text-primary underline" href={"/admin/ediciones/" + row.edition_id + "#alumnos"}>
               Ver alumnos del grupo
             </Link>
             {row.price_type && <p>{priceTypeLabel(row.price_type)} · {row.requires_invoice === null ? "Factura por definir" : row.requires_invoice ? "Con factura" : "Sin factura"}</p>}
-            <p>Total {mxn(row.total)} · Validado {mxn(row.paid)}</p>
-            <strong>{balance > 0 ? "Pago pendiente " + mxn(balance) : balance < 0 ? "Saldo a favor " + mxn(-balance) : row.total ? "Pagado" : "Sin costo"}</strong>
+            <PaymentSummary total={row.total} paid={row.paid} />
+            {entries?.length ? (
+              <details open={params.orden === row.order_id}>
+                <summary className="cursor-pointer py-2 font-medium">Historial de pagos ({entries.length})</summary>
+                <ol className="divide-y divide-border text-sm">
+                  {entries.map(entry => (
+                    <li key={entry.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+                      <div className="min-w-0 wrap-anywhere">
+                        <time dateTime={entry.date}>{localDate.format(new Date(entry.date))}</time>
+                        <p className="text-muted">{entry.method === "fecap" ? "FECAP" : entry.method} · {entry.reference || "Sin referencia"}</p>
+                      </div>
+                      <strong className="tabular-nums">{mxn(entry.amount)}</strong>
+                    </li>
+                  ))}
+                </ol>
+              </details>
+            ) : row.paid > 0 && <p role="alert">No se pudo consultar el historial. Actualiza la página.</p>}
             {row.reviewing ? <p>Hay un pago pendiente de revisión. Se bloqueó el cobro adicional.</p>
-              : balance > 0 && (
-                <details>
-                  <summary className="cursor-pointer font-semibold underline">Registrar pago recibido</summary>
-                  <p className="mt-2 text-sm text-muted">Al validar el saldo completo, todos los preinscritos de esta orden pasarán a inscritos en este grupo.</p>
-                  <form action={settle} className="mt-3 flex flex-wrap items-center gap-3">
-                    <input type="hidden" name="order" value={row.order_id}/>
-                    <select className={field} name="method" aria-label="Método de pago" required defaultValue="">
-                      <option value="">Método de pago</option>
-                      <option value="transferencia">Transferencia</option>
-                      <option value="efectivo">Efectivo</option>
-                      <option value="fecap">FECAP</option>
-                    </select>
-                    <label>Referencia o recibo <input className={field} name="reference" maxLength={120} required /></label>
-                    <label>Importe recibido <input className={field} name="amount" type="number" step="0.01" min={balance} max={balance} required /></label>
-                    <Button type="submit">Validar pago e inscribir · {mxn(balance)}</Button>
-                  </form>
-                </details>
+              : balance > 0 && (row.paid === 0 || !!entries?.length) && (
+                <PaymentForm key={row.order_id + ":" + balance} balance={balance}
+                  recordAction={recordPayment.bind(null, row.order_id, balance)} />
               )}
           </Card>
         );

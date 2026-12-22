@@ -134,6 +134,14 @@ export type Database = {
         Args: {i_id:string; price_id:string; invoice:boolean; expected:number};
         Returns: string;
       };
+      icic_record_payment: {
+        Args: {o_id:string; actor:string; method_in:string; ref_in:string; amount_in:number; expected_balance:number};
+        Returns: number;
+      };
+      icic_payment_history: {
+        Args: {order_ids:string[]};
+        Returns: {order_id:string; entries:{id:string; amount:number; method:string; reference:string|null; date:string}[]}[];
+      };
       icic_settle: {
         Args: {o_id:string; actor:string; method_in:string; ref_in:string; expected:number};
         Returns: undefined;
