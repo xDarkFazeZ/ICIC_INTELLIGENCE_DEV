@@ -13,7 +13,7 @@ export default function Page({
     <>
       <PageHeading
         title="Registrar interés"
-        description="Primero registra la consulta. El curso puede incorporarse al catálogo después de revisar el tema."
+        description="Funciona también para temas que todavía no están en el catálogo."
       />
       <Suspense fallback={<InterestLoading />}>
         <NewInterestContent searchParams={searchParams} />

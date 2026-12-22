@@ -67,6 +67,7 @@ function SessionDay({
               tabIndex={-1}
               title={label}
               data-span={span}
+              data-status={event.status}
               aria-label={label}
               className={cn("calendar-event", event.status === "cancelada" && "is-cancelled")}
               style={{ gridRow: row, width: "calc(" + span * 100 + "% + " + (span - 1) + "px - 6px)" }}

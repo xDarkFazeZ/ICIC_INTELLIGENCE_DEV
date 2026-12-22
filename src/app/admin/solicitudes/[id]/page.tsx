@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { PageHeading } from "@/components/ui/page-heading";
+import { ArrowLeft } from "lucide-react";
 import {
   InterestDetailContent,
   InterestLoading,
@@ -14,15 +13,10 @@ export default function Page({
 }: PageProps<"/admin/solicitudes/[id]">) {
   return (
     <>
-      <PageHeading
-        title="Detalle de interés"
-        description="Consulta a la persona, el tema solicitado y su historial."
-        action={
-          <Button asChild variant="outline">
-            <Link href="/admin/solicitudes">Volver a solicitudes</Link>
-          </Button>
-        }
-      />
+      <Link href="/admin/solicitudes" className="back-link">
+        <ArrowLeft aria-hidden="true" />
+        Interesados
+      </Link>
       <Suspense fallback={<InterestLoading />}>
         <InterestDetailContent params={params} searchParams={searchParams} />
       </Suspense>

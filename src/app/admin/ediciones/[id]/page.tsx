@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { PageHeading } from "@/components/ui/page-heading";
 import {
   EditionDetail,
   EditionLoading,
@@ -11,14 +10,8 @@ export default function Page({
   searchParams,
 }: PageProps<"/admin/ediciones/[id]">) {
   return (
-    <>
-      <PageHeading
-        title="Detalle de edición"
-        description="Consulta el historial y los registros de su periodo sin duplicar el curso."
-      />
-      <Suspense fallback={<EditionLoading />}>
-        <EditionDetail params={params} searchParams={searchParams} />
-      </Suspense>
-    </>
+    <Suspense fallback={<EditionLoading />}>
+      <EditionDetail params={params} searchParams={searchParams} />
+    </Suspense>
   );
 }

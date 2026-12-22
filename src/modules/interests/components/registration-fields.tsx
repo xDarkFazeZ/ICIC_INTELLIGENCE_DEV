@@ -13,7 +13,7 @@ export type RegistrationEdition = {
   prices: EditionPrice[];
 };
 
-const field = "block mt-1 w-full rounded-md border border-border bg-white p-3 text-sm";
+const field = "ui-input mt-1 block w-full px-3 py-2 text-sm font-normal";
 
 export function PriceFields({ prices, initialPrice = "", initialInvoice = "", optional = false }: {
   prices: EditionPrice[]; initialPrice?: string; initialInvoice?: string; optional?: boolean;
@@ -35,8 +35,8 @@ export function PriceFields({ prices, initialPrice = "", initialInvoice = "", op
       <label className="text-sm font-medium">Tarifa del alumno{required && " *"}
         <select className={field} required={required} name="price_choice" value={id} onChange={e => setId(e.target.value)}>
           <option value="">Selecciona la tarifa</option>
-          {prices.map(p => <option key={p.id} value={p.id}>{priceTypeLabel(p.price_type)} · {mxn(p.base_amount)}</option>)}
-          {affiliate && <option value="publico_afiliado">Público general con precio de afiliado · {mxn(affiliate.base_amount)}</option>}
+          {prices.map(p => <option key={p.id} value={p.id}>{priceTypeLabel(p.price_type)}, {mxn(p.base_amount)}</option>)}
+          {affiliate && <option value="publico_afiliado">Público general con precio de afiliado, {mxn(affiliate.base_amount)}</option>}
         </select>
         <input type="hidden" name="price_id" value={price?.id ?? ""} />
         <input type="hidden" name="public_discount" value={String(special)} />
@@ -48,12 +48,12 @@ export function PriceFields({ prices, initialPrice = "", initialInvoice = "", op
           <option value="true">Sí</option>
         </select>
       </label>
-      {price?.price_type === "afiliado" && <p className="sm:col-span-2 text-sm text-muted">
+      {price?.price_type === "afiliado" && <p className="sm:col-span-2 text-sm text-muted-foreground">
         {special && "Se conserva la categoría público general. "}El precio de afiliado no agrega IVA al solicitar factura.
       </p>}
       <input type="hidden" name="expected" value={quote && invoice ? quote.total : ""} />
       <p aria-live="polite" className="sm:col-span-2 text-sm">
-        {quote && invoice ? <>IVA {mxn(quote.tax)} · <strong>Total {mxn(quote.total)} MXN</strong></> : "Elige tarifa y factura para ver el total."}
+        {quote && invoice ? <>IVA {mxn(quote.tax)}. <strong>Total {mxn(quote.total)} MXN</strong></> : "Elige tarifa y factura para ver el total."}
       </p>
     </div>
   );
@@ -64,7 +64,7 @@ export function RegistrationFields({ editions }: { editions: RegistrationEdition
   const edition = editions.find(e => e.id === id);
   return (
     <div className="space-y-4">
-      <h3 className="font-semibold">2. Edición y pago pendiente</h3>
+      <h3 className="section-title">Edición y pago pendiente</h3>
       <input type="hidden" name="registration" value="yes" />
       <input type="hidden" name="course_id" value={edition?.course_id ?? ""} />
       <input type="hidden" name="period_month" value={edition?.month ?? ""} />

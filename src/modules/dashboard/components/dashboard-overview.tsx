@@ -33,8 +33,8 @@ export function DashboardOverview() {
               className="group rounded-xl border border-border bg-card p-5 transition-colors hover:border-info/40"
             >
               <div className="flex items-start justify-between gap-2">
-                <h2 className="text-[13px] text-muted">{metric.label}</h2>
-                <Icon className="size-4 text-muted/70" aria-hidden="true" />
+                <h2 className="text-[13px] text-muted-foreground">{metric.label}</h2>
+                <Icon className="size-4 text-muted-foreground/70" aria-hidden="true" />
               </div>
               <p className="mt-2 text-[32px] leading-tight font-semibold tracking-tight tabular-nums">
                 {metric.value}
@@ -57,7 +57,7 @@ export function DashboardOverview() {
               <li key={item.course}>
                 <div className="mb-2 flex items-center justify-between gap-2 text-sm">
                   <span>{item.course}</span>
-                  <span className="text-xs text-muted">
+                  <span className="text-xs text-muted-foreground">
                     {item.people} interesados
                   </span>
                 </div>
@@ -74,7 +74,7 @@ export function DashboardOverview() {
             ))}
           </ul>
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-            <p className="text-xs text-muted">
+            <p className="text-xs text-muted-foreground">
               Vista ilustrativa de demanda pendiente
             </p>
             <Link
@@ -100,18 +100,18 @@ export function DashboardOverview() {
                   className="group flex items-center gap-3 rounded-md py-3.5 hover:bg-background"
                 >
                   <span
-                    className={`flex size-9 shrink-0 items-center justify-center rounded-lg text-sm font-semibold tabular-nums ${index === 0 ? "bg-[#fbecef] text-primary" : "bg-background text-muted"}`}
+                    className={`flex size-9 shrink-0 items-center justify-center rounded-lg text-sm font-semibold tabular-nums ${index === 0 ? "bg-[#fbecef] text-primary" : "bg-background text-muted-foreground"}`}
                   >
                     {task.count}
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium">{task.label}</p>
-                    <p className="mt-0.5 text-xs leading-5 text-muted">
+                    <p className="mt-0.5 text-xs leading-5 text-muted-foreground">
                       {task.detail}
                     </p>
                   </div>
                   <ChevronRight
-                    className="size-4 shrink-0 text-muted group-hover:text-primary"
+                    className="size-4 shrink-0 text-muted-foreground group-hover:text-primary"
                     aria-hidden="true"
                   />
                 </Link>
@@ -131,7 +131,7 @@ export function DashboardOverview() {
           <h2 id="actividad-title" className="text-lg font-semibold">
             Actividad reciente
           </h2>
-          <Clock3 className="size-4 text-muted" aria-hidden="true" />
+          <Clock3 className="size-4 text-muted-foreground" aria-hidden="true" />
         </div>
         <ul className="divide-y divide-border">
           {demo.activity.map((event) => (
@@ -140,13 +140,13 @@ export function DashboardOverview() {
                 href={adminHref(event.slug)}
                 className="group flex flex-wrap items-center gap-x-4 gap-y-1 rounded-md py-4 hover:bg-background"
               >
-                <span className="font-mono text-xs text-muted">
+                <span className="font-mono text-xs text-muted-foreground">
                   {event.time}
                 </span>
                 <span className="text-sm font-medium">{event.title}</span>
-                <span className="text-sm text-muted">{event.detail}</span>
+                <span className="text-sm text-muted-foreground">{event.detail}</span>
                 <ChevronRight
-                  className="ml-auto size-4 text-muted group-hover:text-primary"
+                  className="ml-auto size-4 text-muted-foreground group-hover:text-primary"
                   aria-hidden="true"
                 />
               </Link>

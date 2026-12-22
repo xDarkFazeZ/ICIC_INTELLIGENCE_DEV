@@ -9,7 +9,7 @@ export default function PublicNotFound() {
       <h1 className="mt-3 text-2xl font-semibold">
         No encontramos esta capacitación
       </h1>
-      <p className="mt-3 text-sm text-muted">
+      <p className="mt-3 text-sm text-muted-foreground">
         Puedes explorar el catálogo o solicitar el tema que te interesa.
       </p>
       <Button asChild className="mt-6">

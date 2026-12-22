@@ -1,5 +1,4 @@
 import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { mxn, priceQuote } from "../pricing";
 import type { EditionItem } from "../types";
 export function ProgramSummary({ edition }: { edition: EditionItem }) {
@@ -17,41 +16,40 @@ export function ProgramSummary({ edition }: { edition: EditionItem }) {
   );
   return (
     <Card className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold">Programa y tarifas</h2>
-        <Badge>{edition.activity_type === "charla" ? "Charla" : "Curso"}</Badge>
-      </div>
+      <h2 className="section-title">
+        {edition.activity_type === "charla" ? "Programa y tarifas de la charla" : "Programa y tarifas"}
+      </h2>
       <dl className="grid gap-4 text-sm leading-6 md:grid-cols-2">
         <div>
-          <dt className="text-muted">
+          <dt className="text-muted-foreground">
             {edition.facilitator_role === "ponentes"
               ? "Ponentes"
               : "Instructor"}
           </dt>
           <dd>
-            {edition.facilitator_name ?? "Por definir"} ·{" "}
+            {edition.facilitator_name ?? "Por definir"},{" "}
             {edition.facilitator_status === "confirmado"
-              ? "Confirmado"
+              ? "confirmado"
               : edition.facilitator_status === "propuesto"
-                ? "Propuesto, por confirmar"
-                : "Por confirmar"}
+                ? "propuesto, por confirmar"
+                : "por confirmar"}
           </dd>
         </div>
         <div>
-          <dt className="text-muted">Ubicación</dt>
+          <dt className="text-muted-foreground">Ubicación</dt>
           <dd>
-            {edition.location ?? "Por definir"} ·{" "}
-            {edition.location_confirmed ? "Confirmada" : "Por confirmar"}
+            {edition.location ?? "Por definir"},{" "}
+            {edition.location_confirmed ? "confirmada" : "por confirmar"}
           </dd>
         </div>
         <div>
-          <dt className="text-muted">Participantes para apertura</dt>
+          <dt className="text-muted-foreground">Participantes para apertura</dt>
           <dd>
             Mínimo {edition.min_participants}
           </dd>
         </div>
         <div>
-          <dt className="text-muted">Temario</dt>
+          <dt className="text-muted-foreground">Temario</dt>
           <dd>
             {edition.syllabus_delivery === "individual"
               ? "Se compartirá individualmente"
@@ -62,32 +60,31 @@ export function ProgramSummary({ edition }: { edition: EditionItem }) {
         </div>
       </dl>
       <section className="space-y-3" aria-label="Sesiones programadas">
-        <h3 className="font-semibold">
+        <h3 className="font-medium">
           {edition.sessions.length}{" "}
-          {edition.sessions.length === 1 ? "sesión" : "sesiones"} ·{" "}
+          {edition.sessions.length === 1 ? "sesión" : "sesiones"},{" "}
           {hours.toLocaleString("es-MX")} horas
         </h3>
-        <p className="text-xs text-muted">Horario de Aguascalientes</p>
+        <p className="text-xs text-muted-foreground">Horario de Aguascalientes</p>
         {edition.sessions.length ? (
-          <ol className="space-y-2">
+          <ol className="divide-y divide-border border-y border-border">
             {edition.sessions.map((s) => (
               <li
                 key={s.id}
-                className="rounded-lg border border-border p-3 text-sm"
+                className="py-2.5 tabular-nums"
               >
-                {label.format(new Date(s.starts_at))} →{" "}
-                {label.format(new Date(s.ends_at))}
+                {label.formatRange(new Date(s.starts_at), new Date(s.ends_at))}
               </li>
             ))}
           </ol>
         ) : (
-          <p className="text-sm text-muted">Sesiones por definir.</p>
+          <p className="text-sm text-muted-foreground">Sesiones por definir.</p>
         )}
       </section>
       <section className="space-y-3" aria-label="Tarifas de la edición">
-        <h3 className="font-semibold">Tarifas en pesos mexicanos</h3>
+        <h3 className="font-medium">Tarifas en pesos mexicanos</h3>
         {edition.prices.length ? (
-          <ul className="space-y-3">
+          <ul className="divide-y divide-border border-y border-border">
             {edition.prices.map((p) => {
               const input = {
                 ...p,
@@ -99,9 +96,9 @@ export function ProgramSummary({ edition }: { edition: EditionItem }) {
               return (
                 <li
                   key={p.id}
-                  className="rounded-lg border border-border p-4 text-sm leading-6"
+                  className="flex flex-wrap items-baseline justify-between gap-x-6 py-2.5"
                 >
-                  <strong>
+                  <span className="font-medium">
                     {(
                       {
                         afiliado: "Afiliado",
@@ -109,10 +106,10 @@ export function ProgramSummary({ edition }: { edition: EditionItem }) {
                         estudiante: "Estudiante",
                       } as Record<string, string>
                     )[p.price_type] ?? p.price_type}
-                  </strong>
+                  </span>
                   <p>
                     {p.tax_mode === "invoice_optional"
-                      ? `${mxn(Number(p.base_amount))} sin factura · ${mxn(invoice.total)} con factura (IVA ${p.invoice_tax_rate}%: ${mxn(invoice.tax)})`
+                      ? `${mxn(Number(p.base_amount))} sin factura, ${mxn(invoice.total)} con factura (IVA ${p.invoice_tax_rate}%: ${mxn(invoice.tax)})`
                       : invoice.total === 0
                         ? "Sin costo"
                         : `${mxn(invoice.total)} precio final`}
@@ -122,7 +119,7 @@ export function ProgramSummary({ edition }: { edition: EditionItem }) {
             })}
           </ul>
         ) : (
-          <p className="text-sm text-muted">Tarifas por definir.</p>
+          <p className="text-sm text-muted-foreground">Tarifas por definir.</p>
         )}
       </section>
     </Card>

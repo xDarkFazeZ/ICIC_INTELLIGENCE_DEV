@@ -15,12 +15,12 @@ type Search = Promise<Record<string, string | string[] | undefined>>;
 export function CalendarLoading() {
   return (
     <Card role="status" className="min-h-96">
-      <p className="text-sm text-muted">Cargando calendario de sesiones…</p>
+      <p className="text-sm text-muted-foreground">Cargando calendario de sesiones…</p>
       <div className="mt-6 grid grid-cols-7 gap-2" aria-hidden="true">
         {Array.from({ length: 35 }, (_, i) => (
           <div
             key={i}
-            className="h-12 animate-pulse rounded bg-background sm:h-20"
+            className="h-12 animate-pulse rounded bg-muted sm:h-20"
           />
         ))}
       </div>
@@ -102,14 +102,13 @@ export async function CalendarContent({
     return (
       <>
         <PageHeading
-          title="Calendario de capacitación"
-          description="Consulta las sesiones del periodo y sus condiciones de programación."
+          title={administrative ? "Calendario" : "Calendario de capacitación"}
         />
         <Card role="alert" className="space-y-3">
           <h2 className="text-lg font-semibold">
             No pudimos abrir el calendario
           </h2>
-          <p className="text-sm text-muted">
+          <p className="text-sm text-muted-foreground">
             Revisa el mes seleccionado o vuelve a intentar la consulta. No se
             muestran sesiones sin conexión.
           </p>
@@ -125,12 +124,12 @@ export async function CalendarContent({
       <PageHeading
         title={
           administrative
-            ? "Calendario de capacitación"
+            ? "Calendario"
             : "Calendario de capacitaciones"
         }
         description={
           administrative
-            ? "Selecciona un día para ver sus sesiones. Las barras unen días consecutivos de una edición. Horarios de Aguascalientes."
+            ? undefined
             : "Consulta las actividades planeadas y elige un día para conocer sus sesiones. Horarios de Aguascalientes."
         }
       />

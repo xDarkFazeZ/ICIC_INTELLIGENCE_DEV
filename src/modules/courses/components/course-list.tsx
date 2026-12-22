@@ -8,9 +8,7 @@ import {
 import { unstable_rethrow } from "next/navigation";
 import Link from "next/link";
 import {
-  Plus,
   Search,
-  Pencil,
   Trash2,
   X,
   ChevronLeft,
@@ -29,6 +27,7 @@ import {
   type CourseSearchParams,
 } from "../services/list-query";
 import { CourseProblem } from "./course-problem";
+import { Estado } from "@/components/icic/estado";
 import { getInterestRepository } from "@/modules/interests/server/context";
 import { interestListHref } from "@/modules/interests/list-query";
 import { InterestError } from "@/modules/interests/service";
@@ -174,33 +173,22 @@ export async function CourseListContent({
             </div>
           )}
         </div>
-        <div className="collection-caption">
-          <h2>
-            Catálogo{" "}
-            <span className="ml-1 font-normal text-muted">{result.total}</span>
-          </h2>
-          <p>
-            Interés pendiente ·{" "}
-            {query.period
-              ? periodLabel(
-                  query.period === "sin-periodo" ? null : query.period,
-                )
-              : "Todos los periodos"}
-          </p>
-        </div>
         {result.records.length ? (
           <DataTable
             label="Catálogo de cursos"
-            className="course-catalog-table"
           >
             <TableHeader>
               <TableRow>
                 <TableHead>Curso</TableHead>
-                <TableHead>Categoría</TableHead>
-                <TableHead>Nivel</TableHead>
-                <TableHead>Estado</TableHead>
-                <TableHead className="numeric">Interesados</TableHead>
-                <TableHead className="numeric">Acciones</TableHead>
+                <TableHead className="max-md:hidden">Categoría</TableHead>
+                <TableHead className="max-md:hidden">Estado</TableHead>
+                <TableHead className="numeric">
+                  Interesados
+                  {query.period && query.period !== "sin-periodo" && (
+                    <span className="max-md:hidden"> en {periodLabel(query.period)}</span>
+                  )}
+                </TableHead>
+                <TableHead className="max-md:hidden"><span className="sr-only">Acciones</span></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -208,26 +196,21 @@ export async function CourseListContent({
                 <TableRow key={course.id}>
                   <TableCell>
                     <Link
-                      className="row-title"
+                      className="row-title is-cover"
                       href={"/admin/cursos/" + course.id + "/editar"}
                     >
                       {course.title}
                     </Link>
-                  </TableCell>
-                  <TableCell className="text-muted">
-                    {course.category || "Sin categoría"}
-                  </TableCell>
-                  <TableCell className="text-muted whitespace-nowrap">
-                    {course.level || "Sin nivel"}
-                  </TableCell>
-                  <TableCell>
-                    <span
-                      className={
-                        "record-status " + (course.active ? "is-active" : "")
-                      }
-                    >
-                      {course.active ? "Activo" : "Inactivo"}
+                    <span className="row-meta">
+                      {course.level || "Sin nivel"}
+                      {!course.active && <span className="md:hidden">, inactivo</span>}
                     </span>
+                  </TableCell>
+                  <TableCell className="max-md:hidden">
+                    {course.category || <span className="text-muted-foreground">Sin categoría</span>}
+                  </TableCell>
+                  <TableCell className="max-md:hidden">
+                    <Estado dominio="curso" valor={course.active ? "activo" : "inactivo"} />
                   </TableCell>
                   <TableCell className="numeric">
                     <Link
@@ -247,17 +230,8 @@ export async function CourseListContent({
                       {peopleCounts.get(course.id) ?? 0}
                     </Link>
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="max-md:hidden">
                     <div className="row-actions">
-                      <Button asChild variant="ghost" size="sm">
-                        <Link
-                          href={"/admin/cursos/" + course.id + "/editar"}
-                          aria-label={"Editar curso: " + course.title}
-                        >
-                          <Pencil aria-hidden="true" />
-                          Editar
-                        </Link>
-                      </Button>
                       <Button asChild variant="outline" size="sm">
                         <Link
                           href={"/admin/ediciones?curso_id=" + course.id}
@@ -270,7 +244,7 @@ export async function CourseListContent({
                         asChild
                         variant="ghost"
                         size="icon"
-                        className="course-delete-link"
+                        
                       >
                         <Link
                           href={"/admin/cursos/" + course.id + "/eliminar"}
@@ -290,26 +264,20 @@ export async function CourseListContent({
           <div className="empty-state">
             <h3>
               {filtered
-                ? "Sin coincidencias"
+                ? "Ningún curso coincide"
                 : query.page > 1
                   ? "No hay cursos en esta página"
-                  : "Aún no hay cursos"}
+                  : "Todavía no hay cursos"}
             </h3>
             <p>
               {filtered
                 ? "Prueba otro nombre o elimina los filtros para consultar el catálogo."
                 : "Crea un curso y programa sus grupos desde Ediciones."}
             </p>
-            <div className="flex flex-wrap justify-center gap-3">
-              <Button asChild variant={filtered ? "outline" : "default"}>
-                <Link href="/admin/cursos/nuevo">
-                  <Plus aria-hidden="true" />
-                  Nuevo curso
-                </Link>
-              </Button>
+            <div className="flex flex-wrap gap-3">
               {filtered && (
-                <Button asChild variant="ghost">
-                  <Link href="/admin/cursos">Limpiar filtros</Link>
+                <Button asChild variant="outline">
+                  <Link href="/admin/cursos">Quitar filtros</Link>
                 </Button>
               )}
             </div>
@@ -320,8 +288,7 @@ export async function CourseListContent({
           aria-label="Paginación de cursos"
         >
           <span>
-            {start}–{end} de {result.total} cursos · Página {result.page} de{" "}
-            {pages}
+            {start} a {end} de {result.total} cursos, página {result.page} de {pages}
           </span>
           <div className="flex gap-2">
             {result.page > 1 && (

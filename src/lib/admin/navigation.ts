@@ -34,7 +34,7 @@ export const adminModules = [
   },
   {
     slug: "solicitudes",
-    title: "Solicitudes",
+    title: "Interesados",
     group: "Gestión de capacitación",
     description: "El punto de entrada de las necesidades de capacitación.",
     scope:

@@ -52,7 +52,7 @@ export async function EditionDeleteReview({ id }: { id: string }) {
     <Card className="record-surface">
       <div className="record-heading">
         <h2 className="break-words">
-          {edition.course_title} · {edition.label ?? "Edición sin nombre"}
+          {edition.course_title}, {edition.label ?? "Edición sin nombre"}
         </h2>
         <p>
           Revisa el curso, el periodo y el identificador antes de confirmar. La
@@ -87,7 +87,7 @@ export async function EditionDeleteReview({ id }: { id: string }) {
           <h3 className="text-sm font-semibold" id="edition-delete-children-title">
             Contenido propio de la edición
           </h3>
-          <p className="text-xs leading-5 text-muted">
+          <p className="text-xs leading-5 text-muted-foreground">
             Si confirmas, también se quitarán estas sesiones y tarifas. No se
             borrarán registros de personas ni solicitudes.
           </p>
@@ -110,7 +110,7 @@ export async function EditionDeleteReview({ id }: { id: string }) {
           <h3 className="text-sm font-semibold" id="edition-delete-relations-title">
             Relaciones que bloquean el borrado
           </h3>
-          <p className="text-xs leading-5 text-muted">
+          <p className="text-xs leading-5 text-muted-foreground">
             Se cuentan todos los estados, incluidos registros archivados.
           </p>
           <dl className="delete-course-relations">

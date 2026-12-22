@@ -129,7 +129,7 @@ export function EditionForm({
           />
         )}{" "}
         {error && (
-          <p id={id + "-error"} className="text-sm text-primary">
+          <p id={id + "-error"} className="text-sm text-destructive">
             {error}
           </p>
         )}
@@ -161,7 +161,7 @@ export function EditionForm({
           ))}
         </Select>
         {error && (
-          <p id={"edition-" + name + "-error"} className="text-sm text-primary">
+          <p id={"edition-" + name + "-error"} className="text-sm text-destructive">
             {error}
           </p>
         )}
@@ -172,7 +172,7 @@ export function EditionForm({
     <Card className="record-surface">
       <div className="record-heading">
         <h2 className="text-lg font-semibold">Datos de la edición</h2>
-        <p className="text-sm leading-6 text-muted">
+        <p className="text-sm leading-6 text-muted-foreground">
           Define el grupo, las fechas y las tarifas. Los campos con * son obligatorios.
         </p>
       </div>
@@ -202,9 +202,9 @@ export function EditionForm({
           <legend className="sr-only">Información de la edición</legend>
           {edition ? (
             <div className="space-y-2">
-              <p className="text-sm text-muted">Curso</p>
+              <p className="text-sm text-muted-foreground">Curso</p>
               <p className="font-medium">{edition.course_title}</p>
-              <p className="text-xs text-muted">
+              <p className="text-xs text-muted-foreground">
                 Catálogo:{" "}
                 {edition.course_active === null
                   ? "No disponible"
@@ -252,7 +252,7 @@ export function EditionForm({
             5,
             true,
           )}
-          <p className="text-xs leading-6 text-muted md:col-span-2">
+          <p className="text-xs leading-6 text-muted-foreground md:col-span-2">
             El mínimo permite abrir el grupo.
           </p>
           <h3 className="form-divider">Responsable y ubicación</h3>
@@ -314,7 +314,7 @@ export function EditionForm({
             onSessions={setSessions}
             errors={state.fieldErrors}
           />
-          <p className="text-xs leading-6 text-muted md:col-span-2">
+          <p className="text-xs leading-6 text-muted-foreground md:col-span-2">
             Deja el precio vacío si está por definir. Captura 0 si será
             gratuito. La tarifa de afiliado no agrega IVA al solicitar factura.
           </p>
@@ -331,7 +331,7 @@ export function EditionForm({
           )}
           {field("notes", "Notas de planeación o cierre", "textarea", 2000)}
         </fieldset>
-        <p className="text-xs leading-6 text-muted">
+        <p className="text-xs leading-6 text-muted-foreground">
           Recaudando alumnos permite reunir el grupo. Marca Activo al confirmar su apertura. El estado no modifica los pagos ni las inscripciones.
         </p>
         <div className="form-actions">

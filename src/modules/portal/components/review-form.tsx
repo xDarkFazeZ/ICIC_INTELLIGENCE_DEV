@@ -26,19 +26,19 @@ export function PortalReviewForm({
         </legend>
         <RadioGroup name="person_id" aria-label="Persona de la solicitud" required disabled={pending}>
           {matches.map((p) => (
-            <div key={p.id} className="rounded border border-border p-3 text-sm">
+            <div key={p.id} className="text-sm">
               <label className="flex items-start gap-3">
                 <RadioGroupItem value={p.id} className="mt-1" />
                 <span>
                   {p.full_name}
-                  <span className="mt-1 block text-muted">
-                    {p.email ?? "Sin correo"} · {p.phone_e164 ?? "Sin teléfono"}
+                  <span className="mt-1 block text-muted-foreground">
+                    {p.email ?? "Sin correo"}, {p.phone_e164 ?? "sin teléfono"}
                   </span>
                 </span>
               </label>
               <Link
                 href={"/admin/solicitudes/nueva?persona=" + p.id}
-                className="mt-2 inline-block text-xs text-primary underline"
+                className="text-link mt-2 ml-7 inline-block"
               >
                 Revisar persona en administración
               </Link>
@@ -52,7 +52,7 @@ export function PortalReviewForm({
         </RadioGroup>
       </fieldset>
       {state.message && (
-        <p role="alert" className="text-sm text-primary">
+        <p role="alert" className="text-sm text-destructive">
           {state.message}
         </p>
       )}

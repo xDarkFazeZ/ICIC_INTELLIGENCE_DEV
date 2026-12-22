@@ -70,7 +70,7 @@ function DateControl({ availableMonths, type, name, value, defaultValue, onValue
             aria-label={props["aria-label"]} aria-labelledby={props["aria-labelledby"]}
             aria-describedby={props["aria-describedby"]} aria-invalid={props["aria-invalid"]}
             aria-required={required} className={cn("ui-input picker-trigger", className)}>
-            <span className={cn("truncate", !current && "text-muted")}>{caption || prompt}</span>
+            <span className={cn("truncate", !current && "text-muted-foreground")}>{caption || prompt}</span>
             {timeOnly ? <Clock3 size={16} /> : <CalendarDays size={16} />}
           </button>
         </Popover.Trigger>

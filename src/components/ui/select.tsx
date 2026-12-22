@@ -70,7 +70,7 @@ function SelectControl({ items, value, defaultValue, name, onValueChange, requir
                 else if (i > 0) buttons[i-1].focus();
                 else event.currentTarget.querySelector("input")?.focus();
               }}>
-              <label className="flex items-center gap-2 border-b border-border px-3 text-muted">
+              <label className="flex items-center gap-2 border-b border-border px-3 text-muted-foreground">
                 <Search size={16} />
                 <input type="search" aria-label="Buscar opción" placeholder="Buscar…" value={query}
                   className="h-11 w-full min-w-0 text-base text-foreground outline-none sm:text-sm"
@@ -85,7 +85,7 @@ function SelectControl({ items, value, defaultValue, name, onValueChange, requir
                     {item.label}{item.value === current && <Check size={16} className="shrink-0" />}
                   </button>
                 ))}
-                {!results.length && <p role="status" className="p-3 text-muted">Sin coincidencias. Prueba otra palabra.</p>}
+                {!results.length && <p role="status" className="p-3 text-muted-foreground">Sin coincidencias. Prueba otra palabra.</p>}
               </div>
             </Popover.Content>
           </Popover.Portal>
@@ -109,7 +109,7 @@ function SelectControl({ items, value, defaultValue, name, onValueChange, requir
         <Primitive.Trigger {...props} aria-required={required} data-slot="select-trigger"
           className={cn("ui-input picker-trigger", className)}>
           <span className="truncate">{selected?.label ?? "Seleccionar"}</span>
-          <Primitive.Icon asChild><ChevronDown className="size-4 shrink-0 text-muted" /></Primitive.Icon>
+          <Primitive.Icon asChild><ChevronDown className="size-4 shrink-0 text-muted-foreground" /></Primitive.Icon>
         </Primitive.Trigger>
         <Primitive.Portal>
           <Primitive.Content position="popper" sideOffset={5} collisionPadding={10} className="picker-panel picker-options">

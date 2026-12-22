@@ -48,11 +48,11 @@ export function EnrollmentForm({ edition }: { edition: PublicEdition }) {
         >
           Simulación de preinscripción completada
         </h2>
-        <p role="status" className="text-sm leading-7 text-muted">
+        <p role="status" className="text-sm leading-7 text-muted-foreground">
           Los datos son válidos para probar el formulario. No se creó una
           inscripción, no se reservó cupo y no se envió un correo.
         </p>
-        <p className="text-sm leading-7 text-muted">
+        <p className="text-sm leading-7 text-muted-foreground">
           En el flujo definitivo recibirás un folio y un enlace individual para
           dar seguimiento. La preinscripción quedará pendiente de revisión.
         </p>
@@ -77,7 +77,7 @@ export function EnrollmentForm({ edition }: { edition: PublicEdition }) {
       <h2 id="preinscripcion-title" className="text-2xl font-semibold">
         Solicita tu lugar
       </h2>
-      <p className="mt-2 text-sm leading-6 text-muted">
+      <p className="mt-2 text-sm leading-6 text-muted-foreground">
         Prueba la preinscripción para esta edición. Una solicitud no confirma un
         lugar.
       </p>
@@ -102,7 +102,7 @@ export function EnrollmentForm({ edition }: { edition: PublicEdition }) {
           errors={errors}
         />
         {customerType !== "individual" && (
-          <p className="rounded-md bg-background p-3 text-xs leading-6 text-muted">
+          <p className="rounded-md bg-background p-3 text-xs leading-6 text-muted-foreground">
             Este formulario simula un lugar por participante. Para grupos,
             consulta{" "}
             <Link href="/empresas" className="font-medium text-info underline">
@@ -132,7 +132,7 @@ export function EnrollmentForm({ edition }: { edition: PublicEdition }) {
           Simular preinscripción
           <ArrowRight aria-hidden="true" />
         </Button>
-        <p className="text-xs leading-5 text-muted">
+        <p className="text-xs leading-5 text-muted-foreground">
           Edición de ejemplo: {edition.id}. La cobertura se verificará antes de una confirmación real.
         </p>
       </form>

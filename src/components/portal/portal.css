@@ -7,7 +7,7 @@
   --surface-muted: #f0f1ee;
   --foreground: #18232c;
   --muted-foreground: #58616b;
-  --muted: var(--muted-foreground);
+  --muted: #f0f1ee;
   --border: #e1e4e7;
   --primary: #b52632;
   --primary-hover: #95212b;
@@ -133,7 +133,7 @@
   margin-top: 14px;
   font-size: 15px;
   line-height: 1.5;
-  color: var(--muted);
+  color: var(--muted-foreground);
 }
 .public-portal .store-search {
   margin-top: 24px;

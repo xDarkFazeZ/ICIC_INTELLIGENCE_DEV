@@ -9,7 +9,7 @@ async function PrivatePanel({ children }: LayoutProps<"/admin">) {
 
 export default function AdminLayout(props: LayoutProps<"/admin">) {
   return (
-    <Suspense fallback={<p className="p-6 text-sm text-muted">Verificando acceso…</p>}>
+    <Suspense fallback={<p className="p-6 text-sm text-muted-foreground">Verificando acceso…</p>}>
       <PrivatePanel {...props} />
     </Suspense>
   );

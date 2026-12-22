@@ -49,7 +49,6 @@ export default function NewCoursePage({
     <>
       <PageHeading
         title="Nuevo curso"
-        description="Agrega una capacitación al catálogo permanente."
       />
       <Suspense fallback={<CourseLoading />}>
         <CreateCourseContent searchParams={searchParams} />

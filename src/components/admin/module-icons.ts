@@ -1,13 +1,13 @@
 import {
-  LayoutDashboard,
+  House,
   UsersRound,
-  Inbox,
+  UserPlus,
   ContactRound,
   ChartNoAxesCombined,
   CalendarRange,
   CalendarDays,
-  BookOpen,
-  ClipboardList,
+  GraduationCap,
+  TicketCheck,
   Wallet,
   UserCheck,
   MessagesSquare,
@@ -16,18 +16,18 @@ import {
 import type { AdminSlug } from "@/lib/admin/navigation";
 
 export const moduleIcons = {
-  dashboard: LayoutDashboard,
+  dashboard: House,
   clientes: UsersRound,
-  solicitudes: Inbox,
+  solicitudes: UserPlus,
   seguimiento: ContactRound,
   demanda: ChartNoAxesCombined,
   planeacion: CalendarRange,
   calendario: CalendarDays,
-  cursos: BookOpen,
+  cursos: GraduationCap,
   ediciones: CalendarRange,
-  inscripciones: ClipboardList,
+  inscripciones: TicketCheck,
   pagos: Wallet,
   asistencia: UserCheck,
   comunicaciones: MessagesSquare,
   reportes: ChartPie,
-} satisfies Record<AdminSlug, typeof LayoutDashboard>;
+} satisfies Record<AdminSlug, typeof House>;

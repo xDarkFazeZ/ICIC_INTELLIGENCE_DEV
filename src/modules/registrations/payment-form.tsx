@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { mxn } from "@/modules/editions/pricing";
 
-const field = "mt-1 block min-h-11 w-full rounded-md border border-[var(--control-border)] bg-white px-3 text-sm";
+const field = "ui-input mt-1 block w-full px-3 py-2 text-sm font-normal";
 
 export function PaymentForm({ balance, recordAction }: {
   balance: number;
@@ -20,13 +20,13 @@ export function PaymentForm({ balance, recordAction }: {
   const final = valid && received === cents;
   return (
     <details>
-      <summary className="cursor-pointer py-2 font-semibold text-primary">Registrar abono o liquidar</summary>
-      <form action={action} className="mt-3 space-y-4 text-sm">
+      <summary className="ui-button ui-button-default ui-button-secondary inline-flex cursor-pointer items-center px-3.5 font-medium">Registrar abono o liquidar</summary>
+      <form action={action} className="mt-4 space-y-4 text-sm">
         <div className="grid gap-4 md:grid-cols-3">
           <label>Importe recibido (MXN)
             <input className={field} name="amount" type="number" inputMode="decimal" step="0.01"
               min="0.01" max={balance} required value={amount} onChange={e => setAmount(e.target.value)} />
-            <button type="button" className="mt-2 cursor-pointer font-medium text-primary underline"
+            <button type="button" className="text-link mt-2 cursor-pointer"
               onClick={() => setAmount(balance.toFixed(2))}>Usar saldo completo</button>
           </label>
           <label>Método de pago
@@ -42,13 +42,13 @@ export function PaymentForm({ balance, recordAction }: {
               onChange={e => setReference(e.target.value)} />
           </label>
         </div>
-        <p aria-live="polite" className="text-muted">
+        <p aria-live="polite" className="text-muted-foreground">
           {final ? "Saldo restante $0.00. Al validar se inscribirán los preinscritos de esta orden en su grupo."
             : valid ? "Saldo restante " + mxn((cents - received) / 100) + ". La preinscripción se mantiene hasta liquidar."
             : amount ? "Ingresa un importe entre $0.01 y " + mxn(balance) + " con un máximo de dos decimales."
             : "Puedes registrar un anticipo, otro abono o el saldo completo. Usa una referencia distinta para cada pago."}
         </p>
-        {error && <p role="alert" className="text-primary">{error}</p>}
+        {error && <p role="alert" className="text-destructive">{error}</p>}
         <Button type="submit" disabled={pending || !valid || !reference.trim() || !method}>
           {pending ? "Guardando…" : final ? "Validar pago e inscribir" : "Validar abono"}
         </Button>

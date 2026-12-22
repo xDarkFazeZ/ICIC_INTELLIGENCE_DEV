@@ -8,8 +8,7 @@ export default function Page({
   return (
     <>
       <PageHeading
-        title="Solicitudes del portal por revisar"
-        description="Verifica las coincidencias de contacto antes de asociar una solicitud a una persona existente."
+        title="Contactos del portal por revisar"
       />
       <Suspense fallback={<Card role="status">Consultando solicitudes…</Card>}>
         <PortalReviewInbox searchParams={searchParams} />

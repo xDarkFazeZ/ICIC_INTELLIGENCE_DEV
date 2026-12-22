@@ -101,11 +101,11 @@ export function CaptureInterestForm({
         ) : (
           <Input {...props} type={options?.type ?? "text"} onValueChange={(value) => setValues((v) => ({ ...v, [name]: value }))} />
         )}
-        <p id={id + "-help"} className="text-xs leading-5 text-muted">
+        <p id={id + "-help"} className="text-xs leading-5 text-muted-foreground">
           {options?.help}
         </p>
         {error && (
-          <p id={id + "-error"} className="text-sm text-primary">
+          <p id={id + "-error"} className="text-sm text-destructive">
             {error}
           </p>
         )}
@@ -116,7 +116,7 @@ export function CaptureInterestForm({
     <Card className="record-surface">
       <div className="record-heading">
         <h2 className="text-lg font-semibold">Datos de la solicitud</h2>
-        <p className="mt-2 text-sm leading-6 text-muted">
+        <p className="mt-2 text-sm leading-6 text-muted-foreground">
           Los campos con * son obligatorios.
         </p>
       </div>
@@ -139,18 +139,18 @@ export function CaptureInterestForm({
           </div>
         )}
         <fieldset disabled={pending} className="min-w-0 space-y-6">
-          <legend className="mb-4 font-semibold">{registrationEditions ? "1. Alumno" : "1. Persona interesada"}</legend>
+          <legend className="section-title mb-4">{registrationEditions ? "Alumno" : "Persona interesada"}</legend>
           {person ? (
             <>
               <input type="hidden" name="person_id" value={person.id} />
-              <p className="rounded-lg bg-background p-4 text-sm leading-6">
+              <p className="border-y border-border py-3 text-sm leading-6">
                 <strong>{person.full_name}</strong>
                 <br />
                 {person.phone_e164 ?? person.email ?? "Sin contacto"}
                 <br />
                 <Link
                   href={registrationEditions ? "/admin/inscripciones/nueva" : "/admin/solicitudes/nueva"}
-                  className="text-primary underline"
+                  className="text-link"
                 >
                   Elegir otra persona
                 </Link>
@@ -248,7 +248,7 @@ export function CaptureInterestForm({
           )}
           <div className="space-y-5 border-t border-border pt-6">
             {registrationEditions ? <RegistrationFields editions={registrationEditions} /> : <>
-            <h3 className="font-semibold">2. Curso o tema solicitado</h3>
+            <h3 className="section-title">Curso o tema solicitado</h3>
             <div className="space-y-2">
               <label
                 htmlFor="interest-course_id"
@@ -275,7 +275,7 @@ export function CaptureInterestForm({
               </Select>
               <p
                 id="course-choice-help"
-                className="text-xs leading-5 text-muted"
+                className="text-xs leading-5 text-muted-foreground"
               >
                 Si el tema es Tablaroca y aún no existe, deja esta opción y
                 escríbelo abajo. Puedes buscar cursos con el filtro de esta
@@ -328,7 +328,7 @@ export function CaptureInterestForm({
               {pending ? "Guardando…" : registrationEditions ? "Crear preinscripción" : "Guardar interés"}
             </Button>
             <Button asChild variant="outline">
-              {registrationEditions ? <Link href="/admin/inscripciones">Volver a inscripciones</Link> : <Link href="/admin/solicitudes">Volver a solicitudes</Link>}
+              {registrationEditions ? <Link href="/admin/inscripciones">Volver a inscripciones</Link> : <Link href="/admin/solicitudes">Volver a interesados</Link>}
             </Button>
           </div>
         </fieldset>
@@ -362,9 +362,9 @@ export function InterestPeriodForm({
       e.id === editionId,
   );
   return (
-    <Card className="space-y-4">
+    <Card className="is-narrow space-y-4">
       <h2 className="text-lg font-semibold">Periodo y edición del interés</h2>
-      <p className="text-sm leading-6 text-muted">
+      <p className="text-sm leading-6 text-muted-foreground">
         Asignar un mes agrupa las solicitudes. Vincular una edición permite dar
         seguimiento a ese grupo; todavía no es una inscripción. Si la persona
         desea otro mes además del actual, registra otra consulta para conservar
@@ -411,7 +411,7 @@ export function InterestPeriodForm({
                 setEdition("");
               }}
             />
-            <p className="text-xs text-muted">Vacío significa «Sin periodo».</p>
+            <p className="text-xs text-muted-foreground">Vacío significa «Sin periodo».</p>
           </div>
           <div className="space-y-2">
             <label
@@ -429,11 +429,11 @@ export function InterestPeriodForm({
               <option value="">Sin edición asignada</option>
               {options.map((e) => (
                 <option key={e.id} value={e.id}>
-                  {e.label ?? "Edición"} · {periodLabel(e.period_month)}
+                  {e.label ?? "Edición"}, {periodLabel(e.period_month)}
                 </option>
               ))}
             </Select>
-            <p className="text-xs leading-5 text-muted">
+            <p className="text-xs leading-5 text-muted-foreground">
               Se muestran hasta 100 ediciones del curso; solo se asignan
               grupos activos o en captación del mes elegido.
             </p>

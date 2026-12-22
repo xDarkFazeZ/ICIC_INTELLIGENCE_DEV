@@ -4,15 +4,14 @@ import { Card } from "@/components/ui/card";
 
 export default function AdminNotFound() {
   return (
-    <Card className="py-16 text-center">
-      <p className="text-sm font-medium text-primary">404</p>
-      <h1 className="mt-3 text-2xl font-semibold">
+    <Card>
+      <h1 className="text-2xl font-semibold tracking-tight">
         No encontramos esta página
       </h1>
-      <p className="mt-3 text-sm text-muted">
+      <p className="mt-1 text-sm text-muted-foreground">
         Puedes continuar desde el inicio o elegir un módulo en el menú.
       </p>
-      <Button asChild className="mt-6">
+      <Button asChild variant="outline" className="mt-6">
         <Link href="/admin/dashboard">Ir al inicio</Link>
       </Button>
     </Card>

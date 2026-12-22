@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import "@fontsource-variable/instrument-sans";
 import "./globals.css";
 
+// Solo la usa el portal público; el panel usa Instrument Sans desde npm.
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],

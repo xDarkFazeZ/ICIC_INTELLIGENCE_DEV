@@ -83,7 +83,7 @@ export function CourseDeleteForm({
           podré recuperarlo desde el sistema.
         </label>
       </fieldset>
-      <p id="delete-consequence" className="text-xs leading-5 text-muted">
+      <p id="delete-consequence" className="text-xs leading-5 text-muted-foreground">
         Al confirmar, el servidor vuelve a comprobar el curso y sus relaciones.
         No se eliminarán personas, ediciones ni otros registros vinculados. Se
         conserva una constancia técnica del borrado.

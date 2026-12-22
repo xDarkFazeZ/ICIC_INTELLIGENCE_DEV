@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { Plus } from "lucide-react";
 import { PageHeading } from "@/components/ui/page-heading";
 import { Button } from "@/components/ui/button";
 import { getPrototypeDatabase } from "@/lib/supabase/server";
@@ -26,16 +25,13 @@ async function DirectoryContent({ searchParams }: PageProps<"/admin/inscripcione
     if (data.length<500) break;
   }
   return (
-    <div className="space-y-5">
-      <PageHeading title="Inscripciones" description="Selecciona el nombre para consultar o editar la ficha del alumno."
-        action={<div className="flex flex-wrap gap-2">
-          <Button asChild variant="outline"><Link href="/admin/solicitudes/nueva">Registrar interés</Link></Button>
-          <Button asChild><Link href="/admin/inscripciones/nueva"><Plus aria-hidden="true" />Nueva preinscripción</Link></Button>
-        </div>} />
-      {query.estado==="error" && <p role="alert">No se pudo guardar. Revisa la edición y la tarifa.</p>}
-      {query.estado==="registrada" && <p role="status">Preinscripción creada.</p>}
-      {query.estado==="guardada" && <p role="status">Cambios guardados.</p>}
+    <>
+      <PageHeading title="Inscripciones"
+        action={<Button asChild><Link href="/admin/inscripciones/nueva">Nueva preinscripción</Link></Button>} />
+      {query.estado==="error" && <p role="alert" className="notice notice-error">No se pudo guardar. Revisa la edición y la tarifa.</p>}
+      {query.estado==="registrada" && <p role="status" className="notice notice-success">Preinscripción creada.</p>}
+      {query.estado==="guardada" && <p role="status" className="notice notice-success">Cambios guardados.</p>}
       <Directory rows={rows} initialQuery={typeof query.q==="string"?query.q:""} initialStatus={typeof query.filtro==="string"?query.filtro:""} />
-    </div>
+    </>
   );
 }

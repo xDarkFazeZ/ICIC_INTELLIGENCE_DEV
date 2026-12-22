@@ -10,7 +10,7 @@ export default function PublicLayout({
   return (
     <Suspense
       fallback={
-        <div className="p-8 text-sm text-muted">
+        <div className="public-portal p-8 text-sm text-muted-foreground">
           Cargando portal de capacitación…
         </div>
       }

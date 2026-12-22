@@ -85,7 +85,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
               <InstitutionalLogo className="logo-portal" alt="ICIC" />
               <span className="portal-brand-caption">
                 Capacitación
-                <span className="mt-1 block text-xs font-normal text-muted">
+                <span className="mt-1 block text-xs font-normal text-muted-foreground">
                   Aguascalientes
                 </span>
               </span>

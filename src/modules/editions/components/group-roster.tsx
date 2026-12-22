@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { getPrototypeDatabase } from "@/lib/supabase/server";
-import { statuses, type DirectoryRow } from "@/modules/registrations/types";
+import { Estado } from "@/components/icic/estado";
+import type { DirectoryRow } from "@/modules/registrations/types";
 
 type Member = Pick<DirectoryRow, "id" | "full_name" | "folio" | "status">;
 
@@ -20,26 +21,23 @@ export async function GroupRoster({ editionId }: { editionId: string }) {
     if (data.length < 500) break;
   }
   return (
-    <Card id="alumnos" className="scroll-mt-24 space-y-3">
-      <h2 className="text-lg font-semibold">Alumnos del grupo</h2>
+    <Card id="alumnos" className="scroll-mt-24 space-y-2">
+      <h2 className="section-title">Alumnos del grupo</h2>
       {members.length ? (
-        <ul className="divide-y divide-border">
+        <ul className="divide-y divide-border border-y border-border">
           {members.map(member => (
             <li key={member.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
               <div className="min-w-0 wrap-anywhere">
-                <Link href={"/admin/inscripciones/" + member.id} className="font-semibold text-primary hover:underline">
+                <Link href={"/admin/inscripciones/" + member.id} className="font-medium hover:underline">
                   {member.full_name}
                 </Link>
-                <p className="mt-1 text-xs text-muted">{member.folio}</p>
+                <p className="text-[13px] text-muted-foreground">{member.folio}</p>
               </div>
-              <span className={"rounded-md px-2 py-1 text-xs font-semibold " +
-                (member.status === "confirmada" ? "bg-success-soft text-success" : "bg-warning-soft text-warning")}>
-                {statuses[member.status]}
-              </span>
+              <Estado dominio="inscripcion" valor={member.status} />
             </li>
           ))}
         </ul>
-      ) : <p className="text-sm text-muted">Aún no hay alumnos preinscritos ni inscritos.</p>}
+      ) : <p className="text-sm text-muted-foreground">Todavía no hay alumnos preinscritos ni inscritos.</p>}
     </Card>
   );
 }

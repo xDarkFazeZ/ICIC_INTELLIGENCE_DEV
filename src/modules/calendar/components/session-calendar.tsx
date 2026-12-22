@@ -23,6 +23,7 @@ import { Input, Select } from "@/components/ui/input";
 import { SessionMonthCalendar } from "./session-month-calendar";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { Estado } from "@/components/icic/estado";
 import { periodLabel, isMonth } from "@/lib/period";
 import {
   addDays,
@@ -43,14 +44,14 @@ function SessionDetail({
 }) {
   return (
     <article className="calendar-session-detail">
-      <StatusBadge status={event.status} />
+      {administrative ? <Estado dominio="edicion" valor={event.status} className="text-[13px]" /> : <StatusBadge status={event.status} />}
       <h4 className="mt-3 text-sm font-semibold leading-6">{event.title}</h4>
-      <p className="mt-1 text-xs text-muted">{event.edition_label}</p>
+      <p className="mt-1 text-xs text-muted-foreground">{event.edition_label}</p>
       <p className="mt-3 flex items-start gap-2 text-sm">
         <Clock3 aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
         {timeLabel(event.starts_at)} a {timeLabel(event.ends_at)} hrs
         {dateKey(event.ends_at) !== dateKey(event.starts_at)
-          ? " · Finaliza el " + dayLabel(dateKey(event.ends_at))
+          ? (administrative ? ", finaliza el " : " · Finaliza el ") + dayLabel(dateKey(event.ends_at))
           : ""}
       </p>
       <p className="mt-2 flex items-start gap-2 text-sm leading-6">
@@ -58,14 +59,14 @@ function SessionDetail({
         <span>
           {event.location ?? "Ubicación por confirmar"}
           {event.location && !event.location_confirmed
-            ? " · Por confirmar"
+            ? (administrative ? ", por confirmar" : " · Por confirmar")
             : ""}
         </span>
       </p>
-      <p className="mt-2 text-sm leading-6 text-muted">
+      <p className="mt-2 text-sm leading-6 text-muted-foreground">
         {event.facilitator_name ?? "Responsable por confirmar"}
         {event.facilitator_name && event.facilitator_status !== "confirmado"
-          ? " · Por confirmar"
+          ? (administrative ? ", por confirmar" : " · Por confirmar")
           : ""}
       </p>
       <Link
@@ -284,7 +285,7 @@ export function SessionCalendar({
             : filtered.length +
               " " +
               (filtered.length === 1 ? "sesión" : "sesiones") +
-              " · " +
+              (administrative ? ", " : " · ") +
               editionCount +
               (editionCount === 1 ? " edición" : " ediciones")}
         </p>
@@ -319,7 +320,7 @@ export function SessionCalendar({
               <h3 id="selected-day-title" aria-live="polite">
                 {dayLabel(selectedDay)}
               </h3>
-              <p className="mt-2 text-xs text-muted">
+              <p className="mt-2 text-xs text-muted-foreground">
                 {selected.length}{" "}
                 {selected.length === 1 ? "sesión" : "sesiones"}
               </p>

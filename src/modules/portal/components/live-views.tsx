@@ -230,7 +230,7 @@ export async function CourseContent({
                   ) : (
                     <p>Las sesiones están por confirmar.</p>
                   )}
-                  <p className="text-sm text-muted">
+                  <p className="text-sm text-muted-foreground">
                     Horarios de Aguascalientes.
                   </p>
                 </section>
@@ -269,14 +269,14 @@ export async function CourseContent({
                     })}
                   </dl>
                   {!item.prices.length && <p>Tarifas por confirmar.</p>}
-                  <p className="text-sm text-muted">
+                  <p className="text-sm text-muted-foreground">
                     La tarifa aplicable se revisará con el equipo al tramitar la
                     inscripción. Registrar interés no genera un cobro.
                   </p>
                 </section>
                 <section>
                   <h3>Temario</h3>
-                  <p className="text-muted">
+                  <p className="text-muted-foreground">
                     {item.syllabus_delivery === "individual"
                       ? "El equipo compartirá el temario de manera individual durante el seguimiento."
                       : "Solicita el temario al equipo durante el seguimiento."}

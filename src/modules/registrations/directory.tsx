@@ -2,15 +2,33 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ChevronRight, Search } from "lucide-react";
-import { Card } from "@/components/ui/card";
+import { Search } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { DataTable } from "@/components/ui/data-table";
+import {
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Estado } from "@/components/icic/estado";
 import { mxn } from "@/modules/editions/pricing";
 import { normalizeSearch, priceTypeLabel } from "@/modules/portal/presentation";
-import { statuses, type Summary } from "./types";
+import type { Summary } from "./types";
 
 const filters = [
   ["", "Todos"], ["confirmada", "Inscritos"], ["preinscrita", "Preinscritos"], ["interesada", "Interesados"],
 ] as const;
+
+function payment(row: Summary) {
+  if (row.status === "interesada") return "sin_orden";
+  if (row.grouped) return "grupal";
+  if (row.quoted_total === null) return "pendiente";
+  if (row.quoted_total === 0) return "sin_costo";
+  if (row.quoted_total <= (row.paid ?? 0)) return "cubierto";
+  return (row.paid ?? 0) > 0 ? "parcial" : "pendiente";
+}
 
 export function Directory({ rows, initialQuery, initialStatus }: {
   rows: Summary[]; initialQuery: string; initialStatus: string;
@@ -27,58 +45,77 @@ export function Directory({ rows, initialQuery, initialStatus }: {
   if (query) params.set("q",query);
   if (status) params.set("filtro",status);
   const suffix = params.size ? "?" + params : "";
-  const grid = "grid gap-3 md:grid-cols-[1.3fr_1.35fr_1fr_1fr_20px] md:items-center";
   return (
-    <Card className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-wrap gap-1" role="group" aria-label="Estado de inscripción">
-          {filters.map(([key,label]) => (
-            <button key={key} type="button" aria-pressed={status===key} onClick={() => setStatus(key)}
-              className="min-h-11 cursor-pointer rounded-lg px-3 text-sm font-medium aria-pressed:bg-primary-soft aria-pressed:text-primary hover:underline">
-              {label} <span className="ml-1 tabular-nums">{key ? matches.filter(r => r.status === key).length : matches.length}</span>
-            </button>
-          ))}
-        </div>
-        <label className="flex min-h-11 w-full items-center gap-2 rounded-lg border border-border px-3 focus-within:ring-2 md:w-72">
-          <Search size={16} aria-hidden="true" />
-          <input type="search" value={query} onChange={e => setQuery(e.target.value)} maxLength={100}
-            aria-label="Buscar alumno, curso o folio" placeholder="Alumno, curso o folio" className="min-w-0 flex-1 text-sm outline-none" />
-        </label>
-      </div>
-      <div className="divide-y divide-border">
-        <div className={grid+" hidden! pb-3 text-xs font-medium text-muted md:grid!"} aria-hidden="true">
-          <span>Alumno</span><span>Curso y grupo</span><span>Estado</span><span>Pago</span>
-        </div>
-        {visible.map(row => (
-          <div key={row.id} id={row.order_id && !row.grouped ? "o-"+row.order_id : "r-"+row.id} className={grid+" relative scroll-mt-24 py-4 text-sm hover:bg-background target:bg-primary-soft"}>
-            <div className="min-w-0 pr-6 wrap-anywhere md:pr-0">
-              <Link href={"/admin/inscripciones/"+row.id+suffix}
-                className="font-semibold text-primary underline-offset-4 after:absolute after:inset-0 hover:underline">
-                {row.full_name}
-              </Link>
-              <p className="mt-1 text-xs text-muted">{row.cmic_affiliated === null ? "Afiliación por definir" : row.cmic_affiliated ? "Afiliado CMIC" : "Sin afiliación"}</p>
-            </div>
-            <div className="min-w-0 wrap-anywhere">
-              <p className="font-medium">{row.course}</p>
-              <p className="mt-1 text-xs text-muted">{row.edition || row.period_month?.slice(0,7) || "Sin periodo"}</p>
-            </div>
-            <div>
-              <span className={"inline-block rounded-md px-2 py-1 text-xs font-semibold "+(row.status==="confirmada" ? "bg-[var(--success-soft)] text-[var(--success)]" : row.status==="preinscrita" ? "bg-[var(--warning-soft)] text-[var(--warning)]" : "bg-[var(--info-soft)] text-[var(--info)]")}>
-                {statuses[row.status]}
-              </span>
-              {row.folio && <p className="mt-1 text-xs text-muted">{row.folio}</p>}
-            </div>
-            <div>
-              {row.status==="interesada" ? "Sin orden" : row.grouped ? "Orden grupal" : row.quoted_total===null ? "Pago pendiente" :
-                row.quoted_total===0 ? "Sin costo" : row.quoted_total <= (row.paid ?? 0) ? "Pagado" : "Pendiente "+mxn(row.quoted_total-(row.paid ?? 0))}
-              {!row.grouped && (row.paid ?? 0) > 0 && <p className="mt-1 text-xs text-muted">Pagado {mxn(row.paid ?? 0)}</p>}
-              {row.order_id && <p className="mt-1 text-xs text-muted">{row.price_type ? priceTypeLabel(row.price_type) : "Tarifa por definir"}</p>}
-            </div>
-            <ChevronRight size={18} aria-hidden="true" className="absolute right-1 top-4 text-muted md:static" />
-          </div>
+    <>
+      <div className="view-tabs" role="group" aria-label="Estado de inscripción">
+        {filters.map(([key,label]) => (
+          <button key={key} type="button" aria-pressed={status===key} onClick={() => setStatus(key)}>
+            {label}<span>{key ? matches.filter(r => r.status === key).length : matches.length}</span>
+          </button>
         ))}
-        {!visible.length && <p className="py-6 text-sm text-muted" role="status">{rows.length ? "No hay coincidencias con esta búsqueda y estado." : "Aún no hay registros activos."}</p>}
       </div>
-    </Card>
+      <label className="ui-input flex w-full items-center gap-2 px-3 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring sm:w-80">
+        <Search size={16} aria-hidden="true" className="shrink-0 text-muted-foreground" />
+        <input type="search" value={query} onChange={e => setQuery(e.target.value)} maxLength={100}
+          aria-label="Buscar alumno, curso o folio" placeholder="Alumno, curso o folio" className="min-w-0 flex-1 bg-transparent outline-none" />
+      </label>
+      {visible.length ? (
+        <DataTable label="Inscripciones">
+          <TableHeader>
+            <TableRow>
+              <TableHead>Alumno</TableHead>
+              <TableHead className="max-md:hidden">Curso y grupo</TableHead>
+              <TableHead>Inscripción</TableHead>
+              <TableHead className="max-md:hidden">Pago</TableHead>
+              <TableHead className="numeric max-md:hidden">Falta por pagar</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {visible.map(row => {
+              const balance = row.quoted_total === null || row.grouped ? null : row.quoted_total - (row.paid ?? 0);
+              return (
+                <TableRow key={row.id} id={row.order_id && !row.grouped ? "o-"+row.order_id : "r-"+row.id} className="scroll-mt-24">
+                  <TableCell>
+                    <Link href={"/admin/inscripciones/"+row.id+suffix} className="row-title is-cover">{row.full_name}</Link>
+                    <span className="row-meta max-md:hidden">
+                      {row.cmic_affiliated === null ? "Afiliación por definir" : row.cmic_affiliated ? "Afiliado CMIC" : "Sin afiliación"}
+                    </span>
+                    <span className="row-meta md:hidden">{row.course}</span>
+                  </TableCell>
+                  <TableCell className="max-md:hidden">
+                    {row.course}
+                    <span className="row-meta">{row.edition || row.period_month?.slice(0,7) || "Sin periodo"}</span>
+                  </TableCell>
+                  <TableCell>
+                    <Estado dominio="inscripcion" valor={row.status} />
+                    {row.folio && <span className="row-meta max-md:hidden">{row.folio}</span>}
+                    {row.order_id && <span className="row-meta md:hidden"><Estado dominio="pago" valor={payment(row)} /></span>}
+                  </TableCell>
+                  <TableCell className="max-md:hidden">
+                    <Estado dominio="pago" valor={payment(row)} />
+                    {row.order_id && <span className="row-meta">{row.price_type ? priceTypeLabel(row.price_type) : "Tarifa por definir"}</span>}
+                  </TableCell>
+                  <TableCell className="numeric max-md:hidden">
+                    {balance !== null && balance > 0 && mxn(balance)}
+                    {!row.grouped && (row.paid ?? 0) > 0 && <span className="row-meta">Pagado {mxn(row.paid ?? 0)}</span>}
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </DataTable>
+      ) : (
+        <div className="empty-state" role="status">
+          {rows.length ? <>
+            <h2>Ningún alumno coincide</h2>
+            <p>Revisa la búsqueda o consulta todos los estados.</p>
+            <Button type="button" variant="outline" onClick={() => { setQuery(""); setStatus(""); }}>Quitar filtros</Button>
+          </> : <>
+            <h2>Todavía no hay inscripciones</h2>
+            <p>Crea la primera preinscripción para verla aquí.</p>
+          </>}
+        </div>
+      )}
+    </>
   );
 }

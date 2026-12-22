@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
-import { Plus } from "lucide-react";
 import { PageHeading } from "@/components/ui/page-heading";
 import { Button } from "@/components/ui/button";
 import {
@@ -9,7 +8,7 @@ import {
   InterestLoading,
 } from "@/modules/interests/components/views";
 
-export const metadata: Metadata = { title: "Solicitudes" };
+export const metadata: Metadata = { title: "Interesados" };
 
 export default function Page({
   searchParams,
@@ -17,26 +16,18 @@ export default function Page({
   return (
     <>
       <PageHeading
-        title="Solicitudes de interés"
-        description="Registra personas interesadas, incluso cuando el curso todavía no existe."
+        title="Interesados"
         action={
-          <div className="flex flex-wrap gap-2">
-          <Button asChild variant="outline">
-            <Link href="/admin/solicitudes/nueva">
-              <Plus aria-hidden="true" />
-              Registrar interés
-            </Link>
-          </Button>
-          <Button asChild><Link href="/admin/inscripciones/nueva"><Plus aria-hidden="true" />Nueva preinscripción</Link></Button>
-          </div>
+          <>
+            <Button asChild variant="outline">
+              <Link href="/admin/solicitudes/portal">Revisar contactos del portal</Link>
+            </Button>
+            <Button asChild>
+              <Link href="/admin/solicitudes/nueva">Registrar interés</Link>
+            </Button>
+          </>
         }
       />
-      <Link
-        href="/admin/solicitudes/portal"
-        className="text-sm text-primary underline"
-      >
-        Revisar coincidencias de contacto del portal
-      </Link>
       <Suspense fallback={<InterestLoading />}>
         <InterestListContent searchParams={searchParams} />
       </Suspense>

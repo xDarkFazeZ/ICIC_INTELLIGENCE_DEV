@@ -87,7 +87,7 @@ export function EditionDeleteForm({
       </fieldset>
       <p
         id="edition-delete-consequence"
-        className="text-xs leading-5 text-muted"
+        className="text-xs leading-5 text-muted-foreground"
       >
         El servidor volverá a comprobar la edición, su versión y sus relaciones.
         No se eliminarán solicitudes, personas, órdenes ni otros registros

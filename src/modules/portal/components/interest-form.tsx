@@ -56,7 +56,7 @@ export function InterestForm({
           >
             Recibimos tu solicitud de interés
           </h2>
-          <p role="status" className="text-sm leading-7 text-muted">
+          <p role="status" className="text-sm leading-7 text-muted-foreground">
             El equipo revisará tus datos y dará seguimiento a la actividad que
             elegiste. Este registro no confirma una inscripción ni reserva un
             lugar.
@@ -109,7 +109,7 @@ export function InterestForm({
           {selectedId && options.length === 1 && options[0].id === selectedId ? (
             <div className="space-y-1">
               <input type="hidden" name="edition_id" value={selectedId} />
-              <p className="text-xs text-muted">Actividad y edición</p>
+              <p className="text-xs text-muted-foreground">Actividad y edición</p>
               <p className="text-sm font-medium wrap-anywhere">{options[0].title}</p>
               {errors.edition_id && <p role="alert" className="field-error">{errors.edition_id}</p>}
             </div>

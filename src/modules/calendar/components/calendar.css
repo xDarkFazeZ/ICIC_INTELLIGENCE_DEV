@@ -70,7 +70,7 @@
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
   padding: var(--space-3) var(--space-5);
-  color: var(--muted);
+  color: var(--muted-foreground);
   font-size: 0.75rem;
 }
 .calendar-summary > p {
@@ -92,7 +92,7 @@
   border-bottom: 1px solid var(--border);
   background: var(--surface-subtle);
   text-align: center;
-  color: var(--muted);
+  color: var(--muted-foreground);
   font-size: 0.75rem;
   font-weight: 500;
 }
@@ -111,7 +111,7 @@
 }
 .calendar-other-month {
   background: var(--surface-subtle);
-  color: var(--muted);
+  color: var(--muted-foreground);
 }
 .calendar-selected-day {
   background: var(--surface-muted);
@@ -192,7 +192,7 @@
 }
 .calendar-keyboard-help {
   padding: var(--space-3) var(--space-4);
-  color: var(--muted);
+  color: var(--muted-foreground);
   font-size: 0.75rem;
   line-height: 1.7;
 }
@@ -239,7 +239,7 @@
   line-height: 1.6;
 }
 .section-eyebrow {
-  color: var(--muted);
+  color: var(--muted-foreground);
   font-size: 0.6875rem;
   font-weight: 600;
 }
@@ -258,7 +258,7 @@
   flex-direction: column;
   gap: var(--space-3);
   padding-block: var(--space-6);
-  color: var(--muted);
+  color: var(--muted-foreground);
   font-size: 0.875rem;
   line-height: 1.7;
 }
@@ -292,7 +292,7 @@
 .calendar-footnote {
   border-top: 1px solid var(--border);
   padding: var(--space-4) var(--space-5);
-  color: var(--muted);
+  color: var(--muted-foreground);
   font-size: 0.75rem;
   line-height: 1.7;
 }

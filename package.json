@@ -10,6 +10,7 @@
     "test": "tsc --project tests/tsconfig.json && node --test .next/unit-tests/tests/courses.test.js .next/unit-tests/tests/prototype-context.test.js .next/unit-tests/tests/interests.test.js .next/unit-tests/tests/editions.test.js .next/unit-tests/tests/portal.test.js .next/unit-tests/tests/calendar.test.js"
   },
   "dependencies": {
+    "@fontsource-variable/instrument-sans": "5.3.1",
     "@radix-ui/react-slot": "^1.5.3",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",

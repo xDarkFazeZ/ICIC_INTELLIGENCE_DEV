@@ -28,7 +28,7 @@ async function EditCourseContent({
       return (
         <Card className="space-y-4">
           <h2 className="text-xl font-semibold">Curso no disponible</h2>
-          <p className="text-sm text-muted">
+          <p className="text-sm text-muted-foreground">
             El curso solicitado no existe en este catálogo.
           </p>
           <Button asChild variant="outline">
@@ -82,9 +82,9 @@ async function EditCourseContent({
             de eliminarlo.
           </p>
         </div>
-        <Button asChild variant="outline" className="text-danger">
+        <Button asChild variant="ghost" className="is-danger">
           <Link href={"/admin/cursos/" + course.id + "/eliminar"}>
-            Revisar y eliminar curso
+            Eliminar curso
           </Link>
         </Button>
       </section>
@@ -96,10 +96,7 @@ export default function EditCoursePage(
 ) {
   return (
     <>
-      <PageHeading
-        title="Editar curso"
-        description="Actualiza los datos del catálogo."
-      />
+      <PageHeading title="Editar curso" />
       <Suspense fallback={<CourseLoading />}>
         <EditCourseContent {...props} />
       </Suspense>

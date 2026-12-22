@@ -64,33 +64,31 @@ export async function PortalReviewInbox({
   }
   const { query, page, rows, editions, courses, count } = view;
   return (
-    <div className="space-y-5">
+    <div>
       {query.resultado === "resuelto" && (
-        <Card role="status">
-          Solicitud revisada. El interés ya se refleja en el curso y periodo
-          correspondientes.
-        </Card>
+        <p role="status" className="notice notice-success">
+          Solicitud revisada. El interés ya aparece en su curso y periodo.
+        </p>
       )}
-      <p className="text-sm text-muted">
-        {count ?? 0} solicitudes pendientes de verificar identidad. Se cuentan
-        como interesados al resolverlas, evitando duplicar personas.
+      <p className="mb-8 text-muted-foreground">
+        {count === 1 ? "1 solicitud pendiente" : (count ?? 0) + " solicitudes pendientes"}. Al resolverla, la persona cuenta como interesada.
       </p>
       {rows.map((r) => {
         const ed = editions.data?.find((e) => e.id === r.edition_id);
         return (
-          <Card key={r.request_id} className="space-y-5">
+          <Card key={r.request_id} className="is-narrow space-y-5">
             <div className="space-y-2">
-              <h2 className="text-lg font-semibold">{r.payload.full_name}</h2>
+              <h2 className="section-title">{r.payload.full_name}</h2>
               <p className="text-sm">
                 {courses.data?.find((c) => c.id === ed?.course_id)?.title ??
-                  "Curso no disponible"}{" "}
-                · {ed?.label ?? ed?.period_month}
+                  "Curso no disponible"}
+                {ed && ", " + (ed.label ?? ed.period_month)}
               </p>
-              <p className="text-sm text-muted">
-                Datos enviados: {r.payload.email || "Sin correo"} ·{" "}
-                {r.payload.phone_e164 || "Sin teléfono"}
+              <p className="text-sm text-muted-foreground">
+                Datos enviados: {r.payload.email || "sin correo"},{" "}
+                {r.payload.phone_e164 || "sin teléfono"}
               </p>
-              <p className="text-xs text-muted">
+              <p className="text-xs text-muted-foreground">
                 Recibida:{" "}
                 {new Intl.DateTimeFormat("es-MX", {
                   dateStyle: "medium",
@@ -107,11 +105,11 @@ export async function PortalReviewInbox({
         );
       })}
       {!rows.length && (
-        <Card>No hay solicitudes pendientes en esta página.</Card>
+        <div className="empty-state py-0!"><h2>No hay contactos por revisar</h2><p>Los registros del portal con datos repetidos aparecen aquí.</p></div>
       )}
       <nav
         aria-label="Páginas de la bandeja"
-        className="flex gap-5 text-sm text-primary"
+        className="mt-8 flex gap-5 [&_a]:underline"
       >
         {page > 1 && <Link href={"?pagina=" + (page - 1)}>Anterior</Link>}
         {page * 20 < (count ?? 0) && (

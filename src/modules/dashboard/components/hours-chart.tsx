@@ -21,12 +21,12 @@ export async function HoursChart({ month }: { month: string }) {
   const ticks = Math.max(4, Math.ceil(Math.max(...totals) / step));
   const limit = ticks * step;
   return (
-    <Card className="mt-7" aria-labelledby="hours-heading">
+    <section className="mt-10! border-t border-border pt-8" aria-labelledby="hours-heading">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-lg font-semibold" id="hours-heading">Horas-hombre por mes · {year}</h2>
-        <p className="text-sm text-muted">Total anual <strong className="ml-2 text-lg text-foreground">{number.format(total)}</strong></p>
+        <h2 className="section-title" id="hours-heading">Horas-hombre por mes en {year}</h2>
+        <p className="text-sm text-muted-foreground">Total anual <strong className="ml-1 font-semibold text-foreground">{number.format(total)}</strong></p>
       </div>
-      <p className="mt-1 text-sm text-muted">Inscripciones confirmadas × horas de todas las sesiones de cada edición, agrupadas por mes de programación.</p>
+      <p className="mt-1 text-sm text-muted-foreground">Inscritos por las horas de sesión de cada edición.</p>
       <div className="hours-scroll" tabIndex={0} role="region" aria-label="Gráfica de horas-hombre">
         <div className="hours-plot">
           {Array.from({length: ticks+1}, (_, i) => (
@@ -44,8 +44,8 @@ export async function HoursChart({ month }: { month: string }) {
           ))}
         </div>
       </div>
-      {missing > 0 && <p className="text-sm text-muted">Ediciones con inscripciones pendientes de contabilizar por falta de horarios: {missing}.</p>}
-      {!total && !missing && <p className="text-sm text-muted">Aún no hay inscripciones confirmadas en este año.</p>}
-    </Card>
+      {missing > 0 && <p className="text-sm text-muted-foreground">Ediciones con inscripciones pendientes de contabilizar por falta de horarios: {missing}.</p>}
+      {!total && !missing && <p className="text-sm text-muted-foreground">Aún no hay inscripciones confirmadas en este año.</p>}
+    </section>
   );
 }

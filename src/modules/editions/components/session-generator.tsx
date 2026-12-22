@@ -123,13 +123,13 @@ export function SessionGenerator({
       </summary>
       <div className="session-generator-body">
         {!isMonth(period) ? (
-          <p className="text-sm text-muted">
+          <p className="text-sm text-muted-foreground">
             Selecciona primero el periodo de la edición para generar sus
             sesiones.
           </p>
         ) : (
           <>
-            <p className="text-xs leading-5 text-muted">
+            <p className="text-xs leading-5 text-muted-foreground">
               Elige las fechas y aplica un mismo horario. Se conservan las
               sesiones existentes; podrás ajustar cada fila antes de guardar.
             </p>
@@ -260,7 +260,7 @@ export function SessionGenerator({
                   }}
                   aria-label="Selecciona los días de las sesiones"
                 />
-                <p className="text-xs text-muted" role="status">
+                <p className="text-xs text-muted-foreground" role="status">
                   {dates.length}{" "}
                   {dates.length === 1
                     ? "día seleccionado"
@@ -302,10 +302,10 @@ export function SessionGenerator({
               <Button type="button" variant="outline" onClick={generate}>
                 Generar sesiones
               </Button>
-              <p className="text-xs text-muted" aria-live="polite">
+              <p className="text-xs text-muted-foreground" aria-live="polite">
                 {count
                   ? count +
-                    (count === 1 ? " fecha · " : " fechas · ") +
+                    (count === 1 ? " fecha, " : " fechas, ") +
                     startTime +
                     "–" +
                     endTime +
@@ -323,7 +323,7 @@ export function SessionGenerator({
                 {notice.text}
               </p>
             )}
-            <p className="text-xs leading-5 text-muted">
+            <p className="text-xs leading-5 text-muted-foreground">
               Hora de Aguascalientes. Las fechas de inicio y fin de la edición
               se ampliarán si hace falta. Generar sesiones no guarda ni publica
               la edición.

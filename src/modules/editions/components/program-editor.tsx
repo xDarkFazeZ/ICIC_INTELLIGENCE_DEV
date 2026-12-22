@@ -64,8 +64,8 @@ export function ProgramEditor({
         aria-invalid={!!errors?.prices}
         className="record-section min-w-0 space-y-4 md:col-span-2"
       >
-        <legend className="px-2 font-semibold">Tarifas por participante</legend>
-        <p className="text-xs leading-6 text-muted">
+        <legend className="font-semibold">Tarifas por participante</legend>
+        <p className="text-xs leading-6 text-muted-foreground">
           Importes en MXN. Vacío significa por definir y 0 significa gratuito.
           El IVA por factura se calcula únicamente para la tarifa pública que
           tenga esa opción seleccionada.
@@ -88,7 +88,7 @@ export function ProgramEditor({
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-2">
                   <label htmlFor={"price-" + p.price_type} className="text-sm">
-                    Precio base ({p.price_type})
+                    Precio base <span className="sr-only">({priceTypes.find(([key]) => key === p.price_type)?.[1]})</span>
                   </label>
                   <Input
                     id={"price-" + p.price_type}
@@ -105,7 +105,7 @@ export function ProgramEditor({
                     htmlFor={"fixed-tax-" + p.price_type}
                     className="text-sm"
                   >
-                    Impuesto fijo ({p.price_type})
+                    Impuesto fijo <span className="sr-only">({priceTypes.find(([key]) => key === p.price_type)?.[1]})</span>
                   </label>
                   <Input
                     id={"fixed-tax-" + p.price_type}
@@ -173,7 +173,7 @@ export function ProgramEditor({
                   </>
                 )}
               </div>
-              <p className="text-sm text-muted">
+              <p className="text-sm text-muted-foreground">
                 {quote
                   ? p.tax_mode === "invoice_optional"
                     ? `Sin factura: ${mxn(Number(p.base_amount))}. Con factura: ${mxn(quote.total)} (IVA ${mxn(quote.tax)}).`
@@ -186,7 +186,7 @@ export function ProgramEditor({
           );
         })}
         {errors?.prices && (
-          <p role="alert" className="text-sm text-primary">
+          <p role="alert" className="text-sm text-destructive">
             {errors.prices}
           </p>
         )}
@@ -197,8 +197,8 @@ export function ProgramEditor({
         aria-invalid={!!errors?.sessions}
         className="record-section min-w-0 space-y-4 md:col-span-2"
       >
-        <legend className="px-2 font-semibold">Sesiones y horarios</legend>
-        <p className="text-xs leading-6 text-muted">
+        <legend className="font-semibold">Sesiones y horarios</legend>
+        <p className="text-xs leading-6 text-muted-foreground">
           Genera varias sesiones con el mismo horario o captura cada una
           individualmente. Las fechas y horas se muestran en horario de
           Aguascalientes.
@@ -244,7 +244,8 @@ export function ProgramEditor({
             </div>
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
+              className="is-danger w-fit"
               onClick={() => onSessions(sessions.filter((_, i) => i !== index))}
               aria-label={"Quitar sesión " + (index + 1)}
             >
@@ -253,7 +254,7 @@ export function ProgramEditor({
           </div>
         ))}
         {!sessions.length && (
-          <p className="text-sm text-muted">Sin sesiones capturadas.</p>
+          <p className="text-sm text-muted-foreground">Sin sesiones capturadas.</p>
         )}
         <Button
           type="button"
@@ -269,7 +270,7 @@ export function ProgramEditor({
           Añadir sesión
         </Button>
         {errors?.sessions && (
-          <p role="alert" className="text-sm text-primary">
+          <p role="alert" className="text-sm text-destructive">
             {errors.sessions}
           </p>
         )}

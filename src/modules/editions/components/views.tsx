@@ -6,15 +6,16 @@ import {
   TableCell,
 } from "@/components/ui/table";
 import { DataTable } from "@/components/ui/data-table";
-import { StatusBadge } from "@/components/ui/status-badge";
+import { PageHeading } from "@/components/ui/page-heading";
+import { BarraCupo, LeyendaCupo } from "@/components/icic/barra-cupo";
+import { Estado } from "@/components/icic/estado";
 import Link from "next/link";
-import { Trash2 } from "lucide-react";
+import { ArrowLeft, Trash2, X } from "lucide-react";
 import { notFound, unstable_rethrow } from "next/navigation";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Input, Select } from "@/components/ui/input";
 import { isMonth, periodLabel } from "@/lib/period";
 import { PrototypeAccessError } from "@/lib/prototype/data-policy";
@@ -32,18 +33,31 @@ const displayDate = (value: string | null) =>
         timeZone: "UTC",
       }).format(new Date(value + "T12:00:00Z"))
     : "Por definir";
+const dateRange = (start: string | null, end: string | null) =>
+  !start && !end
+    ? "Sin fechas"
+    : end && end !== start
+      ? displayDate(start) + " al " + displayDate(end)
+      : displayDate(start);
 type Search = Record<string, string | string[] | undefined>;
 const value = (v: string | string[] | undefined) =>
   typeof v === "string" ? v : "";
 export function EditionLoading() {
-  return <Card role="status">Consultando ediciones…</Card>;
+  return (
+    <div role="status" className="space-y-3">
+      <p className="text-muted-foreground">Consultando ediciones…</p>
+      {Array.from({ length: 6 }, (_, i) => (
+        <div key={i} aria-hidden="true" className="h-14 animate-pulse rounded-md bg-muted" />
+      ))}
+    </div>
+  );
 }
 function Problem({ error }: { error: unknown }) {
   unstable_rethrow(error);
   return (
     <Card role="alert" className="space-y-4">
       <h2 className="text-lg font-semibold">No pudimos abrir las ediciones</h2>
-      <p className="text-sm leading-6 text-muted">
+      <p className="text-sm leading-6 text-muted-foreground">
         {error instanceof EditionError || error instanceof PrototypeAccessError
           ? error.message
           : "No se pudo consultar la información. Vuelve a intentarlo."}
@@ -153,34 +167,25 @@ export async function EditionList({
           {(courseId || period || status) && (
             <div className="filter-chips">
               <Link className="filter-chip" href="/admin/ediciones">
-                Quitar filtros ×
+                Quitar filtros
+                <X aria-hidden="true" />
               </Link>
             </div>
           )}
         </div>
-        <div className="collection-caption">
-          <h2>
-            Ediciones{" "}
-            <span className="ml-1 font-normal text-muted">{result.total}</span>
-          </h2>
-          <span>Grupos y condiciones por periodo</span>
-        </div>
         {result.items.length ? (
           <DataTable
             label="Ediciones de cursos"
-            className="editions-catalog-table"
           >
             <TableHeader>
               <TableRow>
                 <TableHead>Curso y edición</TableHead>
-                <TableHead>Periodo y fechas</TableHead>
-                <TableHead>
-                  Estado
-                </TableHead>
-                <TableHead className="numeric">Intereses</TableHead>
-                <TableHead className="numeric">Preinscritos</TableHead>
-                <TableHead className="numeric">Inscritos</TableHead>
-                <TableHead className="numeric">Acciones</TableHead>
+                <TableHead className="max-md:hidden">Fechas</TableHead>
+                <TableHead className="max-md:hidden">Estado</TableHead>
+                <TableHead className="numeric max-lg:hidden">Intereses</TableHead>
+                <TableHead className="numeric max-lg:hidden">Preinscritos</TableHead>
+                <TableHead>Cupo</TableHead>
+                <TableHead className="max-md:hidden"><span className="sr-only">Acciones</span></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -188,50 +193,44 @@ export async function EditionList({
                 <TableRow key={e.id}>
                   <TableCell>
                     <Link
-                      className="row-title"
+                      className="row-title is-cover"
                       href={"/admin/ediciones/" + e.id}
                     >
                       {e.course_title}
                     </Link>
                     <span className="row-meta">
-                      Catálogo:{" "}
-                      {e.course_active === null
-                        ? "No disponible"
-                        : e.course_active
-                          ? "Activo"
-                          : "Inactivo"}{" "}
-                      · {e.label ?? "Edición sin nombre"} · Mínimo{" "}
-                      {e.min_participants}
+                      {e.label ?? "Grupo sin nombre"}
+                      {e.course_active === false && ", curso inactivo en el catálogo"}
+                      {e.course_active === null && ", curso no disponible"}
+                    </span>
+                    <span className="row-meta md:hidden">
+                      {periodLabel(e.period_month)}, <Estado dominio="edicion" valor={e.status} />
                     </span>
                   </TableCell>
-                  <TableCell>
-                    <span className="whitespace-nowrap">
-                      {periodLabel(e.period_month)}
-                    </span>
-                    <span className="row-meta whitespace-nowrap">
-                      {displayDate(e.start_date)}
-                      <br />
-                      {displayDate(e.end_date)}
+                  <TableCell className="whitespace-nowrap max-md:hidden">
+                    <span className="block first-letter:uppercase">{periodLabel(e.period_month)}</span>
+                    <span className="row-meta">
+                      {dateRange(e.start_date, e.end_date)}
                     </span>
                   </TableCell>
-                  <TableCell>
-                    <StatusBadge status={e.status} />
+                  <TableCell className="max-md:hidden">
+                    <Estado dominio="edicion" valor={e.status} />
                   </TableCell>
-                  <TableCell className="numeric">
+                  <TableCell className="numeric max-lg:hidden">
                     {e.linked_interests}
                   </TableCell>
-                  <TableCell className="numeric">{e.preinscribed}</TableCell>
-                  <TableCell className="numeric">{e.confirmed}</TableCell>
-                  <TableCell>
+                  <TableCell className="numeric max-lg:hidden">{e.preinscribed}</TableCell>
+                  <TableCell className="w-44">
+                    <BarraCupo
+                      confirmados={e.confirmed}
+                      preinscritos={e.preinscribed}
+                      minimo={e.min_participants}
+                      cupo={e.capacity}
+                      className="max-md:w-32"
+                    />
+                  </TableCell>
+                  <TableCell className="max-md:hidden">
                     <div className="row-actions">
-                      <Button asChild variant="outline" size="sm">
-                        <Link
-                          href={"/admin/ediciones/" + e.id}
-                          aria-label={"Abrir edición de " + e.course_title}
-                        >
-                          Abrir
-                        </Link>
-                      </Button>
                       {e.status === "borrador" && (
                         <Button asChild variant="ghost" size="icon">
                           <Link
@@ -256,23 +255,27 @@ export async function EditionList({
           </DataTable>
         ) : (
           <div className="empty-state">
-            <h3>No hay ediciones con estos filtros</h3>
+            <h3>{courseId || period || status ? "Ninguna edición coincide" : "Todavía no hay ediciones"}</h3>
             <p>
-              Consulta otro periodo o prepara una edición de un curso del
-              catálogo.
+              {courseId || period || status
+                ? "Prueba con otro curso, periodo o estado."
+                : "Programa el primer grupo de un curso del catálogo."}
             </p>
-            <Button asChild variant="outline">
-              <Link href="/admin/ediciones/nueva">Nueva edición</Link>
-            </Button>
+            {(courseId || period || status) && (
+              <Button asChild variant="outline">
+                <Link href="/admin/ediciones">Quitar filtros</Link>
+              </Button>
+            )}
           </div>
         )}
+        {result.items.length > 0 && <LeyendaCupo />}
         <nav
           className="collection-pagination"
           aria-label="Páginas de ediciones"
         >
           <span>
-            Página {page} de {Math.max(1, Math.ceil(result.total / 10))} ·{" "}
-            {result.total} ediciones
+            {result.total} {result.total === 1 ? "edición" : "ediciones"}, página {page} de{" "}
+            {Math.max(1, Math.ceil(result.total / 10))}
           </span>
           <div className="flex gap-2">
             {page > 1 && (
@@ -354,72 +357,60 @@ export async function EditionDetail({
           Edición guardada.
         </p>
       )}
-      <Card className="space-y-4">
-        <div className="flex flex-wrap justify-between gap-3">
-          <h2 className="text-xl font-semibold">
-            {edition.course_title} · {edition.label ?? "Edición sin nombre"}
-          </h2>
-          <Badge>
-            Estado: {editionStatuses[edition.status] ?? edition.status}
-          </Badge>
+      <Link className="back-link" href="/admin/ediciones">
+        <ArrowLeft aria-hidden="true" />
+        Ediciones
+      </Link>
+      <PageHeading
+        title={edition.course_title}
+        description={
+          (edition.label ?? "Grupo sin nombre") +
+          ", " +
+          periodLabel(edition.period_month)
+        }
+        action={<Estado dominio="edicion" valor={edition.status} />}
+      />
+      <section aria-label="Situación del grupo" className="space-y-6">
+        <div className="flex flex-wrap items-end gap-x-12 gap-y-4 border-y border-border py-4">
+          <BarraCupo
+            confirmados={edition.confirmed}
+            preinscritos={edition.preinscribed}
+            minimo={edition.min_participants}
+            cupo={edition.capacity}
+            className="w-64"
+          />
+          <dl className="flex flex-wrap gap-x-10 gap-y-3">
+            <div>
+              <dt className="text-[13px] text-muted-foreground">Preinscritos</dt>
+              <dd>{edition.preinscribed}</dd>
+            </div>
+            <div>
+              <dt className="text-[13px] text-muted-foreground">Solicitudes vinculadas</dt>
+              <dd>
+                <Link className="text-link" href={interestListHref({ editionId: id })}>
+                  {edition.linked_interests}
+                  <span className="sr-only"> solicitudes vinculadas</span>
+                </Link>
+              </dd>
+            </div>
+            <div>
+              <dt className="text-[13px] text-muted-foreground">Curso en catálogo</dt>
+              <dd>
+                <Link
+                  className="text-link"
+                  href={"/admin/cursos/" + edition.course_id + "/editar"}
+                >
+                  {edition.course_active === null
+                    ? "No disponible"
+                    : edition.course_active
+                      ? "Activo"
+                      : "Inactivo"}
+                </Link>
+              </dd>
+            </div>
+          </dl>
         </div>
-        <p className="text-sm text-muted">
-          {periodLabel(edition.period_month)}
-        </p>
-        <p className="text-sm text-muted">
-          Curso en catálogo:{" "}
-          <strong>
-            {edition.course_active === null
-              ? "No disponible"
-              : edition.course_active
-                ? "Activo"
-                : "Inactivo"}
-          </strong>
-          .{" "}
-          <Link
-            className="underline"
-            href={"/admin/cursos/" + edition.course_id + "/editar"}
-          >
-            Editar estado del catálogo
-          </Link>
-        </p>
-        <div className="grid gap-3 sm:grid-cols-3">
-          <p className="rounded-lg bg-background p-4 text-sm">
-            <strong>{edition.linked_interests}</strong> solicitudes vinculadas a
-            esta edición
-          </p>
-          <p className="rounded-lg bg-background p-4 text-sm">
-            <strong>{edition.preinscribed}</strong> preinscritos de esta edición
-          </p>
-          <p className="rounded-lg bg-background p-4 text-sm">
-            <strong>{edition.confirmed}</strong> inscritos de esta edición
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-3">
-          {edition.status === "borrador" && (
-            <Button asChild variant="outline">
-              <Link href={"/admin/ediciones/" + edition.id + "/eliminar"}>
-                <Trash2 aria-hidden="true" />
-                Revisar eliminación
-              </Link>
-            </Button>
-          )}
-          <Button asChild variant="outline">
-            <Link
-              href={interestListHref({
-                courseId: edition.course_id,
-                period,
-                openOnly: true,
-              })}
-            >
-              Ver interesados del periodo
-            </Link>
-          </Button>
-          <Button asChild variant="outline">
-            <Link href={interestListHref({ editionId: id })}>
-              Ver solicitudes vinculadas
-            </Link>
-          </Button>
+        <div className="flex flex-wrap gap-2">
           <Button asChild variant="outline">
             <Link
               href={
@@ -430,16 +421,34 @@ export async function EditionDetail({
                 })
               }
             >
-              Registrar interés en este periodo
+              Registrar interés
+            </Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link
+              href={interestListHref({
+                courseId: edition.course_id,
+                period,
+                openOnly: true,
+              })}
+            >
+              Ver interesados del mes
             </Link>
           </Button>
           <Button asChild variant="outline">
             <Link href={"/admin/ediciones/nueva?curso_id=" + edition.course_id}>
-              Crear otra edición del mismo curso
+              Programar otro grupo
             </Link>
           </Button>
+          {edition.status === "borrador" && (
+            <Button asChild variant="ghost" className="is-danger">
+              <Link href={"/admin/ediciones/" + edition.id + "/eliminar"}>
+                Eliminar edición
+              </Link>
+            </Button>
+          )}
         </div>
-      </Card>
+      </section>
       <GroupRoster editionId={edition.id} />
       <ProgramSummary edition={edition} />
       {["borrador", "aprobada", "finalizada", "cancelada"].includes(edition.status) ? (

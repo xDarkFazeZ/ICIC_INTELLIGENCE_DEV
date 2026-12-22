@@ -23,7 +23,7 @@ async function Options({ searchParams }: PageProps<"/admin/inscripciones/nueva">
     const month = e.period_month.slice(0,7);
     return [{
       id: e.id, course_id: e.course_id, month, prices: rates,
-      label: [course.title, e.label, month].filter(Boolean).join(" · "),
+      label: [course.title, e.label, month].filter(Boolean).join(", "),
     }];
   });
   if (!options.length) return <p>Agrega una edición con periodo y tarifa individual para continuar.</p>;
@@ -34,7 +34,7 @@ export default function Page(props: PageProps<"/admin/inscripciones/nueva">) {
   return (
     <>
       <PageHeading title="Nueva preinscripción"
-        description="Elige el grupo, la tarifa y si requiere factura. El pago quedará pendiente y el lugar seguirá sin confirmar." />
+        description="El pago queda pendiente y el lugar se confirma al liquidarlo." />
       <Suspense fallback={<InterestLoading />}><Options {...props} /></Suspense>
     </>
   );

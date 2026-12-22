@@ -8,6 +8,22 @@ pública anterior; los contratos de registro y los servicios se conservan. Recur
 
 Dirección vigente: precisión editorial y herramienta empresarial contemporánea. Sustituye las referencias visuales anteriores. Este rediseño se realizó sin consultar prototipos de Figma, conservando los servicios, las rutas y los contratos del proyecto.
 
+## Administración: dirección vigente (22 de diciembre de 2026)
+
+El panel sigue el skill `frontend-design`. Esta sección sustituye, para el administrador, lo que
+se indica más abajo sobre color, tipografía, shell y composición; el portal conserva su tema.
+
+- **Tema:** tokens en `:root` de `src/app/globals.css`. Los valores del portal viven en
+  `body:has(.public-portal)` del mismo archivo. `muted` ahora es una superficie; el texto
+  secundario usa `text-muted-foreground`.
+- **Tipografía:** Instrument Sans variable desde npm. Inter queda solo para el portal.
+- **Estilos del panel:** `src/components/admin/admin.css`.
+- **Menú por trabajo:** Inicio, Atención (Interesados, Inscripciones, Pagos) y Programación
+  (Calendario, Cursos y ediciones). Lo que se crea desde cualquier lugar está en **Crear**.
+- **Barra de cupo:** `src/components/icic/barra-cupo.tsx`. Un asiento por celda y una marca en el
+  mínimo para abrir. `Estado`, en la misma carpeta, muestra los estados con icono y texto.
+- **Color:** un solo botón rojo relleno por vista; ámbar solo para lo que espera al equipo.
+
 ## Sistema visual
 
 Un solo sistema de tokens en `src/app/globals.css`: lienzo #F6F7F9, superficies blancas, divisiones #E0E4E9, texto #192838, secundario #526071 y rojo #B52632 reservado para acciones principales y selección. Los controles usan borde #8793A2 y foco azul #325F91. Los nombres anteriores de tokens siguen como alias semánticos para conservar compatibilidad. Inter continúa mediante next/font; no se añadieron fuentes. Las dependencias de UI se detallan más adelante.

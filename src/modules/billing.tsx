@@ -5,7 +5,8 @@ import { normalizeSearch } from "./portal/presentation";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { getPrototypeDatabase, requireAdmin } from "@/lib/supabase/server";
-import { Card } from "@/components/ui/card";
+import { Estado } from "@/components/icic/estado";
+import { PageHeading } from "@/components/ui/page-heading";
 import { Button } from "@/components/ui/button";
 import { PriceFields } from "./interests/components/registration-fields";
 import { mxn } from "./editions/pricing";
@@ -56,11 +57,16 @@ async function recordPayment(order: string, balance: number, previous: string, f
   redirect("/admin/pagos?estado=" + (remaining === 0 ? "pagada" : "abono") + "&orden=" + order + "#o-" + order);
 }
 
-function participants(label: string) {
-  return label.replace(/ · preinscrita$/gm, " · Preinscrito").replace(/ · confirmada$/gm, " · Inscrito");
+function Participants({ label }: { label: string }) {
+  return label.split("\n").map(line => {
+    const [name, ...rest] = line.split(" · ");
+    const detail = rest.join(", ").replace(/preinscrita$/, "preinscrito").replace(/confirmada$/, "inscrito");
+    return <span key={line} className="block">{name}
+      {detail && <span className="block text-[13px] font-normal text-muted-foreground">{detail}</span>}</span>;
+  });
 }
 
-const field = "max-w-full rounded-md border border-border bg-white p-2 text-sm";
+const field = "ui-input block w-full px-3 py-2 text-sm";
 
 export async function PreRegister({ interest, edition, order }: { interest?: string; edition: string; order?: string }) {
   const db = await getPrototypeDatabase();
@@ -103,84 +109,98 @@ export async function Billing({ searchParams }: Pick<PageProps<"/admin/pagos">, 
     dateStyle: "medium", timeStyle: "short", timeZone: "America/Mexico_City",
   });
   return (
-    <div className="space-y-5">
-      <h1 className="text-2xl font-semibold">Pagos</h1>
-      <Card>
-        <form method="get" className="flex flex-wrap items-end gap-3 text-sm">
-          <label className="grid min-w-0 flex-auto gap-2">Alumno, folio o curso
-            <input name="q" type="search" maxLength={120} defaultValue={query} className={field} placeholder="Buscar por nombre o folio" />
-          </label>
-          <label className="grid min-w-0 gap-2">Estado del pago
-            <select name="pago" defaultValue={filter} className={field}>
+    <>
+      <PageHeading title="Pagos" description={error ? undefined : (rows.length === 1 ? "1 orden, " : rows.length + " órdenes, ") + rows.filter(due).length + " con pago pendiente"} />
+      <div className="collection-toolbar">
+        <form method="get" aria-label="Buscar y filtrar órdenes">
+          <div className="space-y-2"><label htmlFor="payment-search">Buscar</label>
+            <input id="payment-search" name="q" type="search" maxLength={120} defaultValue={query} className={field} placeholder="Alumno, folio o curso" />
+          </div>
+          <div className="space-y-2"><label htmlFor="payment-state">Estado del pago</label>
+            <select id="payment-state" name="pago" defaultValue={filter} className={field}>
               <option value="">Todos</option><option value="pendiente">Sin pagar o con saldo</option>
               <option value="parcial">Con abonos y saldo</option>
               <option value="revision">En revisión</option><option value="cubierto">Sin saldo pendiente</option>
             </select>
-          </label>
-          <label className="grid min-w-0 gap-2">Tarifa
-            <select name="tarifa" defaultValue={rate} className={field}>
+          </div>
+          <div className="space-y-2"><label htmlFor="payment-rate">Tarifa</label>
+            <select id="payment-rate" name="tarifa" defaultValue={rate} className={field}>
               <option value="">Todas</option>
               {["afiliado","publico","estudiante","publico_afiliado"].map(t => <option key={t} value={t}>{priceTypeLabel(t)}</option>)}
               <option value="sin">Por definir</option>
             </select>
-          </label>
-          <Button type="submit">Buscar</Button>
-          <Button asChild variant="ghost"><Link href="/admin/pagos">Limpiar</Link></Button>
+          </div>
+          <Button type="submit" variant="outline">Buscar</Button>
+          {(query || filter || rate) && <Button asChild variant="ghost"><Link href="/admin/pagos">Quitar filtros</Link></Button>}
         </form>
-      </Card>
-      {error ? <p role="alert">No se pudieron consultar las órdenes.</p> :
-        <p role="status" className="text-sm text-muted">{rows.length === 1 ? "1 orden" : rows.length + " órdenes"} · {rows.filter(due).length} con pago pendiente</p>}
-      {state === "error" && <p role="alert">No se pudo completar la operación. Verifica la edición, la tarifa y el saldo antes de volver a intentarlo.</p>}
+      </div>
+      {error && <p role="alert" className="notice notice-error">No se pudieron consultar las órdenes. Vuelve a intentarlo.</p>}
+      {state === "error" && <p role="alert" className="notice notice-error">No se pudo completar la operación. Verifica la edición, la tarifa y el saldo antes de volver a intentarlo.</p>}
+      {!error && !rows.length && (
+        <div className="empty-state">
+          <h2>{data?.length ? "Ninguna orden coincide" : "Todavía no hay órdenes de pago"}</h2>
+          <p>{data?.length ? "Revisa la búsqueda o quita los filtros." : "Aparecen aquí al crear una preinscripción."}</p>
+        </div>
+      )}
+      <div className="divide-y divide-border border-y border-border empty:hidden">
       {rows.map(row => {
         if (row.total === null) return (
-          <Card className="space-y-3 scroll-mt-24 target:ring-2" id={"o-"+row.order_id} key={row.order_id}>
-            <h2 className="whitespace-pre-line font-semibold">{participants(row.participants)}</h2>
-            <p className="text-sm text-muted">{row.course} · {row.edition}</p>
-            <strong>Pago pendiente · Tarifa por definir</strong>
-            <details><summary className="cursor-pointer py-2 font-semibold text-primary">Asignar tarifa y factura</summary>
-              <PreRegister order={row.order_id} edition={row.edition_id} />
+          <article className="payment-order" id={"o-"+row.order_id} key={row.order_id}>
+            <div className="space-y-1">
+              <h2 className="font-semibold"><Participants label={row.participants} /></h2>
+              <p className="text-muted-foreground">{row.course}, {row.edition}</p>
+              <p>Falta definir la tarifa para poder cobrar.</p>
+            </div>
+            <Estado dominio="pago" valor="pendiente" />
+            <details className="payment-actions"><summary className="ui-button ui-button-default ui-button-secondary inline-flex cursor-pointer items-center px-3.5 font-medium">Asignar tarifa y factura</summary>
+              <div className="mt-4 max-w-2xl"><PreRegister order={row.order_id} edition={row.edition_id} /></div>
             </details>
-          </Card>
+          </article>
         );
         const balance = (Math.round(row.total * 100) - Math.round(row.paid * 100)) / 100;
         const entries = entriesByOrder.get(row.order_id);
         return (
-          <Card className="space-y-3 scroll-mt-24 target:ring-2" id={"o-"+row.order_id} key={row.order_id}>
-            <h2 className="whitespace-pre-line font-semibold">{participants(row.participants)}</h2>
-            <p className="text-sm text-muted">{row.course} · {row.edition}</p>
+          <article className="payment-order" id={"o-"+row.order_id} key={row.order_id}>
+            <div className="space-y-1">
+            <h2 className="font-semibold"><Participants label={row.participants} /></h2>
+            <p className="text-muted-foreground">{row.course}, {row.edition}</p>
             {state === "abono" && params.orden === row.order_id && balance > 0 && row.paid > 0 &&
               <p role="status" className="font-medium text-success">Abono registrado. La preinscripción se mantiene hasta liquidar.</p>}
             {state === "pagada" && params.orden === row.order_id && balance === 0 && row.paid > 0 &&
               <p role="status" className="font-medium text-success">Pago validado e inscripción confirmada en este grupo.</p>}
-            <Link className="inline-block text-sm font-medium text-primary underline" href={"/admin/ediciones/" + row.edition_id + "#alumnos"}>
+            {row.price_type && <p>{priceTypeLabel(row.price_type)}, {row.requires_invoice === null ? "factura por definir" : row.requires_invoice ? "con factura" : "sin factura"}</p>}
+            <Link className="text-link inline-block" href={"/admin/ediciones/" + row.edition_id + "#alumnos"}>
               Ver alumnos del grupo
             </Link>
-            {row.price_type && <p>{priceTypeLabel(row.price_type)} · {row.requires_invoice === null ? "Factura por definir" : row.requires_invoice ? "Con factura" : "Sin factura"}</p>}
+            </div>
             <PaymentSummary total={row.total} paid={row.paid} />
+            <div className="payment-actions space-y-2">
             {entries?.length ? (
               <details open={params.orden === row.order_id}>
-                <summary className="cursor-pointer py-2 font-medium">Historial de pagos ({entries.length})</summary>
+                <summary className="w-fit cursor-pointer py-2">Historial de pagos ({entries.length})</summary>
                 <ol className="divide-y divide-border text-sm">
                   {entries.map(entry => (
                     <li key={entry.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
                       <div className="min-w-0 wrap-anywhere">
                         <time dateTime={entry.date}>{localDate.format(new Date(entry.date))}</time>
-                        <p className="text-muted">{entry.method === "fecap" ? "FECAP" : entry.method} · {entry.reference || "Sin referencia"}</p>
+                        <p className="text-muted-foreground first-letter:uppercase">{entry.method === "fecap" ? "FECAP" : entry.method}, {entry.reference || "sin referencia"}</p>
                       </div>
                       <strong className="tabular-nums">{mxn(entry.amount)}</strong>
                     </li>
                   ))}
                 </ol>
               </details>
-            ) : row.paid > 0 && <p role="alert">No se pudo consultar el historial. Actualiza la página.</p>}
-            {row.reviewing ? <p>Hay un pago pendiente de revisión. Se bloqueó el cobro adicional.</p>
+            ) : row.paid > 0 && <p role="alert" className="text-destructive">No se pudo consultar el historial. Actualiza la página.</p>}
+            {row.reviewing ? <p className="flex flex-wrap items-center gap-2"><Estado dominio="pago" valor="revision" className="mx-0" /><span>Hay un pago por revisar. No se pueden registrar más cobros mientras tanto.</span></p>
               : balance > 0 && (row.paid === 0 || !!entries?.length) && (
                 <PaymentForm key={row.order_id + ":" + balance} balance={balance}
                   recordAction={recordPayment.bind(null, row.order_id, balance)} />
               )}
-          </Card>
+            </div>
+          </article>
         );
       })}
-    </div>
+      </div>
+    </>
   );
 }

@@ -5,7 +5,7 @@ export default function CourseDetailLoading() {
       role="status"
       aria-label="Cargando detalle del curso"
     >
-      <p className="text-sm text-muted">Capacitaciones / Detalle del curso</p>
+      <p className="text-sm text-muted-foreground">Capacitaciones / Detalle del curso</p>
       <div className="grid gap-7 lg:grid-cols-[1.1fr_1fr]">
         <div className="space-y-6">
           <p className="text-lg font-medium">

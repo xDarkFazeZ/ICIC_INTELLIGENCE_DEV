@@ -167,7 +167,7 @@ export function ContactFields({
 export function DemoConsent({ error }: { error?: string }) {
   return (
     <div>
-      <label className="flex items-start gap-3 text-xs leading-6 text-muted">
+      <label className="flex items-start gap-3 text-xs leading-6 text-muted-foreground">
         <Checkbox
           id="demoConsent"
           name="demoConsent"

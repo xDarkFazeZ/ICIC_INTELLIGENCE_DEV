@@ -46,7 +46,7 @@ export async function CourseDeleteReview({ id }: { id: string }) {
       <div className="record-form space-y-6">
         <dl className="delete-course-identity">
           <div>
-            <dt>Fecha de alta · Aguascalientes</dt>
+            <dt>Fecha de alta, hora de Aguascalientes</dt>
             <dd>
               {new Intl.DateTimeFormat("es-MX", {
                 dateStyle: "long",
@@ -72,7 +72,7 @@ export async function CourseDeleteReview({ id }: { id: string }) {
           <h3 className="text-sm font-semibold" id="delete-relations-title">
             Datos relacionados
           </h3>
-          <p className="text-xs leading-5 text-muted">
+          <p className="text-xs leading-5 text-muted-foreground">
             Conteos de todos los estados, incluidos registros archivados. Para
             eliminar este curso, todos deben estar en cero.
           </p>

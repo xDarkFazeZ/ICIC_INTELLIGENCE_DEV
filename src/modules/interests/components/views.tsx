@@ -16,7 +16,7 @@ import { z } from "zod";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
+import { PageHeading } from "@/components/ui/page-heading";
 import { PrototypeAccessError } from "@/lib/prototype/data-policy";
 import { InterestError } from "../service";
 import { getInterestRepository } from "../server/context";
@@ -40,23 +40,33 @@ const date = (v: string) =>
     timeStyle: "short",
     timeZone: "America/Mexico_City",
   }).format(new Date(v));
+const channelLabel = (value: string) =>
+  value === "telefono" ? "teléfono" : value === "whatsapp" ? "WhatsApp" : value;
+
 export function InterestLoading() {
-  return <Card role="status">Consultando solicitudes…</Card>;
+  return (
+    <div role="status" className="space-y-3">
+      <p className="text-muted-foreground">Consultando interesados…</p>
+      {Array.from({ length: 5 }, (_, i) => (
+        <div key={i} aria-hidden="true" className="h-14 animate-pulse rounded-md bg-muted" />
+      ))}
+    </div>
+  );
 }
 function Problem({ error }: { error: unknown }) {
   unstable_rethrow(error);
   return (
     <Card role="alert" className="space-y-4">
-      <h2 className="text-lg font-semibold">
+      <h2 className="section-title">
         No pudimos abrir las solicitudes
       </h2>
-      <p className="text-sm leading-6 text-muted">
+      <p className="text-sm leading-6 text-muted-foreground">
         {error instanceof InterestError || error instanceof PrototypeAccessError
           ? error.message
           : "Ocurrió un error de conexión. Vuelve a intentarlo."}
       </p>
       <Button asChild variant="outline">
-        <Link href="/admin/solicitudes">Volver a solicitudes</Link>
+        <Link href="/admin/solicitudes">Volver a interesados</Link>
       </Button>
     </Card>
   );
@@ -90,7 +100,7 @@ function CourseSearch({
       <Button variant="outline" type="submit">
         Buscar cursos
       </Button>
-      <p className="w-full text-xs leading-5 text-muted">
+      <p className="w-full text-xs leading-5 text-muted-foreground">
         Consulta los intereses de hasta 25 coincidencias. El selector incluye el catálogo completo.
       </p>
     </form>
@@ -118,7 +128,7 @@ function CourseResults({
       </p>
       {courses.length > 0 && (
         <>
-          <ul className="divide-y divide-border rounded-lg border border-border px-4">
+          <ul className="divide-y divide-border border-y border-border">
             {courses.map((course) => {
               const count = Number(
                 counts.find((c) => c.course_id === course.id)?.people_count ??
@@ -133,8 +143,8 @@ function CourseResults({
                     <p className="break-words text-sm font-semibold">
                       {course.title}
                     </p>
-                    <p className="text-xs text-muted">
-                      {course.active ? "Activo" : "Inactivo"} · {count}{" "}
+                    <p className="text-xs text-muted-foreground">
+                      {course.active ? "Activo" : "Inactivo"}, {count}{" "}
                       {count === 1
                         ? "persona interesada"
                         : "personas interesadas"}
@@ -155,7 +165,7 @@ function CourseResults({
               );
             })}
           </ul>
-          <p className="text-xs leading-5 text-muted">
+          <p className="text-xs leading-5 text-muted-foreground">
             Para registrar o vincular un interés, elige el curso en el selector
             de abajo. El conteo corresponde a personas con solicitudes
             individuales abiertas.
@@ -163,7 +173,7 @@ function CourseResults({
         </>
       )}
       {!courses.length && (
-        <p className="text-sm leading-6 text-muted">
+        <p className="text-sm leading-6 text-muted-foreground">
           Si el curso aún no existe, puedes conservar la solicitud como tema
           fuera del catálogo.
         </p>
@@ -207,8 +217,8 @@ export async function InterestListContent({
     <>
       <PeriodFilter query={query} />
       {focused && (
-        <Card className="space-y-3">
-          <h2 className="text-lg font-semibold">
+        <section className="space-y-2 border-y border-border py-4">
+          <h2 className="section-title">
             {selectedCourse
               ? selectedCourse.title
               : (query.topic ??
@@ -226,15 +236,14 @@ export async function InterestListContent({
             </p>
           )}
           {selectedCourse && (
-            <p className="text-sm text-muted">
-              {selectedCourse.preinscribed_count} preinscritos ·{" "}
-              {selectedCourse.confirmed_count} confirmados en el periodo
-              mostrado. Por curso y mes, una persona se clasifica primero como
-              confirmada, luego preinscrita y después interesada pendiente.
+            <p className="text-sm text-muted-foreground">
+              {selectedCourse.preinscribed_count} preinscritos y{" "}
+              {selectedCourse.confirmed_count} inscritos en el periodo mostrado.
+              Cada persona se cuenta una vez por curso y mes.
             </p>
           )}
           {query.topic && (
-            <p className="text-sm text-muted">
+            <p className="text-sm text-muted-foreground">
               Personas que solicitaron este tema y todavía no tienen un curso
               vinculado.
             </p>
@@ -242,128 +251,29 @@ export async function InterestListContent({
           <Button asChild variant="outline">
             <Link href={scopedHref({})}>Ver todas las solicitudes</Link>
           </Button>
-        </Card>
+        </section>
       )}
-      {!focused && (
-        <div className="demand-summary collection-surface">
-          <section className="demand-summary-section">
-            <h2 className="font-semibold">
-              Cursos del catálogo con interesados
-            </h2>
-            <p className="text-sm leading-6 text-muted">
-              Personas únicas con solicitudes individuales abiertas. Selecciona
-              un curso para ver sus personas e historial. Se muestran hasta 50
-              cursos.
-            </p>
-            {courseGroups.length ? (
-              <ul className="demand-summary-list">
-                {courseGroups.map((c) => (
-                  <li key={c.course_id}>
-                    <Link
-                      href={scopedHref({
-                        courseId: c.course_id,
-                        openOnly: true,
-                      })}
-                      className="demand-summary-link"
-                    >
-                      <span className="break-words font-medium text-primary">
-                        {c.title}
-                      </span>
-                      <span className="text-sm text-muted">
-                        {c.people_count}{" "}
-                        {Number(c.people_count) === 1
-                          ? "persona interesada"
-                          : "personas interesadas"}{" "}
-                        · Ver personas
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-sm text-muted">
-                Todavía no hay solicitudes abiertas vinculadas a cursos del
-                catálogo.
-              </p>
-            )}
-          </section>
-          <section className="demand-summary-section">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="font-semibold">Temas fuera del catálogo</h2>
-            </div>
-            <p className="text-sm leading-6 text-muted">
-              Personas únicas por tema entre solicitudes individuales abiertas.
-              Se muestran hasta 50 temas; los nombres parecidos requieren
-              revisión. Este conteo no incluye inscripciones.
-            </p>
-            {topics.length ? (
-              <ul className="demand-summary-list">
-                {topics.map((t) => (
-                  <li key={t.topic} className="min-w-0">
-                    <Link
-                      href={scopedHref({
-                        topic: t.topic,
-                        outside: true,
-                        openOnly: true,
-                      })}
-                      className="demand-summary-link"
-                      aria-label={
-                        "Ver personas interesadas en el tema " +
-                        t.topic +
-                        ": " +
-                        t.people_count +
-                        (Number(t.people_count) === 1
-                          ? " persona"
-                          : " personas")
-                      }
-                    >
-                      <span className="break-words font-medium">{t.topic}</span>
-                      <span className="shrink-0 text-sm text-muted">
-                        {t.people_count}{" "}
-                        {Number(t.people_count) === 1 ? "persona" : "personas"}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-sm text-muted">
-                Aún no hay intereses abiertos fuera del catálogo. Registra el
-                primer interés para empezar.
-              </p>
-            )}
-          </section>
-        </div>
-      )}
-      <Card className="collection-surface !p-0 !space-y-0">
-        <div className="collection-caption">
-          <h2 className="font-semibold">
-            Solicitudes individuales ({result.total})
-          </h2>
-          <div className="flex flex-wrap gap-2">
-            <Button asChild variant={outside || focused ? "ghost" : "outline"}>
-              <Link href={scopedHref({})}>Todas</Link>
-            </Button>
-            <Button asChild variant={outside ? "outline" : "ghost"}>
-              <Link href={scopedHref({ outside: true, openOnly: true })}>
-                Abiertas fuera del catálogo
-              </Link>
-            </Button>
-          </div>
-        </div>
+      <div className="detail-columns">
+      <section className="collection-surface" aria-label="Solicitudes individuales">
+        <nav aria-label="Vistas de solicitudes" className="view-tabs">
+          <Link href={scopedHref({})} aria-current={outside || focused ? undefined : "page"}>
+            Todas{!outside && !focused && <span>{result.total}</span>}
+          </Link>
+          <Link href={scopedHref({ outside: true, openOnly: true })} aria-current={outside && !focused ? "page" : undefined}>
+            Abiertas fuera del catálogo{outside && !focused && <span>{result.total}</span>}
+          </Link>
+        </nav>
         {result.items.length ? (
           <DataTable
             label="Solicitudes individuales"
-            className="interests-table"
           >
             <TableHeader>
               <TableRow>
                 <TableHead>Persona</TableHead>
                 <TableHead>Curso o tema</TableHead>
-                <TableHead>Periodo</TableHead>
-                <TableHead>Canal y registro</TableHead>
-                <TableHead>Estado</TableHead>
-                <TableHead>Acciones</TableHead>
+                <TableHead className="max-md:hidden">Mes solicitado</TableHead>
+                <TableHead className="max-md:hidden">Registro</TableHead>
+                <TableHead className="max-md:hidden">Estado</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -371,27 +281,35 @@ export async function InterestListContent({
                 <TableRow key={i.id}>
                   <TableCell>
                     <Link
-                      className="row-title"
-                      href={interestListHref({ personId: i.person_id })}
+                      className="row-title is-cover"
+                      href={"/admin/solicitudes/" + i.id}
+                      aria-label={
+                        "Ver datos e historial de " +
+                        i.person.full_name +
+                        " para " +
+                        (i.course?.title ?? i.requested_topic)
+                      }
                     >
                       {i.person.full_name}
                     </Link>
+                    <Link
+                      className="row-meta relative z-1 w-fit hover:underline"
+                      href={interestListHref({ personId: i.person_id })}
+                    >
+                      Ver sus solicitudes
+                    </Link>
                   </TableCell>
                   <TableCell>
-                    <Link
-                      className="row-title"
-                      href={"/admin/solicitudes/" + i.id}
-                    >
-                      {i.course?.title ?? i.requested_topic}
-                    </Link>
-                    <span className="row-meta">
-                      {i.course ? "En catálogo" : "Fuera del catálogo"}
+                    {i.course?.title ?? i.requested_topic}
+                    {!i.course && <span className="row-meta">Fuera del catálogo</span>}
+                    <span className="row-meta md:hidden">
+                      {periodLabel(i.period_month)}, {(interestStatusLabels[i.status] ?? i.status).toLowerCase()}
                     </span>
                   </TableCell>
-                  <TableCell className="whitespace-nowrap">
+                  <TableCell className="whitespace-nowrap max-md:hidden">
                     {periodLabel(i.period_month)}
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="max-md:hidden">
                     <span>
                       {(
                         {
@@ -405,39 +323,33 @@ export async function InterestListContent({
                     </span>
                     <span className="row-meta">{date(i.created_at)}</span>
                   </TableCell>
-                  <TableCell>
-                    <Badge>{interestStatusLabels[i.status] ?? i.status}</Badge>
-                  </TableCell>
-                  <TableCell>
-                    <Button asChild variant="ghost" size="sm">
-                      <Link
-                        href={"/admin/solicitudes/" + i.id}
-                        aria-label={
-                          "Ver datos e historial de " +
-                          i.person.full_name +
-                          " para " +
-                          (i.course?.title ?? i.requested_topic)
-                        }
-                      >
-                        Historial
-                      </Link>
-                    </Button>
+                  <TableCell className="whitespace-nowrap max-md:hidden">
+                    {interestStatusLabels[i.status] ?? i.status}
                   </TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </DataTable>
         ) : (
-          <p className="empty-state">
-            No hay solicitudes en esta página. Registra el primer interés o
-            revisa el filtro.
-          </p>
+          <div className="empty-state">
+            <h2>{focused || outside || query.period ? "Ninguna solicitud coincide" : "Todavía no hay solicitudes"}</h2>
+            <p>
+              {focused || outside || query.period
+                ? "Consulta todos los periodos o quita los filtros."
+                : "Registra a la primera persona interesada, aunque el curso aún no exista."}
+            </p>
+            {(focused || outside || query.period) && (
+              <Button asChild variant="outline">
+                <Link href="/admin/solicitudes">Quitar filtros</Link>
+              </Button>
+            )}
+          </div>
         )}
         <nav
           aria-label="Páginas de solicitudes"
           className="collection-pagination"
         >
-          <span className="text-sm text-muted">
+          <span>
             Página {page} de {Math.max(1, Math.ceil(result.total / 20))}
           </span>
           <div className="flex gap-2">
@@ -453,7 +365,77 @@ export async function InterestListContent({
             )}
           </div>
         </nav>
-      </Card>
+      </section>
+      {!focused && (
+        <aside aria-label="Lo que más piden" className="space-y-8">
+          <section>
+            <h2 className="section-title">Lo que más piden</h2>
+            <p className="text-[13px] text-muted-foreground">
+              Personas con solicitud abierta, hasta 50 cursos
+            </p>
+            {courseGroups.length ? (
+              <ul className="demand-list">
+                {courseGroups.map((c) => (
+                  <li key={c.course_id}>
+                    <Link
+                      href={scopedHref({
+                        courseId: c.course_id,
+                        openOnly: true,
+                      })}
+                    >
+                      <span>{c.title}</span>
+                      <strong>
+                        {c.people_count}
+                        <span className="sr-only">
+                          {Number(c.people_count) === 1 ? " persona" : " personas"}
+                        </span>
+                      </strong>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-2 text-muted-foreground">
+                Todavía no hay solicitudes abiertas de cursos del catálogo.
+              </p>
+            )}
+          </section>
+          <section>
+            <h2 className="section-title">Temas fuera del catálogo</h2>
+            <p className="text-[13px] text-muted-foreground">
+              Hasta 50 temas; revisa los nombres parecidos
+            </p>
+            {topics.length ? (
+              <ul className="demand-list">
+                {topics.map((t) => (
+                  <li key={t.topic}>
+                    <Link
+                      href={scopedHref({
+                        topic: t.topic,
+                        outside: true,
+                        openOnly: true,
+                      })}
+                    >
+                      <span>{t.topic}</span>
+                      <strong>
+                        {t.people_count}
+                        <span className="sr-only">
+                          {Number(t.people_count) === 1 ? " persona" : " personas"}
+                        </span>
+                      </strong>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-2 text-muted-foreground">
+                Nadie ha pedido un tema fuera del catálogo.
+              </p>
+            )}
+          </section>
+        </aside>
+      )}
+      </div>
     </>
   );
 }
@@ -500,7 +482,7 @@ export async function NewInterestContent({
   const [person, people, courses, options] = data;
   return (
     <>
-      <Card className="space-y-5">
+      <Card className="is-narrow space-y-5">
         <h2 className="font-semibold">¿La persona ya está registrada?</h2>
         <form
           method="get"
@@ -538,14 +520,14 @@ export async function NewInterestContent({
                   >
                     {p.full_name}
                   </Link>
-                  <p className="break-words text-muted">
+                  <p className="break-words text-muted-foreground">
                     {p.phone_e164} {p.email}
                   </p>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-muted">
+            <p className="text-sm text-muted-foreground">
               Sin coincidencias por nombre. Puedes registrar una persona nueva
               abajo.
             </p>
@@ -637,25 +619,28 @@ export async function InterestDetailContent({
           {notice[value(query.resultado)]}
         </div>
       )}
-      <div className="grid gap-6 lg:grid-cols-2">
+      <PageHeading
+        title={item.person.full_name}
+        description={
+          (item.course?.title ?? item.requested_topic ?? "Sin tema") +
+          ", " +
+          (interestStatusLabels[item.status] ?? item.status).toLowerCase()
+        }
+      />
+      <div className="detail-columns is-even">
         <Card className="space-y-5">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <h2 className="text-xl font-semibold">
-              {item.course?.title ?? item.requested_topic}
-            </h2>
-            <Badge>{interestStatusLabels[item.status] ?? item.status}</Badge>
-          </div>
-          <dl className="space-y-4 text-sm leading-6">
+          <h2>Datos de la solicitud</h2>
+          <dl className="space-y-3">
             <div>
-              <dt className="text-muted">Periodo solicitado</dt>
+              <dt className="text-muted-foreground">Periodo solicitado</dt>
               <dd>{periodLabel(item.period_month)}</dd>
             </div>
             {item.edition_id && (
               <div>
-                <dt className="text-muted">Edición vinculada</dt>
+                <dt className="text-muted-foreground">Edición vinculada</dt>
                 <dd>
                   <Link
-                    className="text-primary underline"
+                    className="text-link"
                     href={"/admin/ediciones/" + item.edition_id}
                   >
                     {editions.find((e) => e.id === item.edition_id)?.label ??
@@ -665,11 +650,7 @@ export async function InterestDetailContent({
               </div>
             )}
             <div>
-              <dt className="text-muted">Persona interesada</dt>
-              <dd className="font-medium">{item.person.full_name}</dd>
-            </div>
-            <div>
-              <dt className="text-muted">Contacto</dt>
+              <dt className="text-muted-foreground">Contacto</dt>
               <dd className="break-words">
                 {item.person.phone_e164 ?? "Sin teléfono"}
                 <br />
@@ -677,22 +658,22 @@ export async function InterestDetailContent({
               </dd>
             </div>
             <div>
-              <dt className="text-muted">Tema original</dt>
+              <dt className="text-muted-foreground">Tema original</dt>
               <dd>
                 {item.requested_topic ?? "Curso seleccionado del catálogo"}
               </dd>
             </div>
             <div>
-              <dt className="text-muted">Horario / nivel preferido</dt>
+              <dt className="text-muted-foreground">Horario y nivel preferidos</dt>
               <dd>
-                {item.preferred_schedule ?? "Sin horario indicado"} ·{" "}
-                {item.preferred_level ?? "Sin nivel indicado"}
+                {item.preferred_schedule ?? "Sin horario indicado"},{" "}
+                {item.preferred_level ?? "sin nivel indicado"}
               </dd>
             </div>
             <div>
-              <dt className="text-muted">Primera consulta</dt>
+              <dt className="text-muted-foreground">Primera consulta</dt>
               <dd>
-                {date(item.created_at)} · {item.source}
+                {date(item.created_at)}, {channelLabel(item.source)}
               </dd>
             </div>
           </dl>
@@ -704,10 +685,10 @@ export async function InterestDetailContent({
         </Card>
         {canLink ? (
           <Card className="space-y-5">
-            <h2 className="text-lg font-semibold">
+            <h2 className="section-title">
               Revisar y vincular a un curso
             </h2>
-            <p className="text-sm leading-6 text-muted">
+            <p className="text-sm leading-6 text-muted-foreground">
               Este tema aún no tiene curso. Cuando decidas incorporarlo al
               catálogo, crea el curso y vuelve aquí para vincularlo. El interés
               y su historial se conservan.
@@ -736,8 +717,8 @@ export async function InterestDetailContent({
           </Card>
         ) : (
           <Card className="space-y-4">
-            <h2 className="text-lg font-semibold">Curso del catálogo</h2>
-            <p className="text-sm leading-6 text-muted">
+            <h2 className="section-title">Curso del catálogo</h2>
+            <p className="text-sm leading-6 text-muted-foreground">
               {item.course
                 ? "La solicitud está vinculada al catálogo. Puedes consultar sus ediciones y asignar una del mes solicitado. La asignación conserva el interés; la preinscripción corresponde al flujo de inscripciones."
                 : "Esta solicitud ya no está abierta para vinculación."}
@@ -801,19 +782,19 @@ export async function InterestDetailContent({
       )}
       <Card className="space-y-5">
         <h2 className="font-semibold">Historial de consultas y vinculación</h2>
-        <p className="text-xs text-muted">
+        <p className="text-xs text-muted-foreground">
           Hasta las 100 consultas y vinculaciones más recientes, de la más nueva
           a la más antigua.
         </p>
         <ol className="divide-y divide-border">
           {events.map((e) => (
             <li key={e.id} className="space-y-2 py-4">
-              <p className="text-sm font-semibold">
+              <p className="text-sm font-medium">
                 {eventLabels[e.event_type] ?? e.event_type}
               </p>
-              <p className="text-xs text-muted">
+              <p className="text-xs text-muted-foreground">
                 {date(e.occurred_at)}
-                {e.channel ? " · " + e.channel : ""}
+                {e.channel ? ", " + channelLabel(e.channel) : ""}
               </p>
               {e.notes && (
                 <p className="whitespace-pre-wrap break-words text-sm leading-6">

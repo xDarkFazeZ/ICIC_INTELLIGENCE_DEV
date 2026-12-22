@@ -1,19 +1,10 @@
 export function CourseLoading() {
   return (
-    <div
-      role="status"
-      aria-label="Cargando catálogo de cursos"
-      className="space-y-5"
-    >
-      <p className="text-sm text-muted">Cargando cursos…</p>
-      <div
-        aria-hidden="true"
-        className="h-20 animate-pulse rounded-xl border border-border bg-white"
-      />
-      <div
-        aria-hidden="true"
-        className="h-72 animate-pulse rounded-xl border border-border bg-white"
-      />
+    <div role="status" className="space-y-3">
+      <p className="text-muted-foreground">Cargando cursos…</p>
+      {Array.from({ length: 6 }, (_, i) => (
+        <div key={i} aria-hidden="true" className="h-14 animate-pulse rounded-md bg-muted" />
+      ))}
     </div>
   );
 }

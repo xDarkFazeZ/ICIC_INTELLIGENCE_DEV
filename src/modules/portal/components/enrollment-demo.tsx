@@ -20,7 +20,7 @@ export function EnrollmentDemo() {
   }[attendance];
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted">
+      <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
         <p>Mi inscripción / DEMO-ICIC-2027-0001</p>
         <Badge>Expediente ficticio</Badge>
       </div>
@@ -33,10 +33,10 @@ export function EnrollmentDemo() {
             <h1 className="mt-4 text-3xl font-semibold tracking-tight sm:text-[40px]">
               AutoCAD básico
             </h1>
-            <p className="mt-3 text-sm leading-7 text-muted">
+            <p className="mt-3 text-sm leading-7 text-muted-foreground">
               11–15 de enero de 2027 · 09:00–13:00 · Presencial
             </p>
-            <p className="mt-2 text-sm text-muted">Participante de ejemplo</p>
+            <p className="mt-2 text-sm text-muted-foreground">Participante de ejemplo</p>
           </div>
           <Card>
             <h2 className="text-xl font-semibold">Estado de tu inscripción</h2>
@@ -61,11 +61,11 @@ export function EnrollmentDemo() {
             </ol>
             <dl className="mt-6 space-y-3 border-t border-border pt-5 text-sm">
               <div className="flex justify-between gap-3">
-                <dt className="text-muted">Pago</dt>
+                <dt className="text-muted-foreground">Pago</dt>
                 <dd className="font-medium text-success">Validado · ejemplo</dd>
               </div>
               <div className="flex flex-wrap justify-between gap-3">
-                <dt className="text-muted">Respuesta previa</dt>
+                <dt className="text-muted-foreground">Respuesta previa</dt>
                 <dd>
                   <Badge
                     className={
@@ -81,7 +81,7 @@ export function EnrollmentDemo() {
                 </dd>
               </div>
             </dl>
-            <p className="mt-5 text-xs leading-6 text-muted">
+            <p className="mt-5 text-xs leading-6 text-muted-foreground">
               La respuesta previa es independiente de la asistencia real por
               sesión. Indicar que no asistirás no cancela automáticamente la
               inscripción ni genera una devolución.
@@ -91,7 +91,7 @@ export function EnrollmentDemo() {
         <Card className="space-y-5">
           <div>
             <h2 className="text-2xl font-semibold">¿Podrás asistir?</h2>
-            <p className="mt-3 text-sm leading-7 text-muted">
+            <p className="mt-3 text-sm leading-7 text-muted-foreground">
               Prueba la respuesta previa del participante. Los cambios solo se
               muestran en esta pantalla.
             </p>
@@ -125,7 +125,7 @@ export function EnrollmentDemo() {
             <Badge className="bg-[#e7f4ed] text-success">
               Comprobante de ejemplo recibido
             </Badge>
-            <p className="text-xs leading-6 text-muted">
+            <p className="text-xs leading-6 text-muted-foreground">
               En el sistema definitivo, la evidencia se resguardará de forma
               privada en Drive. Aquí no se cargan archivos a ningún servicio.
             </p>
@@ -133,7 +133,7 @@ export function EnrollmentDemo() {
               htmlFor="demo-file"
               className="flex items-center gap-2 text-sm font-medium"
             >
-              <Upload className="size-4 text-muted" aria-hidden="true" />
+              <Upload className="size-4 text-muted-foreground" aria-hidden="true" />
               Seleccionar archivo de prueba
             </label>
             <Input
@@ -165,7 +165,7 @@ export function EnrollmentDemo() {
                 setFileName(file.name);
               }}
             />
-            <p id="demo-file-help" className="text-xs leading-6 text-muted">
+            <p id="demo-file-help" className="text-xs leading-6 text-muted-foreground">
               PDF, JPG o PNG · Máximo 5 MB. Solo se muestra el nombre; el
               archivo no se envía ni se almacena.
             </p>
