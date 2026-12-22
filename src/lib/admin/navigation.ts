@@ -136,7 +136,7 @@ export const adminModules = [
     group: "Operación",
     description: "Preinscripciones, órdenes y participantes por edición.",
     scope:
-      "La preinscripción no confirma un lugar. La confirmación requerirá cobertura validada, requisitos y cupo disponible en una operación transaccional.",
+      "La validación del saldo completo confirma la inscripción en el grupo asignado si hay cupo disponible.",
     features: [
       "Bandeja de preinscripciones",
       "Órdenes individuales y grupales",

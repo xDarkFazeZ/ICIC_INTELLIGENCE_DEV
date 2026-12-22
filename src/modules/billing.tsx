@@ -37,10 +37,18 @@ async function settle(form: FormData) {
     o_id, actor: await requireAdmin(), method_in: String(form.get("method")),
     ref_in: String(form.get("reference") ?? ""), expected: Number(form.get("amount")),
   });
-  if (error) redirect("/admin/pagos?estado=error");
-  revalidatePath("/admin/pagos");
-  revalidatePath("/admin/inscripciones");
-  redirect("/admin/pagos?estado=pagada#o-" + o_id);
+  if (error) {
+    const reason = error.message === "GROUP_FULL" ? "sin-cupo" :
+      error.message === "GROUP_CLOSED" ? "cerrado" :
+      error.message === "INVALID_BALANCE" ? "saldo" : "error";
+    redirect("/admin/pagos?estado=" + reason + "#o-" + encodeURIComponent(o_id));
+  }
+  revalidatePath("/admin", "layout");
+  redirect("/admin/pagos?estado=pagada&orden=" + o_id + "#o-" + o_id);
+}
+
+function participants(label: string) {
+  return label.replace(/ · preinscrita$/gm, " · Preinscrito").replace(/ · confirmada$/gm, " · Inscrito");
 }
 
 const field = "max-w-full rounded-md border border-border bg-white p-2 text-sm";
@@ -104,12 +112,14 @@ export async function Billing({ searchParams }: Pick<PageProps<"/admin/pagos">, 
       </Card>
       {error ? <p role="alert">No se pudieron consultar las órdenes.</p> :
         <p role="status" className="text-sm text-muted">{rows.length === 1 ? "1 orden" : rows.length + " órdenes"} · {rows.filter(due).length} con pago pendiente</p>}
-      {state === "pagada" && <p role="status">Pago validado.</p>}
+      {state === "sin-cupo" && <p role="alert">No hay cupo suficiente en el grupo. No se registró el pago. Revisa los lugares disponibles antes de volver a intentarlo.</p>}
+      {state === "cerrado" && <p role="alert">Este grupo ya no admite inscripciones. No se registró el pago.</p>}
+      {state === "saldo" && <p role="alert">La orden cambió o el importe no coincide con el saldo. Comprueba los pagos registrados antes de volver a intentarlo.</p>}
       {state === "error" && <p role="alert">No se pudo completar la operación. Verifica la edición, la tarifa y el saldo antes de volver a intentarlo.</p>}
       {rows.map(row => {
         if (row.total === null) return (
           <Card className="space-y-3 scroll-mt-24 target:ring-2" id={"o-"+row.order_id} key={row.order_id}>
-            <h2 className="whitespace-pre-line font-semibold">{row.participants}</h2>
+            <h2 className="whitespace-pre-line font-semibold">{participants(row.participants)}</h2>
             <p className="text-sm text-muted">{row.course} · {row.edition}</p>
             <strong>Pago pendiente · Tarifa por definir</strong>
             <details><summary className="cursor-pointer py-2 font-semibold text-primary">Asignar tarifa y factura</summary>
@@ -120,8 +130,13 @@ export async function Billing({ searchParams }: Pick<PageProps<"/admin/pagos">, 
         const balance = Math.round((row.total - row.paid)*100)/100;
         return (
           <Card className="space-y-3 scroll-mt-24 target:ring-2" id={"o-"+row.order_id} key={row.order_id}>
-            <h2 className="whitespace-pre-line font-semibold">{row.participants}</h2>
+            <h2 className="whitespace-pre-line font-semibold">{participants(row.participants)}</h2>
             <p className="text-sm text-muted">{row.course} · {row.edition}</p>
+            {state === "pagada" && params.orden === row.order_id && balance === 0 && row.paid > 0 &&
+              <p role="status" className="font-medium text-success">Pago validado e inscripción confirmada en este grupo.</p>}
+            <Link className="inline-block text-sm font-medium text-primary underline" href={"/admin/ediciones/" + row.edition_id + "#alumnos"}>
+              Ver alumnos del grupo
+            </Link>
             {row.price_type && <p>{priceTypeLabel(row.price_type)} · {row.requires_invoice === null ? "Factura por definir" : row.requires_invoice ? "Con factura" : "Sin factura"}</p>}
             <p>Total {mxn(row.total)} · Validado {mxn(row.paid)}</p>
             <strong>{balance > 0 ? "Pago pendiente " + mxn(balance) : balance < 0 ? "Saldo a favor " + mxn(-balance) : row.total ? "Pagado" : "Sin costo"}</strong>
@@ -129,6 +144,7 @@ export async function Billing({ searchParams }: Pick<PageProps<"/admin/pagos">, 
               : balance > 0 && (
                 <details>
                   <summary className="cursor-pointer font-semibold underline">Registrar pago recibido</summary>
+                  <p className="mt-2 text-sm text-muted">Al validar el saldo completo, todos los preinscritos de esta orden pasarán a inscritos en este grupo.</p>
                   <form action={settle} className="mt-3 flex flex-wrap items-center gap-3">
                     <input type="hidden" name="order" value={row.order_id}/>
                     <select className={field} name="method" aria-label="Método de pago" required defaultValue="">
@@ -139,7 +155,7 @@ export async function Billing({ searchParams }: Pick<PageProps<"/admin/pagos">, 
                     </select>
                     <label>Referencia o recibo <input className={field} name="reference" maxLength={120} required /></label>
                     <label>Importe recibido <input className={field} name="amount" type="number" step="0.01" min={balance} max={balance} required /></label>
-                    <Button type="submit">Validar pago total de {mxn(balance)}</Button>
+                    <Button type="submit">Validar pago e inscribir · {mxn(balance)}</Button>
                   </form>
                 </details>
               )}

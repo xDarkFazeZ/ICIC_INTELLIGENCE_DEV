@@ -623,6 +623,7 @@ export async function InterestDetailContent({
     interes_registrado: "Interés registrado",
     consulta_repetida: "Nueva consulta de la misma persona",
     preinscripcion: "Preinscripción",
+    inscripcion_por_pago: "Inscripción por pago validado",
     curso_vinculado: "Curso vinculado",
     periodo_actualizado: "Periodo o edición actualizado",
   };

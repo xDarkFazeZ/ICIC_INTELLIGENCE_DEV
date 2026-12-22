@@ -75,6 +75,6 @@ export const interestStatusLabels: Record<string, string> = {
   espera_oferta: "En espera de oferta",
   oferta_enviada: "Oferta enviada",
   inscripcion_pendiente: "Preinscripción",
-  confirmado: "Confirmado",
+  confirmado: "Inscrito",
   cerrado_sin_concretar: "Cerrado sin concretar",
 };

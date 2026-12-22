@@ -23,6 +23,7 @@ import { getEditionRepository } from "../server/context";
 import { EditionError } from "../service";
 import { editionStatuses } from "../types";
 import { EditionForm } from "./edition-form";
+import { GroupRoster } from "./group-roster";
 import { ProgramSummary } from "./program-summary";
 const displayDate = (value: string | null) =>
   value
@@ -178,7 +179,7 @@ export async function EditionList({
                 </TableHead>
                 <TableHead className="numeric">Intereses</TableHead>
                 <TableHead className="numeric">Preinscritos</TableHead>
-                <TableHead className="numeric">Confirmados</TableHead>
+                <TableHead className="numeric">Inscritos</TableHead>
                 <TableHead className="numeric">Acciones</TableHead>
               </TableRow>
             </TableHeader>
@@ -391,7 +392,7 @@ export async function EditionDetail({
             <strong>{edition.preinscribed}</strong> preinscritos de esta edición
           </p>
           <p className="rounded-lg bg-background p-4 text-sm">
-            <strong>{edition.confirmed}</strong> confirmados de esta edición
+            <strong>{edition.confirmed}</strong> inscritos de esta edición
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
@@ -439,6 +440,7 @@ export async function EditionDetail({
           </Button>
         </div>
       </Card>
+      <GroupRoster editionId={edition.id} />
       <ProgramSummary edition={edition} />
       {["borrador", "aprobada", "finalizada", "cancelada"].includes(edition.status) ? (
         <EditionForm id={id} courses={courses} edition={edition} />

@@ -101,10 +101,10 @@ export async function LiveDashboard({
       href: "/admin/solicitudes" + query,
     },
     {
-      label: "Confirmaciones",
+      label: "Inscritos",
       value: confirmed,
       note: "Personas por curso y periodo",
-      href: "/admin/solicitudes" + query,
+      href: "/admin/inscripciones?filtro=confirmada&q=" + month,
     },
     {
       label: "Contactos por revisar",
