@@ -99,8 +99,45 @@ export type Database = {
         Relationships: [];
       };
     };
-    Views: Record<string, never>;
+    Views: {
+      icic_directory: {
+        Row: import("@/modules/registrations/types").DirectoryRow;
+        Relationships: [];
+      };
+    };
     Functions: {
+      icic_choose_price: {
+        Args: {i_id:string|null; o_id:string|null; price_id:string; invoice:boolean; expected:number; public_discount:boolean};
+        Returns: string;
+      };
+      icic_edit_registration: {
+        Args: { record_id: string; changes: Record<string, string | number | boolean | null> };
+        Returns: undefined;
+      };
+      icic_registration_list: {
+        Args: Record<never, never>;
+        Returns: {order_id:string; course:string; edition:string; participants:string; total:number|null; paid:number; reviewing:boolean; edition_id:string; price_type:string|null; requires_invoice:boolean|null}[];
+      };
+      icic_set_registration_price: {
+        Args: {o_id:string; price_id:string; invoice:boolean; expected:number};
+        Returns: undefined;
+      };
+      icic_capture_registration: {
+        Args: { p_request_id: string; p_payload: CapturePayload & {public_discount:boolean; edition_id:string; price_id:string; invoice:boolean; expected:number} };
+        Returns: CaptureResult;
+      };
+      icic_billing: {
+        Args: Record<never, never>;
+        Returns: {order_id:string; course:string; edition:string; participants:string; total:number|null; paid:number; reviewing:boolean}[];
+      };
+      icic_pre_register: {
+        Args: {i_id:string; price_id:string; invoice:boolean; expected:number};
+        Returns: string;
+      };
+      icic_settle: {
+        Args: {o_id:string; actor:string; method_in:string; ref_in:string; expected:number};
+        Returns: undefined;
+      };
       icic_edition_deletion_review: {
         Args: { p_edition_id: string };
         Returns: unknown;

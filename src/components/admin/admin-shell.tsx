@@ -24,8 +24,8 @@ import { InstitutionalLogo } from "@/components/institutional-logo";
 import { moduleIcons } from "./module-icons";
 
 const workspaceGroups = [
-  { title: "Actividad", slugs: ["dashboard", "solicitudes", "calendario"] },
-  { title: "Programación", slugs: ["cursos", "ediciones"] },
+  { title: "Actividad", slugs: ["dashboard", "inscripciones", "pagos", "solicitudes"] },
+  { title: "Programación", slugs: ["cursos", "calendario"] },
 ];
 
 function CreateMenu() {
@@ -38,6 +38,7 @@ function CreateMenu() {
         <DropdownMenu.Content align="end" sideOffset={8} className="z-50 min-w-52 rounded-xl border border-border bg-surface p-1.5 shadow-lg">
           {[
             ["Registrar interés", "/admin/solicitudes/nueva"],
+            ["Nueva preinscripción", "/admin/inscripciones/nueva"],
             ["Crear curso", "/admin/cursos/nuevo"],
             ["Programar edición", "/admin/ediciones/nueva"],
           ].map(([label, href]) => (
@@ -70,7 +71,7 @@ function Navigation({
               .map((item) => {
                 const href = adminHref(item.slug),
                   active =
-                    pathname === href || pathname?.startsWith(href + "/"),
+                    pathname === href || pathname?.startsWith(href + "/") || (item.slug === "cursos" && pathname?.startsWith("/admin/ediciones")),
                   Icon = moduleIcons[item.slug];
                 return (
                   <li key={item.slug}>

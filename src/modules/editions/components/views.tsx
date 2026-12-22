@@ -19,7 +19,6 @@ import { Input, Select } from "@/components/ui/input";
 import { isMonth, periodLabel } from "@/lib/period";
 import { PrototypeAccessError } from "@/lib/prototype/data-policy";
 import { interestListHref } from "@/modules/interests/list-query";
-import { getInterestRepository } from "@/modules/interests/server/context";
 import { getEditionRepository } from "../server/context";
 import { EditionError } from "../service";
 import { editionStatuses } from "../types";
@@ -139,7 +138,7 @@ export async function EditionList({
               <label htmlFor="editions-status">Estado</label>
               <Select id="editions-status" name="estado" defaultValue={status}>
                 <option value="">Todos</option>
-                {Object.entries(editionStatuses).map(([key, label]) => (
+                {Object.entries(editionStatuses).filter(([key]) => ["borrador","aprobada","cancelada","finalizada",status].includes(key)).map(([key, label]) => (
                   <option key={key} value={key}>
                     {label}
                   </option>
@@ -175,9 +174,7 @@ export async function EditionList({
                 <TableHead>Curso y edición</TableHead>
                 <TableHead>Periodo y fechas</TableHead>
                 <TableHead>
-                  Estado de
-                  <br />
-                  edición
+                  Estado
                 </TableHead>
                 <TableHead className="numeric">Intereses</TableHead>
                 <TableHead className="numeric">Preinscritos</TableHead>
@@ -226,19 +223,6 @@ export async function EditionList({
                   <TableCell className="numeric">{e.confirmed}</TableCell>
                   <TableCell>
                     <div className="row-actions">
-                      <Button asChild variant="ghost" size="sm">
-                        <Link
-                          href={interestListHref({
-                            courseId: e.course_id,
-                            period: e.period_month
-                              ? e.period_month.slice(0, 7)
-                              : "sin-periodo",
-                            openOnly: true,
-                          })}
-                        >
-                          Demanda
-                        </Link>
-                      </Button>
                       <Button asChild variant="outline" size="sm">
                         <Link
                           href={"/admin/ediciones/" + e.id}
@@ -353,18 +337,11 @@ export async function EditionDetail({
     const repo = await getEditionRepository();
     const edition = await repo.detail(id);
     if (!edition) notFound();
-    const [courses, demand] = await Promise.all([
-      repo.courseOptions(edition.course_id),
-      (await getInterestRepository()).courseCounts(
-        [edition.course_id],
-        edition.period_month?.slice(0, 7) ?? "sin-periodo",
-      ),
-    ]);
-    data = { edition, courses, demand: demand[0] };
+    data = { edition, courses: await repo.courseOptions(edition.course_id) };
   } catch (error) {
     return <Problem error={error} />;
   }
-  const { edition, courses, demand } = data;
+  const { edition, courses } = data;
   const period = edition.period_month?.slice(0, 7) ?? "sin-periodo";
   return (
     <>
@@ -382,14 +359,11 @@ export async function EditionDetail({
             {edition.course_title} · {edition.label ?? "Edición sin nombre"}
           </h2>
           <Badge>
-            Edición: {editionStatuses[edition.status] ?? edition.status}
+            Estado: {editionStatuses[edition.status] ?? edition.status}
           </Badge>
         </div>
         <p className="text-sm text-muted">
-          {periodLabel(edition.period_month)} ·{" "}
-          {edition.origin === "institucional"
-            ? "Iniciativa institucional / gerencia"
-            : "Por demanda"}
+          {periodLabel(edition.period_month)}
         </p>
         <p className="text-sm text-muted">
           Curso en catálogo:{" "}
@@ -420,13 +394,6 @@ export async function EditionDetail({
             <strong>{edition.confirmed}</strong> confirmados de esta edición
           </p>
         </div>
-        <p className="text-sm leading-6">
-          Demanda del curso en {periodLabel(edition.period_month)}:{" "}
-          {demand?.people_count ?? 0} interesados pendientes,{" "}
-          {demand?.preinscribed_count ?? 0} preinscritos y{" "}
-          {demand?.confirmed_count ?? 0} confirmados. La asignación de una
-          solicitud no reserva un lugar ni confirma una inscripción.
-        </p>
         <div className="flex flex-wrap gap-3">
           {edition.status === "borrador" && (
             <Button asChild variant="outline">
@@ -473,7 +440,7 @@ export async function EditionDetail({
         </div>
       </Card>
       <ProgramSummary edition={edition} />
-      {["borrador", "finalizada", "cancelada"].includes(edition.status) ? (
+      {["borrador", "aprobada", "finalizada", "cancelada"].includes(edition.status) ? (
         <EditionForm id={id} courses={courses} edition={edition} />
       ) : (
         <Card>

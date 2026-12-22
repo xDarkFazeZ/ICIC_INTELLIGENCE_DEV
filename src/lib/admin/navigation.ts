@@ -104,7 +104,7 @@ export const adminModules = [
   },
   {
     slug: "cursos",
-    title: "Catálogo de cursos",
+    title: "Cursos y ediciones",
     group: "Gestión de capacitación",
     description: "La base permanente de la oferta de capacitación.",
     scope:
@@ -215,6 +215,8 @@ export function adminHref(slug: string) {
 
 // This is availability of implemented workflows, never an authorization rule.
 export const operationalModules = new Set<string>([
+  "inscripciones",
+  "pagos",
   "dashboard",
   "cursos",
   "ediciones",

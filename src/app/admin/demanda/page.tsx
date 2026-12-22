@@ -1,8 +1,5 @@
-import type { Metadata } from "next";
-import { ModuleOverview } from "@/components/admin/module-overview";
-
-export const metadata: Metadata = { title: "Oferta y demanda" };
+import { redirect } from "next/navigation";
 
 export default function Page() {
-  return <ModuleOverview slug="demanda" />;
+  redirect("/admin/inscripciones");
 }

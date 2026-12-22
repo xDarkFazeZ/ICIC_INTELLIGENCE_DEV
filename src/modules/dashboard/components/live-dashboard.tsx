@@ -56,7 +56,7 @@ export async function LiveDashboard({
     view = {
       ...(await getDashboardSnapshot(month)),
       month,
-      demandView: q.vista === "demanda",
+
     };
   } catch (e) {
     unstable_rethrow(e);
@@ -81,7 +81,7 @@ export async function LiveDashboard({
     review,
     activity,
     sessions,
-    demandView,
+
   } = view;
   const query = "?periodo=" + month,
     editionHref = "/admin/ediciones" + query;
@@ -95,9 +95,9 @@ export async function LiveDashboard({
       href: editionHref,
     },
     {
-      label: "Intereses pendientes",
+      label: "Intereses sin inscripción",
       value: pending,
-      note: "Por curso y periodo",
+      note: "Sin preinscripción ni confirmación en el mes",
       href: "/admin/solicitudes" + query,
     },
     {
@@ -148,9 +148,6 @@ export async function LiveDashboard({
                 max="2099-12"
                 required
               />
-              {demandView && (
-                <input type="hidden" name="vista" value="demanda" />
-              )}
               <Button
                 variant="outline"
                 size="icon"
@@ -184,91 +181,23 @@ export async function LiveDashboard({
             <div className="work-surface-heading">
               <div>
                 <h2 id="worklist-title">
-                  {demandView ? "Demanda del plan" : "Ediciones del mes"}
+                  Ediciones del mes
                 </h2>
                 <span>
-                  {demandView
-                    ? demand.length + " cursos"
-                    : editions.length +
+                  {editions.length +
                       " ediciones · " +
                       sessions.length +
                       " sesiones"}
                 </span>
               </div>
               <Link
-                href={demandView ? "/admin/solicitudes" + query : editionHref}
+                href={editionHref}
               >
                 Ver todas
                 <ArrowRight aria-hidden="true" />
               </Link>
             </div>
-            <nav className="view-tabs" aria-label="Vistas del tablero">
-              <Link
-                href={"/admin/dashboard" + query}
-                aria-current={!demandView ? "page" : undefined}
-              >
-                Programación
-              </Link>
-              <Link
-                href={"/admin/dashboard" + query + "&vista=demanda"}
-                aria-current={demandView ? "page" : undefined}
-              >
-                Demanda por curso
-              </Link>
-            </nav>
-            {demandView ? (
-              demand.length ? (
-                <DataTable
-                  label={"Demanda por curso de " + periodLabel(month)}
-                  className="operations-demand-table"
-                >
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Curso</TableHead>
-                      <TableHead className="numeric">Interesados</TableHead>
-                      <TableHead className="numeric">Preinscritos</TableHead>
-                      <TableHead className="numeric">Confirmados</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {demand.map((c) => (
-                      <TableRow key={c.course_id}>
-                        <TableCell>
-                          <Link
-                            className="row-title"
-                            href={
-                              "/admin/solicitudes?curso_id=" +
-                              c.course_id +
-                              "&periodo=" +
-                              month
-                            }
-                          >
-                            {c.title}
-                          </Link>
-                        </TableCell>
-                        <TableCell className="numeric">
-                          {Number(c.people_count)}
-                        </TableCell>
-                        <TableCell className="numeric">
-                          {Number(c.preinscribed_count)}
-                        </TableCell>
-                        <TableCell className="numeric">
-                          {Number(c.confirmed_count)}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </DataTable>
-              ) : (
-                <div className="empty-state">
-                  <h3>Sin demanda en este plan</h3>
-                  <p>
-                    La demanda aparecerá al registrar intereses para los cursos
-                    del periodo.
-                  </p>
-                </div>
-              )
-            ) : editions.length ? (
+            {editions.length ? (
               <DataTable
                 label={"Ediciones de " + periodLabel(month)}
                 className="operations-editions-table"
@@ -331,17 +260,7 @@ export async function LiveDashboard({
               </div>
             )}
             <div className="work-surface-footer">
-              {demandView ? (
-                <p>
-                  Una persona cuenta una vez por curso y periodo. Interés,
-                  preinscripción y confirmación son estados distintos.
-                </p>
-              ) : (
-                <p>
-                  Los borradores aún requieren revisión. Registrar interés no
-                  confirma una inscripción.
-                </p>
-              )}
+              <p>Registrar interés no confirma una inscripción.</p>
             </div>
           </section>
           <section
@@ -408,7 +327,7 @@ export async function LiveDashboard({
               <h2 id="ready-title">Antes de abrir un grupo</h2>
               <span>
                 {editions.filter((e) => e.status === "borrador").length}{" "}
-                borradores
+                en captación
               </span>
             </div>
             <ul className="readiness-list">

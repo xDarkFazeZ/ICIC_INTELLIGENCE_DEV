@@ -40,7 +40,7 @@ export const editionInput = z
       .string()
       .refine(isMonth, "Selecciona el mes de la edición."),
     origin: z.enum(["institucional", "demanda"]),
-    status: z.enum(["borrador", "finalizada", "cancelada"]),
+    status: z.enum(["borrador", "aprobada", "finalizada", "cancelada"]),
     start_date: date,
     end_date: date,
     modality: z.enum(["", "presencial", "virtual", "hibrida"]),

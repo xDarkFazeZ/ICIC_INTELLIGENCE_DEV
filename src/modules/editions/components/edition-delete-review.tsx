@@ -56,7 +56,7 @@ export async function EditionDeleteReview({ id }: { id: string }) {
         </h2>
         <p>
           Revisa el curso, el periodo y el identificador antes de confirmar. La
-          eliminación está disponible únicamente para borradores sin relaciones
+          eliminación está disponible únicamente para grupos en captación sin relaciones
           de negocio.
         </p>
       </div>
@@ -67,7 +67,7 @@ export async function EditionDeleteReview({ id }: { id: string }) {
             <dd>{periodLabel(edition.period_month)}</dd>
           </div>
           <div>
-            <dt>Estado de la edición</dt>
+            <dt>Estado</dt>
             <dd>{editionStatuses[edition.status] ?? edition.status}</dd>
           </div>
           <div>
@@ -128,7 +128,7 @@ export async function EditionDeleteReview({ id }: { id: string }) {
             <div className="notice notice-error">
               <h3 className="font-semibold">Borrado permanente</h3>
               <p className="mt-1 text-sm">
-                Esta edición está en borrador y no tiene relaciones de negocio.
+                Esta edición está en captación y no tiene relaciones de negocio.
                 Se quitarán su registro, sus sesiones y sus tarifas; se
                 conservará una constancia técnica.
               </p>
@@ -145,7 +145,7 @@ export async function EditionDeleteReview({ id }: { id: string }) {
               <h3 className="font-semibold">Eliminación bloqueada</h3>
               <p className="mt-1 text-sm">
                 {edition.status !== "borrador"
-                  ? "Solo se eliminan ediciones en borrador; los otros estados se conservan como historial. "
+                  ? "Solo se eliminan ediciones en captación; los otros estados se conservan como historial. "
                   : ""}
                 {Object.values(relations).some((count) => count > 0)
                   ? "Hay registros relacionados. No se eliminará ningún dato."

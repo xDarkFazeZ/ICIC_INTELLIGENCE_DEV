@@ -13,7 +13,7 @@ export function PeriodFilter({ query }: { query: InterestListQuery }) {
         key={query.period ?? "all"}
         method="get"
         className="flex flex-wrap items-end gap-3"
-        aria-label="Filtrar demanda por periodo"
+        aria-label="Filtrar solicitudes por periodo"
       >
         {Array.from(plain.searchParams).map(([k, v]) => (
           <input key={k} type="hidden" name={k} value={v} />

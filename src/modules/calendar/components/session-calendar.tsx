@@ -378,7 +378,7 @@ export function SessionCalendar({
       )}
       <p className="calendar-footnote">
         {administrative
-          ? "Los borradores son planeación; no representan actividades aprobadas ni inscripciones confirmadas."
+          ? "Los grupos que recaudan alumnos aún no tienen apertura confirmada."
           : "Las actividades están sujetas a confirmación. Registra tu interés desde el detalle; no se reserva un lugar."}
       </p>
     </section>

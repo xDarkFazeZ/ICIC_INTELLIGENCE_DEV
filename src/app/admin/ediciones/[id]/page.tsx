@@ -14,7 +14,7 @@ export default function Page({
     <>
       <PageHeading
         title="Detalle de edición"
-        description="Consulta el historial y la demanda de su periodo sin duplicar el curso."
+        description="Consulta el historial y los registros de su periodo sin duplicar el curso."
       />
       <Suspense fallback={<EditionLoading />}>
         <EditionDetail params={params} searchParams={searchParams} />

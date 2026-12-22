@@ -4,12 +4,14 @@ import {
   ArrowUpRight,
   CalendarDays,
   Clock3,
+  UserRound,
+  Timer,
   Monitor,
   MapPin,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
-import { offeringHours } from "../format";
+import { offeringHours, localTime } from "../format";
 import {
   modalityLabel,
   offeringDateRange,
@@ -27,6 +29,9 @@ export function CourseCard({
   eager?: boolean;
 }) {
   const price = offeringPrice(offering);
+  const schedules = [...new Set(offering.sessions.map(s =>
+    localTime(s.starts_at) + " a " + localTime(s.ends_at) + " h"
+  ))];
   const ModalityIcon = offering.modality === "virtual" ? Monitor : MapPin;
   return (
     <Card
@@ -59,12 +64,24 @@ export function CourseCard({
             <CalendarDays aria-hidden="true" />
             <span>{offeringDateRange(offering)}</span>
           </p>
-          <p>
+          <p className="course-mode">
             <ModalityIcon aria-hidden="true" />
             <span>{modalityLabel(offering.modality)}</span>
           </p>
           <p>
             <Clock3 aria-hidden="true" />
+            <strong>{schedules.length > 1 ? "Horarios por sesión" : schedules[0] ?? "Horario por confirmar"}</strong>
+          </p>
+          <p>
+            <UserRound aria-hidden="true" />
+            <span>
+              {offering.facilitator_role === "ponentes" ? "Ponentes" : "Instructor"} ·{" "}
+              {offering.facilitator_name || "Por confirmar"}
+              {offering.facilitator_name && offering.facilitator_status !== "confirmado" && " (por confirmar)"}
+            </span>
+          </p>
+          <p>
+            <Timer aria-hidden="true" />
             <span>
               {offering.sessions.length
                 ? offeringHours(offering) +

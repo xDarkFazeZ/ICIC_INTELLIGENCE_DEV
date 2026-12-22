@@ -229,14 +229,12 @@ export function EditionForm({
           )}
           {field("label", "Nombre del grupo", "text", 120, true)}
           {field("period_month", "Periodo de la edición", "month", 7, true)}
-          {select("origin", "Origen", [
-            ["institucional", "Iniciativa institucional / gerencia"],
-            ["demanda", "Demanda de interesados"],
-          ])}
+          <input type="hidden" name="origin" value={values.origin} />
           {select("status", "Estado", [
-            ["borrador", "Borrador / en planeación"],
-            ["finalizada", "Finalizada (registro histórico)"],
-            ["cancelada", "Cancelada"],
+            ["borrador", "Recaudando alumnos"],
+            ["aprobada", "Activo"],
+            ...(edition?.status === "finalizada" ? [["finalizada", "Finalizado (histórico)"] as [string,string]] : []),
+            ["cancelada", "Cancelado"],
           ])}
           {select("modality", "Modalidad", [
             ["", "Sin definir"],
@@ -318,9 +316,7 @@ export function EditionForm({
           />
           <p className="text-xs leading-6 text-muted md:col-span-2">
             Deja el precio vacío si está por definir. Captura 0 si será
-            gratuito. El impuesto se captura como importe, sin asumir una tasa.
-            Una edición finalizada requiere fechas y no puede terminar en el
-            futuro.
+            gratuito. La tarifa de afiliado no agrega IVA al solicitar factura.
           </p>
           <h3 className="form-divider">Temario y notas</h3>
           {select("syllabus_delivery", "Entrega del temario", [
@@ -336,10 +332,7 @@ export function EditionForm({
           {field("notes", "Notas de planeación o cierre", "textarea", 2000)}
         </fieldset>
         <p className="text-xs leading-6 text-muted">
-          Este formulario permite planeación y registro histórico. La
-          publicación de oferta requiere confirmar las condiciones y validar los
-          recursos. Una edición finalizada no modifica pagos, asistencia ni
-          inscripciones.
+          Recaudando alumnos permite reunir el grupo. Marca Activo al confirmar su apertura. El estado no modifica los pagos ni las inscripciones.
         </p>
         <div className="form-actions">
           <Button type="submit" disabled={pending}>

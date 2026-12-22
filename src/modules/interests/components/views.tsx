@@ -8,6 +8,8 @@ import {
 } from "@/components/ui/table";
 import { DataTable } from "@/components/ui/data-table";
 import Link from "next/link";
+import { PreRegister } from "@/modules/billing";
+import type { RegistrationEdition } from "./registration-fields";
 import { notFound, unstable_rethrow } from "next/navigation";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
@@ -89,7 +91,7 @@ function CourseSearch({
         Buscar cursos
       </Button>
       <p className="w-full text-xs leading-5 text-muted">
-        Consulta la demanda de hasta 25 coincidencias. El selector incluye el catálogo completo.
+        Consulta los intereses de hasta 25 coincidencias. El selector incluye el catálogo completo.
       </p>
     </form>
   );
@@ -457,8 +459,10 @@ export async function InterestListContent({
 }
 export async function NewInterestContent({
   searchParams,
+  registrationEditions,
 }: {
   searchParams: Promise<InterestSearch>;
+  registrationEditions?: RegistrationEdition[];
 }) {
   const params = await searchParams;
   const query = value(params.persona_q).trim().slice(0, 80);
@@ -528,7 +532,7 @@ export async function NewInterestContent({
                   <Link
                     className="font-medium text-primary underline"
                     href={
-                      "/admin/solicitudes/nueva?" +
+                      (registrationEditions ? "/admin/inscripciones/nueva?" : "/admin/solicitudes/nueva?") +
                       new URLSearchParams({ persona: p.id, curso: courseQuery })
                     }
                   >
@@ -546,10 +550,13 @@ export async function NewInterestContent({
               abajo.
             </p>
           ))}
-        <CourseSearch query={courseQuery} personId={person?.id} />
-        <CourseResults query={courseQuery} courses={courses} counts={counts} />
+        {!registrationEditions && <>
+          <CourseSearch query={courseQuery} personId={person?.id} />
+          <CourseResults query={courseQuery} courses={courses} counts={counts} />
+        </>}
       </Card>
       <CaptureInterestForm
+        registrationEditions={registrationEditions}
         key={(person?.id ?? "new") + initialCourseId + initialPeriod}
         requestId={randomUUID()}
         person={person}
@@ -615,6 +622,7 @@ export async function InterestDetailContent({
   const eventLabels: Record<string, string> = {
     interes_registrado: "Interés registrado",
     consulta_repetida: "Nueva consulta de la misma persona",
+    preinscripcion: "Preinscripción",
     curso_vinculado: "Curso vinculado",
     periodo_actualizado: "Periodo o edición actualizado",
   };
@@ -774,12 +782,19 @@ export async function InterestDetailContent({
           editions={editions}
         />
       )}
+      {isPending && item.course && (
+        <Card className="space-y-3">
+          <h2 className="font-semibold">Preinscripción individual</h2>
+          <p>El interés sigue pendiente hasta que haya una preinscripción o confirmación en este curso y mes. Capturar los datos de contacto no genera un cobro.</p>
+          {item.edition_id ? <PreRegister interest={id} edition={item.edition_id} /> : <p>Selecciona y guarda una edición para elegir la tarifa.</p>}
+        </Card>
+      )}
       {!isPending && openInterestStatuses.some((s) => s === item.status) && (
         <Card>
           <p className="text-sm leading-6">
             Esta persona ya tiene una preinscripción o confirmación para este
             curso y periodo. La consulta se conserva como historial y no suma a
-            la demanda pendiente. Para otro mes, registra una nueva consulta.
+            los intereses pendientes. <Link className="underline" href="/admin/pagos">Consultar pagos</Link>
           </p>
         </Card>
       )}

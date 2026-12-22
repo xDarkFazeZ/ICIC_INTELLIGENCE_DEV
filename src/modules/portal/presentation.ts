@@ -18,6 +18,7 @@ export const priceTypeLabel = (value: string) =>
   (
     ({
       afiliado: "Afiliado",
+        publico_afiliado: "Público general con precio de afiliado",
       publico: "Público general",
       estudiante: "Estudiante",
       empresarial: "Empresarial",

@@ -51,7 +51,8 @@ function fail(
   );
 }
 export class InterestRepository implements InterestWriter {
-  constructor(private readonly db: SupabaseClient<Database>) {}
+  constructor(private readonly db: SupabaseClient<Database>,
+    private readonly registration?: { public_discount: boolean; edition_id: string; price_id: string; invoice: boolean; expected: number }) {}
   async matches(email: string, phone: string) {
     const results = await Promise.all([
       email
@@ -81,12 +82,18 @@ export class InterestRepository implements InterestWriter {
     );
   }
   async capture(requestId: string, payload: CapturePayload) {
-    const { data, error } = await this.db
-      .rpc("icic_capture_interest", {
+    const { data, error } = await (this.registration
+      ? this.db.rpc("icic_capture_registration", {
+        p_request_id: requestId,
+        p_payload: { ...payload, ...this.registration },
+      })
+      : this.db.rpc("icic_capture_interest", {
         p_request_id: requestId,
         p_payload: payload,
-      })
+      }))
       .abortSignal(timeout());
+    if (error && this.registration && ["INVALID_INTEREST","INVALID_EDITION","PRICE_CHANGED","23505"].includes(error.code === "23505" ? error.code : error.message))
+      throw new InterestError("Revisa si la persona ya está preinscrita o si cambió la edición o la tarifa.");
     if (error?.message === "ICIC_CONTACT_REVIEW_REQUIRED")
       throw new InterestError(
         "Encontramos personas con ese contacto. Selecciona a la persona correcta o confirma que es otra persona que comparte los datos.",

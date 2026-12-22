@@ -45,11 +45,25 @@ export async function captureInterestAction(
       ...Object.fromEntries(fields.map((k) => [k, form.get(k) ?? ""])),
       allow_shared_contact: form.get("allow_shared_contact") === "on",
     };
+    const registration = form.get("registration") === "yes";
+    if (registration && (!form.get("price_id") || !form.get("edition_id") ||
+        !form.get("expected") || !["true","false"].includes(String(form.get("invoice")))))
+      return { message: "Selecciona la edición, la tarifa y si el alumno requiere factura." };
     result = await new InterestService(
-      await getInterestRepository(true),
+      await getInterestRepository(true, registration ? {
+        edition_id: String(form.get("edition_id")),
+        price_id: String(form.get("price_id")),
+        public_discount: form.get("public_discount") === "true",
+        invoice: form.get("invoice") === "true",
+        expected: Number(form.get("expected")),
+      } : undefined),
     ).capture(form.get("request_id"), input);
   } catch (error) {
     return actionError(error);
+  }
+  if (result.order_id) {
+    revalidatePath("/admin", "layout");
+    redirect("/admin/inscripciones?estado=registrada#o-" + result.order_id);
   }
   revalidatePath("/admin/solicitudes");
   revalidatePath("/admin/cursos");

@@ -96,11 +96,11 @@ export type EditionFormState = {
   fieldErrors?: Record<string, string>;
 };
 export const editionStatuses: Record<string, string> = {
-  borrador: "Borrador",
-  aprobada: "Aprobada",
+  borrador: "Recaudando alumnos",
+  aprobada: "Activo",
   publicada: "Publicada",
   en_curso: "En curso",
   finalizada: "Finalizada",
-  cancelada: "Cancelada",
+  cancelada: "Cancelado",
   reprogramada: "Reprogramada",
 };

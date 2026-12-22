@@ -51,4 +51,5 @@ export const requireAdmin = cache(async () => {
   });
   const { data: { user }, error } = await client.auth.getUser();
   if (error || !user || !(await isActiveAdmin(user.id))) redirect("/login");
+  return user.id;
 });

@@ -13,6 +13,7 @@ import {
   setInterestPeriodAction,
 } from "../server/actions";
 import { periodLabel } from "@/lib/period";
+import { RegistrationFields, type RegistrationEdition } from "./registration-fields";
 
 function useFormErrors(state: InterestFormState) {
   const summary = useRef<HTMLDivElement>(null);
@@ -41,6 +42,7 @@ const initial = {
   notes: "",
 };
 export function CaptureInterestForm({
+  registrationEditions,
   requestId,
   person,
   courses,
@@ -48,6 +50,7 @@ export function CaptureInterestForm({
   initialPeriod = "",
 }: {
   requestId: string;
+  registrationEditions?: RegistrationEdition[];
   person: Person | null;
   courses: CourseOption[];
   initialCourseId?: string;
@@ -120,7 +123,7 @@ export function CaptureInterestForm({
       <form
         action={action}
         noValidate
-        aria-label="Registrar interés individual"
+        aria-label={registrationEditions ? "Nueva preinscripción" : "Registrar interés individual"}
         aria-busy={pending}
         className="record-form space-y-6"
       >
@@ -136,7 +139,7 @@ export function CaptureInterestForm({
           </div>
         )}
         <fieldset disabled={pending} className="min-w-0 space-y-6">
-          <legend className="mb-4 font-semibold">1. Persona interesada</legend>
+          <legend className="mb-4 font-semibold">{registrationEditions ? "1. Alumno" : "1. Persona interesada"}</legend>
           {person ? (
             <>
               <input type="hidden" name="person_id" value={person.id} />
@@ -146,7 +149,7 @@ export function CaptureInterestForm({
                 {person.phone_e164 ?? person.email ?? "Sin contacto"}
                 <br />
                 <Link
-                  href="/admin/solicitudes/nueva"
+                  href={registrationEditions ? "/admin/inscripciones/nueva" : "/admin/solicitudes/nueva"}
                   className="text-primary underline"
                 >
                   Elegir otra persona
@@ -244,6 +247,7 @@ export function CaptureInterestForm({
             </>
           )}
           <div className="space-y-5 border-t border-border pt-6">
+            {registrationEditions ? <RegistrationFields editions={registrationEditions} /> : <>
             <h3 className="font-semibold">2. Curso o tema solicitado</h3>
             <div className="space-y-2">
               <label
@@ -297,6 +301,7 @@ export function CaptureInterestForm({
               {field("preferred_schedule", "Horario preferido", 300)}
               {field("preferred_level", "Nivel de interés", 100)}
             </div>
+            </>}
             <div className="space-y-2">
               <label htmlFor="interest-source" className="text-sm font-medium">
                 Canal de la consulta *
@@ -320,10 +325,10 @@ export function CaptureInterestForm({
           </div>
           <div className="flex flex-wrap gap-3 border-t border-border pt-5">
             <Button type="submit">
-              {pending ? "Guardando…" : "Guardar interés"}
+              {pending ? "Guardando…" : registrationEditions ? "Crear preinscripción" : "Guardar interés"}
             </Button>
             <Button asChild variant="outline">
-              <Link href="/admin/solicitudes">Volver a solicitudes</Link>
+              {registrationEditions ? <Link href="/admin/inscripciones">Volver a inscripciones</Link> : <Link href="/admin/solicitudes">Volver a solicitudes</Link>}
             </Button>
           </div>
         </fieldset>
@@ -353,14 +358,14 @@ export function InterestPeriodForm({
   const summary = useFormErrors(state);
   const options = editions.filter(
     (e) =>
-      (e.status === "borrador" && e.period_month?.slice(0, 7) === month) ||
+      (["borrador","aprobada"].includes(e.status) && e.period_month?.slice(0, 7) === month) ||
       e.id === editionId,
   );
   return (
     <Card className="space-y-4">
       <h2 className="text-lg font-semibold">Periodo y edición del interés</h2>
       <p className="text-sm leading-6 text-muted">
-        Asignar un mes organiza la demanda. Vincular una edición permite dar
+        Asignar un mes agrupa las solicitudes. Vincular una edición permite dar
         seguimiento a ese grupo; todavía no es una inscripción. Si la persona
         desea otro mes además del actual, registra otra consulta para conservar
         ambos intereses.
@@ -430,7 +435,7 @@ export function InterestPeriodForm({
             </Select>
             <p className="text-xs leading-5 text-muted">
               Se muestran hasta 100 ediciones del curso; solo se asignan
-              borradores del mes elegido.
+              grupos activos o en captación del mes elegido.
             </p>
           </div>
           <Button type="submit">

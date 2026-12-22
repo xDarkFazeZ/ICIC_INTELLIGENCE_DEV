@@ -27,7 +27,7 @@ function fail(error: { code?: string; message?: string }): never {
   if (code === "ICIC_EDITION_DELETE_STATUS_BLOCKED")
     throw new EditionDeletionError(
       "status",
-      "Solo se pueden eliminar ediciones en borrador. El historial de otros estados se conserva.",
+      "Solo se pueden eliminar ediciones en captación. El historial de otros estados se conserva.",
     );
   if (code === "ICIC_EDITION_DELETE_CONFIRMATION_REQUIRED")
     throw new EditionDeletionError(

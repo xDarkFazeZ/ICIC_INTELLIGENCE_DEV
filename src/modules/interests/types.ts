@@ -58,7 +58,7 @@ export type CapturePayload = {
   source: string;
   notes: string;
 };
-export type CaptureResult = { interest_id: string; reused: boolean };
+export type CaptureResult = { interest_id: string; reused: boolean; order_id?: string };
 export type InterestFormState = {
   message?: string;
   fieldErrors?: Record<string, string>;
@@ -74,7 +74,7 @@ export const interestStatusLabels: Record<string, string> = {
   registrado: "Registrado",
   espera_oferta: "En espera de oferta",
   oferta_enviada: "Oferta enviada",
-  inscripcion_pendiente: "Inscripción pendiente",
+  inscripcion_pendiente: "Preinscripción",
   confirmado: "Confirmado",
   cerrado_sin_concretar: "Cerrado sin concretar",
 };
