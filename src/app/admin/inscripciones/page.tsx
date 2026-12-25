@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { PageHeading } from "@/components/ui/page-heading";
+import { Flash } from "@/components/admin/flash";
 import { Button } from "@/components/ui/button";
 import { getPrototypeDatabase } from "@/lib/supabase/server";
 import { Directory } from "@/modules/registrations/directory";
@@ -29,8 +30,8 @@ async function DirectoryContent({ searchParams }: PageProps<"/admin/inscripcione
       <PageHeading title="Inscripciones"
         action={<Button asChild><Link href="/admin/inscripciones/nueva">Nueva preinscripción</Link></Button>} />
       {query.estado==="error" && <p role="alert" className="notice notice-error">No se pudo guardar. Revisa la edición y la tarifa.</p>}
-      {query.estado==="registrada" && <p role="status" className="notice notice-success">Preinscripción creada.</p>}
-      {query.estado==="guardada" && <p role="status" className="notice notice-success">Cambios guardados.</p>}
+      {query.estado==="registrada" && <Flash message="Preinscripción creada" />}
+      {query.estado==="guardada" && <Flash message="Cambios guardados" />}
       <Directory rows={rows} initialQuery={typeof query.q==="string"?query.q:""} initialStatus={typeof query.filtro==="string"?query.filtro:""} />
     </>
   );

@@ -13,6 +13,8 @@ import type { RegistrationEdition } from "./registration-fields";
 import { notFound, unstable_rethrow } from "next/navigation";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
+import { Flash } from "@/components/admin/flash";
+import { Iniciales } from "@/components/icic/iniciales";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -40,8 +42,16 @@ const date = (v: string) =>
     timeStyle: "short",
     timeZone: "America/Mexico_City",
   }).format(new Date(v));
+const shortDate = (v: string) =>
+  new Intl.DateTimeFormat("es-MX", {
+    dateStyle: "medium",
+    timeZone: "America/Mexico_City",
+  }).format(new Date(v));
 const channelLabel = (value: string) =>
   value === "telefono" ? "teléfono" : value === "whatsapp" ? "WhatsApp" : value;
+
+const share = (count: number | string, list: { people_count: number | string }[]) =>
+  (Number(count) * 100) / Math.max(1, ...list.map((item) => Number(item.people_count))) + "%";
 
 export function InterestLoading() {
   return (
@@ -215,10 +225,9 @@ export async function InterestListContent({
     interestListHref({ ...filter, period: query.period });
   return (
     <>
-      <PeriodFilter query={query} />
       {focused && (
-        <section className="space-y-2 border-y border-border py-4">
-          <h2 className="section-title">
+        <section className="panel space-y-2">
+          <h2>
             {selectedCourse
               ? selectedCourse.title
               : (query.topic ??
@@ -248,21 +257,21 @@ export async function InterestListContent({
               vinculado.
             </p>
           )}
-          <Button asChild variant="outline">
-            <Link href={scopedHref({})}>Ver todas las solicitudes</Link>
-          </Button>
+          <Link className="text-link inline-block" href={scopedHref({})}>Ver todas las solicitudes</Link>
         </section>
       )}
-      <div className="detail-columns">
       <section className="collection-surface" aria-label="Solicitudes individuales">
+        <div className="list-bar">
         <nav aria-label="Vistas de solicitudes" className="view-tabs">
           <Link href={scopedHref({})} aria-current={outside || focused ? undefined : "page"}>
             Todas{!outside && !focused && <span>{result.total}</span>}
           </Link>
           <Link href={scopedHref({ outside: true, openOnly: true })} aria-current={outside && !focused ? "page" : undefined}>
-            Abiertas fuera del catálogo{outside && !focused && <span>{result.total}</span>}
+            Fuera del catálogo{outside && !focused && <span>{result.total}</span>}
           </Link>
         </nav>
+        <PeriodFilter query={query} />
+        </div>
         {result.items.length ? (
           <DataTable
             label="Solicitudes individuales"
@@ -271,8 +280,7 @@ export async function InterestListContent({
               <TableRow>
                 <TableHead>Persona</TableHead>
                 <TableHead>Curso o tema</TableHead>
-                <TableHead className="max-md:hidden">Mes solicitado</TableHead>
-                <TableHead className="max-md:hidden">Registro</TableHead>
+                <TableHead className="max-md:hidden">Mes</TableHead>
                 <TableHead className="max-md:hidden">Estado</TableHead>
               </TableRow>
             </TableHeader>
@@ -280,6 +288,9 @@ export async function InterestListContent({
               {result.items.map((i) => (
                 <TableRow key={i.id}>
                   <TableCell>
+                    <div className="person-cell">
+                    <Iniciales nombre={i.person.full_name} className="max-md:hidden" />
+                    <div>
                     <Link
                       className="row-title is-cover"
                       href={"/admin/solicitudes/" + i.id}
@@ -292,12 +303,20 @@ export async function InterestListContent({
                     >
                       {i.person.full_name}
                     </Link>
-                    <Link
-                      className="row-meta relative z-1 w-fit hover:underline"
-                      href={interestListHref({ personId: i.person_id })}
-                    >
-                      Ver sus solicitudes
-                    </Link>
+                    <span className="row-meta">
+                      {(
+                        {
+                          portal: "Portal",
+                          whatsapp: "WhatsApp",
+                          telefono: "Teléfono",
+                          presencial: "Presencial",
+                          otro: "Otro",
+                        } as Record<string, string>
+                      )[i.source] ?? i.source}
+                      , {shortDate(i.created_at)}
+                    </span>
+                    </div>
+                    </div>
                   </TableCell>
                   <TableCell>
                     {i.course?.title ?? i.requested_topic}
@@ -309,22 +328,10 @@ export async function InterestListContent({
                   <TableCell className="whitespace-nowrap max-md:hidden">
                     {periodLabel(i.period_month)}
                   </TableCell>
-                  <TableCell className="max-md:hidden">
-                    <span>
-                      {(
-                        {
-                          portal: "Portal",
-                          whatsapp: "WhatsApp",
-                          telefono: "Teléfono",
-                          presencial: "Presencial",
-                          otro: "Otro",
-                        } as Record<string, string>
-                      )[i.source] ?? i.source}
-                    </span>
-                    <span className="row-meta">{date(i.created_at)}</span>
-                  </TableCell>
                   <TableCell className="whitespace-nowrap max-md:hidden">
-                    {interestStatusLabels[i.status] ?? i.status}
+                    <span className="rounded-[4px] bg-secondary px-2 py-0.5 text-xs font-medium">
+                      {interestStatusLabels[i.status] ?? i.status}
+                    </span>
                   </TableCell>
                 </TableRow>
               ))}
@@ -367,75 +374,55 @@ export async function InterestListContent({
         </nav>
       </section>
       {!focused && (
-        <aside aria-label="Lo que más piden" className="space-y-8">
-          <section>
-            <h2 className="section-title">Lo que más piden</h2>
-            <p className="text-[13px] text-muted-foreground">
-              Personas con solicitud abierta, hasta 50 cursos
-            </p>
+        <div className="detail-columns is-even">
+          <section className="panel">
+            <h2>Cursos más pedidos</h2>
             {courseGroups.length ? (
-              <ul className="demand-list">
+              <ul className="meter-list max-h-96 overflow-y-auto pr-2">
                 {courseGroups.map((c) => (
                   <li key={c.course_id}>
-                    <Link
-                      href={scopedHref({
-                        courseId: c.course_id,
-                        openOnly: true,
-                      })}
-                    >
+                    <Link href={scopedHref({ courseId: c.course_id, openOnly: true })}>
                       <span>{c.title}</span>
                       <strong>
                         {c.people_count}
-                        <span className="sr-only">
-                          {Number(c.people_count) === 1 ? " persona" : " personas"}
-                        </span>
+                        <span className="sr-only">{Number(c.people_count) === 1 ? " persona" : " personas"}</span>
                       </strong>
                     </Link>
+                    <div className="meter" aria-hidden="true">
+                      <span style={{ width: share(c.people_count, courseGroups) }} />
+                    </div>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="mt-2 text-muted-foreground">
-                Todavía no hay solicitudes abiertas de cursos del catálogo.
-              </p>
+              <p className="text-muted-foreground">Todavía no hay solicitudes abiertas de cursos del catálogo.</p>
             )}
           </section>
-          <section>
-            <h2 className="section-title">Temas fuera del catálogo</h2>
-            <p className="text-[13px] text-muted-foreground">
-              Hasta 50 temas; revisa los nombres parecidos
-            </p>
+          <section className="panel">
+            <h2>Temas fuera del catálogo</h2>
             {topics.length ? (
-              <ul className="demand-list">
-                {topics.map((t) => (
-                  <li key={t.topic}>
-                    <Link
-                      href={scopedHref({
-                        topic: t.topic,
-                        outside: true,
-                        openOnly: true,
-                      })}
-                    >
-                      <span>{t.topic}</span>
+              <ul className="meter-list max-h-96 overflow-y-auto pr-2">
+                {topics.map((c) => (
+                  <li key={c.topic}>
+                    <Link href={scopedHref({ topic: c.topic, outside: true, openOnly: true })}>
+                      <span>{c.topic}</span>
                       <strong>
-                        {t.people_count}
-                        <span className="sr-only">
-                          {Number(t.people_count) === 1 ? " persona" : " personas"}
-                        </span>
+                        {c.people_count}
+                        <span className="sr-only">{Number(c.people_count) === 1 ? " persona" : " personas"}</span>
                       </strong>
                     </Link>
+                    <div className="meter" aria-hidden="true">
+                      <span style={{ width: share(c.people_count, topics) }} />
+                    </div>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="mt-2 text-muted-foreground">
-                Nadie ha pedido un tema fuera del catálogo.
-              </p>
+              <p className="text-muted-foreground">Nadie ha pedido un tema fuera del catálogo.</p>
             )}
           </section>
-        </aside>
+        </div>
       )}
-      </div>
     </>
   );
 }
@@ -612,12 +599,7 @@ export async function InterestDetailContent({
   return (
     <>
       {notice[value(query.resultado)] && (
-        <div
-          role="status"
-          className="notice notice-success"
-        >
-          {notice[value(query.resultado)]}
-        </div>
+        <Flash message={notice[value(query.resultado)]} />
       )}
       <PageHeading
         title={item.person.full_name}
@@ -630,7 +612,7 @@ export async function InterestDetailContent({
       <div className="detail-columns is-even">
         <Card className="space-y-5">
           <h2>Datos de la solicitud</h2>
-          <dl className="space-y-3">
+          <dl className="space-y-4">
             <div>
               <dt className="text-muted-foreground">Periodo solicitado</dt>
               <dd>{periodLabel(item.period_month)}</dd>
@@ -677,11 +659,16 @@ export async function InterestDetailContent({
               </dd>
             </div>
           </dl>
-          <Button asChild variant="outline">
-            <Link href={"/admin/solicitudes/nueva?persona=" + item.person_id}>
-              Registrar otra consulta de esta persona
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <Button asChild variant="outline">
+              <Link href={"/admin/solicitudes/nueva?persona=" + item.person_id}>
+                Registrar otra consulta
+              </Link>
+            </Button>
+            <Link className="text-link" href={interestListHref({ personId: item.person_id })}>
+              Ver sus solicitudes
             </Link>
-          </Button>
+          </div>
         </Card>
         {canLink ? (
           <Card className="space-y-5">
@@ -720,7 +707,7 @@ export async function InterestDetailContent({
             <h2 className="section-title">Curso del catálogo</h2>
             <p className="text-sm leading-6 text-muted-foreground">
               {item.course
-                ? "La solicitud está vinculada al catálogo. Puedes consultar sus ediciones y asignar una del mes solicitado. La asignación conserva el interés; la preinscripción corresponde al flujo de inscripciones."
+                ? "Asignar un grupo conserva el interés; todavía no preinscribe a la persona."
                 : "Esta solicitud ya no está abierta para vinculación."}
             </p>
             {item.course && (
@@ -786,9 +773,9 @@ export async function InterestDetailContent({
           Hasta las 100 consultas y vinculaciones más recientes, de la más nueva
           a la más antigua.
         </p>
-        <ol className="divide-y divide-border">
+        <ol className="history-list">
           {events.map((e) => (
-            <li key={e.id} className="space-y-2 py-4">
+            <li key={e.id} className="space-y-1">
               <p className="text-sm font-medium">
                 {eventLabels[e.event_type] ?? e.event_type}
               </p>

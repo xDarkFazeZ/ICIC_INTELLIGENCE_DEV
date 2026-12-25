@@ -24,6 +24,15 @@ export type Database = {
         Update: never;
         Relationships: [];
       };
+      payments: {
+        Row: {
+          id: string; order_id: string; method: "transferencia" | "efectivo" | "fecap";
+          validated_amount: number; status: string; validated_at: string | null;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       portal_interest_requests: {
         Row: PortalReceipt;
         Insert: never;

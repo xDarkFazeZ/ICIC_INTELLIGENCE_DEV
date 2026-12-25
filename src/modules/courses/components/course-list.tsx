@@ -9,13 +9,16 @@ import { unstable_rethrow } from "next/navigation";
 import Link from "next/link";
 import {
   Search,
-  Trash2,
+  SlidersHorizontal,
   X,
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
+import { Flash } from "@/components/admin/flash";
+import { Estado } from "@/components/icic/estado";
+import { CourseImage } from "@/modules/portal/components/course-image";
 import { DataTable } from "@/components/ui/data-table";
 import { getCourseService } from "../server/context";
 import { CourseError } from "../errors";
@@ -27,7 +30,6 @@ import {
   type CourseSearchParams,
 } from "../services/list-query";
 import { CourseProblem } from "./course-problem";
-import { Estado } from "@/components/icic/estado";
 import { getInterestRepository } from "@/modules/interests/server/context";
 import { interestListHref } from "@/modules/interests/list-query";
 import { InterestError } from "@/modules/interests/service";
@@ -75,13 +77,11 @@ export async function CourseListContent({
       {(notice === "creado" ||
         notice === "actualizado" ||
         notice === "eliminado") && (
-        <div role="status" className="notice notice-success">
-          {notice === "creado"
+        <Flash message={notice === "creado"
             ? "Curso creado correctamente."
             : notice === "eliminado"
               ? "Curso eliminado definitivamente."
-              : "Cambios guardados correctamente."}
-        </div>
+              : "Cambios guardados correctamente."} />
       )}
       <section className="collection-surface" aria-label="Catálogo de cursos">
         <div className="collection-toolbar">
@@ -96,18 +96,22 @@ export async function CourseListContent({
             action="/admin/cursos"
             aria-label="Buscar y filtrar cursos"
           >
-            <div className="space-y-2">
-              <label htmlFor="course-search">Buscar curso</label>
-              <Input
-                id="course-search"
+            <label className="search-box">
+              <Search aria-hidden="true" />
+              <input
                 name="q"
                 type="search"
-                placeholder="Nombre del curso"
+                aria-label="Buscar curso"
+                placeholder="Buscar curso"
                 defaultValue={query.q}
                 maxLength={80}
               />
-            </div>
-            <div className="space-y-2">
+            </label>
+            <Button type="submit" variant="outline">Buscar</Button>
+            <details className="filters">
+              <summary><SlidersHorizontal aria-hidden="true" />Filtros</summary>
+              <div className="filter-fields">
+            <div>
               <label htmlFor="course-status">Estado</label>
               <Select
                 id="course-status"
@@ -119,7 +123,7 @@ export async function CourseListContent({
                 <option value="inactive">Inactivos</option>
               </Select>
             </div>
-            <div className="space-y-2">
+            <div>
               <label htmlFor="course-interest-month">Mes de interesados</label>
               <Input
                 id="course-interest-month"
@@ -134,10 +138,9 @@ export async function CourseListContent({
                 }
               />
             </div>
-            <Button type="submit" variant="outline">
-              <Search aria-hidden="true" />
-              Buscar
-            </Button>
+              <Button type="submit">Aplicar</Button>
+              </div>
+            </details>
           </form>
           {filtered && (
             <div className="filter-chips" aria-label="Filtros activos">
@@ -195,20 +198,25 @@ export async function CourseListContent({
               {result.records.map((course) => (
                 <TableRow key={course.id}>
                   <TableCell>
-                    <Link
-                      className="row-title is-cover"
-                      href={"/admin/cursos/" + course.id + "/editar"}
-                    >
-                      {course.title}
-                    </Link>
-                    <span className="row-meta">
-                      {course.level || "Sin nivel"}
-                      {!course.active && <span className="md:hidden">, inactivo</span>}
-                    </span>
+                    <div className="person-cell">
+                      <span className="relative h-11 w-18 shrink-0 overflow-hidden rounded-[5px] bg-muted">
+                        <CourseImage offering={{ ...course, course_id: course.id }} decorative sizes="72px" />
+                      </span>
+                      <div>
+                        <Link
+                          className="row-title is-cover"
+                          href={"/admin/cursos/" + course.id + "/editar"}
+                        >
+                          {course.title}
+                        </Link>
+                        <span className="row-meta">
+                          {course.level || "Sin nivel"}
+                          <span className="md:hidden">{!course.active && ", inactivo"}</span>
+                        </span>
+                      </div>
+                    </div>
                   </TableCell>
-                  <TableCell className="max-md:hidden">
-                    {course.category || <span className="text-muted-foreground">Sin categoría</span>}
-                  </TableCell>
+                  <TableCell className="max-md:hidden">{course.category || "Sin categoría"}</TableCell>
                   <TableCell className="max-md:hidden">
                     <Estado dominio="curso" valor={course.active ? "activo" : "inactivo"} />
                   </TableCell>
@@ -232,26 +240,12 @@ export async function CourseListContent({
                   </TableCell>
                   <TableCell className="max-md:hidden">
                     <div className="row-actions">
-                      <Button asChild variant="outline" size="sm">
+                      <Button asChild variant="ghost" size="sm">
                         <Link
                           href={"/admin/ediciones?curso_id=" + course.id}
                           aria-label={"Ver ediciones de " + course.title}
                         >
-                          Ediciones
-                        </Link>
-                      </Button>
-                      <Button
-                        asChild
-                        variant="ghost"
-                        size="icon"
-                        
-                      >
-                        <Link
-                          href={"/admin/cursos/" + course.id + "/eliminar"}
-                          aria-label={"Revisar eliminación de " + course.title}
-                          title="Revisar eliminación"
-                        >
-                          <Trash2 aria-hidden="true" />
+                          Ver ediciones
                         </Link>
                       </Button>
                     </div>
@@ -288,7 +282,7 @@ export async function CourseListContent({
           aria-label="Paginación de cursos"
         >
           <span>
-            {start} a {end} de {result.total} cursos, página {result.page} de {pages}
+            {start} a {end} de {result.total} cursos
           </span>
           <div className="flex gap-2">
             {result.page > 1 && (

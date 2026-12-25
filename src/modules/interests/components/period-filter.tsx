@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CalendarDays } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { periodLabel } from "@/lib/period";
@@ -7,19 +8,27 @@ export function PeriodFilter({ query }: { query: InterestListQuery }) {
   const scope = { ...query, period: undefined };
   const plain = new URL(interestListHref(scope), "http://127.0.0.1:3000");
   return (
-    <div className="collection-toolbar">
+    <details className="filters" key={query.period ?? "all"}>
+      <summary>
+        <CalendarDays aria-hidden="true" />
+        <span className="first-letter:uppercase">
+          {query.period === "sin-periodo"
+            ? "Sin periodo"
+            : query.period
+              ? periodLabel(query.period)
+              : "Todos los meses"}
+        </span>
+      </summary>
       <form
-        key={query.period ?? "all"}
         method="get"
         aria-label="Filtrar solicitudes por periodo"
+        className="filter-fields"
       >
         {Array.from(plain.searchParams).map(([k, v]) => (
           <input key={k} type="hidden" name={k} value={v} />
         ))}
-        <div className="space-y-2">
-          <label htmlFor="demand-month" className="block text-sm font-medium">
-            Mes solicitado
-          </label>
+        <div>
+          <label htmlFor="demand-month">Mes solicitado</label>
           <Input
             id="demand-month"
             name="periodo"
@@ -31,12 +40,10 @@ export function PeriodFilter({ query }: { query: InterestListQuery }) {
             }
           />
         </div>
-        <Button type="submit" variant="outline">
-          Ver periodo
-        </Button>
+        <Button type="submit">Ver mes</Button>
         {query.period && (
           <Button asChild variant="ghost">
-            <Link href={interestListHref(scope)}>Todos los periodos</Link>
+            <Link href={interestListHref(scope)}>Todos los meses</Link>
           </Button>
         )}
         <Button asChild variant="ghost">
@@ -45,14 +52,6 @@ export function PeriodFilter({ query }: { query: InterestListQuery }) {
           </Link>
         </Button>
       </form>
-      <p role="status" className="mt-2 text-[13px] text-muted-foreground">
-        Por mes solicitado:{" "}
-        {query.period === "sin-periodo"
-          ? "Sin periodo"
-          : query.period
-            ? periodLabel(query.period)
-            : "Todos los periodos"}
-      </p>
-    </div>
+    </details>
   );
 }

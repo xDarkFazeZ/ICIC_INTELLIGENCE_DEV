@@ -19,8 +19,8 @@ export default function Page({
         title="Interesados"
         action={
           <>
-            <Button asChild variant="outline">
-              <Link href="/admin/solicitudes/portal">Revisar contactos del portal</Link>
+            <Button asChild variant="ghost">
+              <Link href="/admin/solicitudes/portal">Contactos del portal</Link>
             </Button>
             <Button asChild>
               <Link href="/admin/solicitudes/nueva">Registrar interés</Link>

@@ -1,18 +1,19 @@
 "use client";
-import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
-  Search,
-  X,
-  SlidersHorizontal,
   ArrowRight,
-  ArrowUpRight,
+  CalendarDays,
+  Search,
+  SlidersHorizontal,
+  Users,
+  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
-import { Input, Select } from "@/components/ui/input";
+import { Select } from "@/components/ui/input";
 import {
   Sheet,
   SheetTrigger,
@@ -29,21 +30,14 @@ import {
   emptyCatalogQuery,
   type CatalogQuery,
 } from "../catalog-query";
-import { normalizeSearch, modalityLabel } from "../presentation";
+import { coursePhoto, normalizeSearch, modalityLabel } from "../presentation";
 import { CourseCard } from "./course-card";
 import type { PublicOffering } from "../types";
 
 export function CourseCatalog({ offerings }: { offerings: PublicOffering[] }) {
   const params = useSearchParams();
   const raw = readCatalogQuery(params);
-  const searchInput = useRef<HTMLInputElement>(null);
   const appliedSearch = useRef(raw.q);
-  useEffect(() => {
-    if (appliedSearch.current !== raw.q && searchInput.current) {
-      searchInput.current.value = raw.q;
-      appliedSearch.current = raw.q;
-    }
-  }, [raw.q]);
   const categories = [
     ...new Set(
       offerings
@@ -69,6 +63,12 @@ export function CourseCatalog({ offerings }: { offerings: PublicOffering[] }) {
   };
   const [filtersOpen, setFiltersOpen] = useState(false);
   const results = useRef<HTMLHeadingElement>(null);
+  // El buscador vive en la cabecera: al buscar, el foco pasa a los resultados.
+  useEffect(() => {
+    if (appliedSearch.current === raw.q) return;
+    appliedSearch.current = raw.q;
+    if (raw.q) results.current?.focus();
+  }, [raw.q]);
   const filtered = offerings
     .filter(
       (item) =>
@@ -100,10 +100,7 @@ export function CourseCatalog({ offerings }: { offerings: PublicOffering[] }) {
       ...readCatalogQuery(new URLSearchParams(window.location.search)),
       ...patch,
     };
-    if (patch.q !== undefined && searchInput.current) {
-      searchInput.current.value = next.q;
-      appliedSearch.current = next.q;
-    }
+    if (patch.q !== undefined) appliedSearch.current = next.q;
     const query = catalogParams(next).toString();
     window.history.pushState(
       null,
@@ -115,13 +112,8 @@ export function CourseCatalog({ offerings }: { offerings: PublicOffering[] }) {
       results.current?.scrollIntoView({ block: "start", behavior: "instant" });
     }
   }
-  function search(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const query = String(new FormData(event.currentTarget).get("q") ?? "")
-      .trim()
-      .slice(0, 160);
-    update({ q: query }, true);
-  }
+  // Al buscar no hay portada: los resultados son el título de la página.
+  const ResultsHeading = filters.q ? "h1" : "h2";
   function controls(prefix: string) {
     return (
       <div className="store-filter-fields">
@@ -187,91 +179,82 @@ export function CourseCatalog({ offerings }: { offerings: PublicOffering[] }) {
   }
   return (
     <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
-      <section className="store-hero" aria-labelledby="store-hero-title">
-        <Image
-          src="/portal/construccion.webp"
-          alt=""
-          fill
-          preload
-          sizes="(min-width: 1440px) 580px, (min-width: 900px) 42vw, 1px"
-          className="store-hero-photo"
-        />
-        <div className="store-hero-content">
-          <h1 id="store-hero-title">¿Qué quieres aprender?</h1>
-          <p className="store-hero-description">
-            Cursos y charlas para profesionales de la construcción.
-          </p>
-          <form
-            className="store-search"
-            role="search"
-            aria-label="Buscar capacitaciones"
-            action="/cursos"
-            method="get"
-            onSubmit={search}
-          >
-            <label htmlFor="store-search-input" className="sr-only">
-              Busca un curso, tema o herramienta
-            </label>
-            <Search aria-hidden="true" />
-            <Input
-              ref={searchInput}
-              id="store-search-input"
-              type="search"
-              name="q"
-              maxLength={160}
-              defaultValue={filters.q}
-              placeholder="Busca un curso o tema…"
-              autoComplete="off"
-            />
-            <Button type="submit">
-              Buscar
-              <ArrowRight aria-hidden="true" />
-            </Button>
-          </form>
-        </div>
-        <span className="store-photo-caption">
-          Construcción · Imagen de referencia
-        </span>
-      </section>
-      <nav className="store-categories" aria-label="Categorías de capacitación">
-        <ul>
-          {["", ...categories].map((item) => (
-            <li key={item}>
-              <Button
-                type="button"
-                variant="ghost"
-                aria-pressed={filters.categoria === item}
-                onClick={() => update({ categoria: item })}
-              >
-                {item || "Todas"}
+      {!filters.q && (
+        <>
+          <section className="store-hero" aria-labelledby="store-hero-title">
+            <Image src="/portal/construccion.webp" alt="" fill loading="eager"
+              sizes="(min-width: 1300px) 1280px, 100vw" />
+            <div className="store-hero-content">
+              <h1 id="store-hero-title">Aprende lo que tu próxima obra necesita</h1>
+              <p>
+                Cursos y charlas del ICIC para quienes construyen: oficios,
+                software, costos y administración.
+              </p>
+              <Button type="button" onClick={() => { results.current?.focus(); results.current?.scrollIntoView({ block: "start" }); }}>
+                Ver los cursos
               </Button>
-            </li>
-          ))}
-        </ul>
-      </nav>
+            </div>
+          </section>
+          {categories.length > 1 && (
+            <section className="store-topics" aria-labelledby="topics-title">
+              <div>
+                <h2 id="topics-title">Elige por dónde empezar</h2>
+                <p>Cada tema reúne cursos y charlas en los que ya puedes registrar tu interés.</p>
+              </div>
+              <ul>
+                {categories.slice(0, 3).map((item) => {
+                  const total = offerings.filter((o) => o.category === item).length;
+                  return (
+                    <li key={item}>
+                      <button type="button" onClick={() => update({ categoria: item }, true)}>
+                        <Image src={coursePhoto(item).src} alt="" fill
+                          sizes="(min-width: 1024px) 290px, 80vw" />
+                        <span>
+                          <span><strong>{item}</strong>{total} {total === 1 ? "actividad" : "actividades"}</span>
+                          <ArrowRight aria-hidden="true" />
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
+        </>
+      )}
       <section className="store-catalog" aria-labelledby="catalog-results">
         <div className="store-catalog-heading">
           <div>
-            <h2 id="catalog-results" ref={results} tabIndex={-1}>
-              {filters.q ? "Resultados de búsqueda" : "Cursos y charlas"}
-            </h2>
+            <ResultsHeading id="catalog-results" ref={results} tabIndex={-1}>
+              {filters.q ? "Resultados de «" + filters.q + "»" : "Cursos y charlas disponibles"}
+            </ResultsHeading>
           </div>
           <SheetTrigger asChild>
-            <Button variant="outline" className="store-mobile-filters">
+            <Button variant="outline" className="store-filters">
               <SlidersHorizontal aria-hidden="true" />
-              Filtros{count ? " · " + count : ""}
+              Filtros{count ? " (" + count + ")" : ""}
             </Button>
           </SheetTrigger>
         </div>
-        <div className="store-desktop-filters">{controls("desktop-")}</div>
-        <div className="store-results-line">
-          <p role="status">
-            {filtered.length}{" "}
-            {filtered.length === 1 ? "actividad" : "actividades"}
-            {filters.q ? " para «" + filters.q + "»" : ""}
-          </p>
-          <span>Oferta planeada · Registro de interés</span>
-        </div>
+        <nav className="store-categories" aria-label="Categorías de capacitación">
+          <ul>
+            {["", ...categories].map((item) => (
+              <li key={item}>
+                <button
+                  type="button"
+                  aria-pressed={filters.categoria === item}
+                  onClick={() => update({ categoria: item })}
+                >
+                  {item || "Todas"}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <p className="store-results-line" role="status">
+          {filtered.length}{" "}
+          {filtered.length === 1 ? "actividad" : "actividades"}
+        </p>
         {(filters.q || count > 0) && (
           <div className="store-active-filters" aria-label="Filtros activos">
             {(
@@ -357,18 +340,21 @@ export function CourseCatalog({ offerings }: { offerings: PublicOffering[] }) {
           actividad está sujeta a confirmación.
         </p>
       </section>
-      <section className="store-business-banner">
+      <section className="store-business-banner" aria-labelledby="business-title">
         <div>
-          <p className="store-eyebrow">Capacitación para empresas</p>
-          <h2>El siguiente paso también puede ser en equipo.</h2>
-          <p>Conoce las opciones de capacitación para tu empresa.</p>
+          <h2 id="business-title">Capacita a todo tu equipo</h2>
+          <p>Consulta lugares en un curso abierto o pide un grupo solo para tu empresa.</p>
+          <ul>
+            <li><Users aria-hidden="true" />Un grupo solo para tu equipo</li>
+            <li><CalendarDays aria-hidden="true" />Cursos abiertos del catálogo</li>
+          </ul>
+          <Button asChild>
+            <Link href="/empresas">Ver opciones para empresas</Link>
+          </Button>
         </div>
-        <Button asChild variant="outline">
-          <Link href="/empresas">
-            Explorar opciones
-            <ArrowUpRight aria-hidden="true" />
-          </Link>
-        </Button>
+        <div className="store-business-photo" aria-hidden="true">
+          <Image src="/portal/capacitacion.webp" alt="" fill sizes="(min-width: 768px) 520px, 100vw" />
+        </div>
       </section>
       <SheetContent
         className="portal-filter-sheet"
@@ -388,7 +374,7 @@ export function CourseCatalog({ offerings }: { offerings: PublicOffering[] }) {
             Encuentra una actividad para tu próximo paso.
           </SheetDescription>
         </SheetHeader>
-        {controls("mobile-")}
+        {controls("filter-")}
         <div className="store-filter-actions">
           <Button
             type="button"

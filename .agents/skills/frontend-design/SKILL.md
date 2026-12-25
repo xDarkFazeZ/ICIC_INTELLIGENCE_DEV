@@ -16,6 +16,19 @@ Ante contradicciones visuales posteriores, aplica primero estos criterios. Conse
 - Reutiliza shadcn/ui y variables del proyecto. Usa texto oscuro, fondos claros y rojo institucional para la acción principal. Separa con espacio antes de añadir bordes. Suprime instrucciones que repitan el título o el botón.
 - Revisa a 375 y 1280 px con teclado y puntero. Documenta qué recorridos se completaron y cuáles no se pudieron verificar.
 
+## 0. Diseño vigente: tablero institucional (25 de diciembre de 2026)
+
+El usuario rechazó la versión minimalista («se me hace muy simple») y pidió un tablero con la estructura de Admindek, en rojo, blanco y gris de la CMIC. Esta sección manda sobre cualquier medida, color o composición distinta en el resto de esta skill. No vuelvas a la dirección minimalista.
+
+- **Estructura:** menú lateral gris oscuro por grupos (`admin-shell.tsx`), barra superior blanca y contenido sobre lienzo gris claro. El menú se contrae y en teléfono abre como panel.
+- **Todo vive en tarjetas blancas:** `.panel` para secciones con encabezado, `.collection-surface` para listas y `.stack` para apilarlas. No anides tarjetas.
+- **Color:** tokens en `:root` de `src/app/globals.css`. Rojo `--primary` y `--primary-deep`, menú `--sidebar`, lienzo `--background`. Sin azul, verde ni morado decorativos.
+- **Tablas:** `SmartTable` (TanStack) cuando la lista completa ya está en el cliente: ordena, oculta columnas, pagina y exporta CSV. Las listas que pagina el servidor usan `DataTable`.
+- **Personas** con `Iniciales`; **estados** con `Estado`, en etiqueta sólida; **confirmaciones** con `Flash` (Sonner).
+- **Gráficas** con Chart.js en `dashboard/components/charts.tsx`. Cada una responde una pregunta, trae «Ver datos» y usa datos reales. Rojo para la serie principal y gris para la secundaria.
+- **Horas-hombre** = inscritos confirmados × horas de las sesiones. FECAP es cobertura y se muestra aparte de los ingresos.
+- **Formularios nuevos** con React Hook Form y Zod en el cliente; la acción del servidor vuelve a validar.
+
 ## 1. Mandato de diseño
 
 Actúa como product designer senior y frontend engineer. Construye una herramienta de trabajo que el personal de ICIC–CMIC Aguascalientes pueda utilizar varias horas al día. La interfaz debe tener criterio editorial, precisión, personalidad institucional y una experiencia operacional excelente. La modernidad surge de la composición, tipografía, ritmo, densidad, interacción y calidad de ejecución, no de efectos visuales de moda.

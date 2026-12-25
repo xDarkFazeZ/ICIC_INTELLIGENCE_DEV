@@ -1,30 +1,31 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
-import { ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+export const metadata: Metadata = { title: "Seguimiento de tu solicitud" };
 export default function Page() {
   return (
-    <section className="portal-transaction">
-      <div className="portal-transaction-intro">
-        <h1>Seguimiento de tu solicitud</h1>
-        <p>El equipo de ICIC te contactará por el correo o teléfono que registraste para revisar tu inscripción.</p>
-        <p>Registrar interés no confirma un lugar ni genera un cobro.</p>
-        <Button asChild variant="outline" className="mt-6">
-          <Link href="/cursos">
-            Explorar capacitaciones
-            <ArrowUpRight aria-hidden="true" />
-          </Link>
-        </Button>
-      </div>
-      <div className="course-detail-image">
-        <Image
-          src="/portal/planos.webp"
-          alt="Planos de arquitectura; imagen de referencia."
-          fill
-          loading="eager"
-          sizes="(min-width: 1024px) 50vw, 100vw"
-        />
-      </div>
+    <section className="portal-follow">
+      <header className="portal-intro">
+        <h1>Qué sigue después de registrarte</h1>
+        <p>El equipo de ICIC te acompaña por el correo o teléfono que dejaste en tu solicitud.</p>
+      </header>
+      <ol className="portal-steps">
+        <li>
+          <h2>Revisamos tu solicitud</h2>
+          <p>Registrar tu interés no genera un cobro ni reserva un lugar.</p>
+        </li>
+        <li>
+          <h2>Te contactamos</h2>
+          <p>Resolvemos tus dudas y vemos contigo las fechas y la tarifa que te corresponde.</p>
+        </li>
+        <li>
+          <h2>Confirmamos tu inscripción</h2>
+          <p>Si decides tomar el curso, el equipo te explica cómo pagar y te avisa cuando tu lugar esté confirmado.</p>
+        </li>
+      </ol>
+      <Button asChild variant="outline">
+        <Link href="/cursos">Ver cursos y charlas</Link>
+      </Button>
     </section>
   );
 }

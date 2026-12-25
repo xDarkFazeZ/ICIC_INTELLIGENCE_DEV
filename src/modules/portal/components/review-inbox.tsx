@@ -2,6 +2,8 @@ import { unstable_rethrow } from "next/navigation";
 import Link from "next/link";
 import { getPrototypeDatabase } from "@/lib/supabase/server";
 import { InterestRepository } from "@/modules/interests/repository";
+import { Flash } from "@/components/admin/flash";
+import { Iniciales } from "@/components/icic/iniciales";
 import { Card } from "@/components/ui/card";
 import { PortalReviewForm } from "./review-form";
 export async function PortalReviewInbox({
@@ -64,20 +66,20 @@ export async function PortalReviewInbox({
   }
   const { query, page, rows, editions, courses, count } = view;
   return (
-    <div>
+    <div className="stack">
       {query.resultado === "resuelto" && (
-        <p role="status" className="notice notice-success">
-          Solicitud revisada. El interés ya aparece en su curso y periodo.
-        </p>
+        <Flash message="Solicitud revisada. El interés ya aparece en su curso." />
       )}
-      <p className="mb-8 text-muted-foreground">
+      <p className="text-muted-foreground">
         {count === 1 ? "1 solicitud pendiente" : (count ?? 0) + " solicitudes pendientes"}. Al resolverla, la persona cuenta como interesada.
       </p>
       {rows.map((r) => {
         const ed = editions.data?.find((e) => e.id === r.edition_id);
         return (
           <Card key={r.request_id} className="is-narrow space-y-5">
-            <div className="space-y-2">
+            <div className="flex items-start gap-4">
+              <Iniciales nombre={r.payload.full_name} />
+              <div className="min-w-0 space-y-2">
               <h2 className="section-title">{r.payload.full_name}</h2>
               <p className="text-sm">
                 {courses.data?.find((c) => c.id === ed?.course_id)?.title ??
@@ -99,6 +101,7 @@ export async function PortalReviewInbox({
               {r.payload.notes && (
                 <p className="whitespace-pre-wrap text-sm">{r.payload.notes}</p>
               )}
+              </div>
             </div>
             <PortalReviewForm requestId={r.request_id} matches={r.matches} />
           </Card>

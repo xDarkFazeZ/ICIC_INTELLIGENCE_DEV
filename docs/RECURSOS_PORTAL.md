@@ -15,4 +15,4 @@ Se verificó cada página de origen como imagen gratuita bajo la [licencia Unspl
 
 La cabecera utiliza la fachada con un tratamiento localizado para contraste; las tarjetas usan una proporción 16:10 y recorte object-fit, sin carteles con texto incrustado. El primer recurso del catálogo y las imágenes principales de detalle cargan de forma anticipada; las demás tarjetas usan carga diferida. La cabecera utiliza preload.
 
-La relación por categoría/slug vive en src/modules/portal/presentation.ts. Las URLs y licencias verificadas se registran también en public/portal/photo-sources.json. El pie público incluye créditos y una aclaración del carácter ilustrativo de las fotografías. Reemplazar estos recursos por fotografía institucional cuando esté disponible no requiere modificar la base de datos.
+La relación por categoría/slug vive en src/modules/portal/presentation.ts. Las URLs y licencias verificadas se registran también en public/portal/photo-sources.json. El pie público no muestra créditos, por decisión del usuario (25 de diciembre de 2026). Reemplazar estos recursos por fotografía institucional cuando esté disponible no requiere modificar la base de datos.

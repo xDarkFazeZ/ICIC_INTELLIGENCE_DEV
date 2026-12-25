@@ -1,61 +1,52 @@
-import {
-  Ban,
-  CircleCheck,
-  CircleDashed,
-  Clock,
-  Minus,
-  Users,
-  type LucideIcon,
-} from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
- * El color aparece solo cuando alguien del equipo tiene que hacer algo
- * (atencion). Lo demás queda en texto neutro para que, al recorrer la tabla,
- * resalte únicamente el trabajo pendiente.
+ * Etiqueta de estado con los tonos institucionales: gris claro para lo que
+ * sigue su curso, gris oscuro para lo resuelto y rojo solo para lo que espera
+ * una acción del equipo.
  */
 type Tono = "neutro" | "listo" | "atencion";
-type Definicion = { texto: string; tono: Tono; icono: LucideIcon };
+type Definicion = { texto: string; tono: Tono };
 
 const ESTADOS: Record<string, Record<string, Definicion>> = {
   edicion: {
-    planeada: { texto: "Planeada", tono: "neutro", icono: CircleDashed },
-    borrador: { texto: "Recaudando alumnos", tono: "neutro", icono: CircleDashed },
-    aprobada: { texto: "Activo", tono: "listo", icono: CircleCheck },
-    publicada: { texto: "Publicada", tono: "listo", icono: CircleCheck },
-    en_curso: { texto: "En curso", tono: "listo", icono: CircleCheck },
-    finalizada: { texto: "Finalizada", tono: "neutro", icono: Minus },
-    cancelada: { texto: "Cancelado", tono: "neutro", icono: Ban },
-    reprogramada: { texto: "Reprogramada", tono: "neutro", icono: Clock },
+    planeada: { texto: "Planeada", tono: "neutro" },
+    borrador: { texto: "Recaudando alumnos", tono: "neutro" },
+    aprobada: { texto: "Activo", tono: "listo" },
+    publicada: { texto: "Publicada", tono: "listo" },
+    en_curso: { texto: "En curso", tono: "listo" },
+    finalizada: { texto: "Finalizada", tono: "neutro" },
+    cancelada: { texto: "Cancelado", tono: "neutro" },
+    reprogramada: { texto: "Reprogramada", tono: "neutro" },
   },
   inscripcion: {
-    interesada: { texto: "Interesado", tono: "neutro", icono: Minus },
-    preinscrita: { texto: "Preinscrito", tono: "neutro", icono: CircleDashed },
-    confirmada: { texto: "Inscrito", tono: "listo", icono: CircleCheck },
+    interesada: { texto: "Interesado", tono: "neutro" },
+    preinscrita: { texto: "Preinscrito", tono: "neutro" },
+    confirmada: { texto: "Inscrito", tono: "listo" },
   },
   pago: {
-    sin_orden: { texto: "Sin orden", tono: "neutro", icono: Minus },
-    grupal: { texto: "Orden grupal", tono: "neutro", icono: Users },
-    pendiente: { texto: "Sin pago", tono: "neutro", icono: CircleDashed },
-    parcial: { texto: "Pago parcial", tono: "neutro", icono: CircleDashed },
-    revision: { texto: "En revisión", tono: "atencion", icono: Clock },
-    cubierto: { texto: "Pagado", tono: "listo", icono: CircleCheck },
-    sin_costo: { texto: "Sin costo", tono: "listo", icono: CircleCheck },
+    sin_orden: { texto: "Sin orden", tono: "neutro" },
+    grupal: { texto: "Orden grupal", tono: "neutro" },
+    pendiente: { texto: "Sin pago", tono: "neutro" },
+    parcial: { texto: "Pago parcial", tono: "neutro" },
+    revision: { texto: "En revisión", tono: "atencion" },
+    cubierto: { texto: "Pagado", tono: "listo" },
+    sin_costo: { texto: "Sin costo", tono: "listo" },
   },
   portal: {
-    review: { texto: "Identidad por revisar", tono: "atencion", icono: Clock },
-    registered: { texto: "Interés registrado", tono: "listo", icono: CircleCheck },
+    review: { texto: "Identidad por revisar", tono: "atencion" },
+    registered: { texto: "Interés registrado", tono: "listo" },
   },
   curso: {
-    activo: { texto: "Activo", tono: "listo", icono: CircleCheck },
-    inactivo: { texto: "Inactivo", tono: "neutro", icono: Minus },
+    activo: { texto: "Activo", tono: "listo" },
+    inactivo: { texto: "Inactivo", tono: "neutro" },
   },
 };
 
 const TONOS: Record<Tono, string> = {
-  neutro: "text-muted-foreground",
-  listo: "text-foreground [&_svg]:text-success",
-  atencion: "-mx-1.5 rounded-sm bg-warning-subtle px-1.5 font-medium text-warning",
+  neutro: "bg-secondary text-foreground",
+  listo: "bg-sidebar-accent text-white",
+  atencion: "bg-primary text-white",
 };
 
 export function Estado({
@@ -68,11 +59,10 @@ export function Estado({
   className?: string;
 }) {
   // Un valor nuevo del servidor se muestra tal cual, sin ocultarlo.
-  const { texto, tono, icono: Icono } = ESTADOS[dominio][valor] ??
-    { texto: valor, tono: "neutro", icono: Minus };
+  const { texto, tono } = ESTADOS[dominio][valor] ??
+    { texto: valor, tono: "neutro" as const };
   return (
-    <span className={cn("inline-flex w-fit items-center gap-1.5 whitespace-nowrap", TONOS[tono], className)}>
-      <Icono aria-hidden="true" className="size-3.5 shrink-0" />
+    <span className={cn("inline-flex w-fit items-center rounded-[4px] px-2 py-0.5 text-xs leading-[18px] font-medium whitespace-nowrap", TONOS[tono], className)}>
       {texto}
     </span>
   );

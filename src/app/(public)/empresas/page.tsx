@@ -1,18 +1,14 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 export const metadata: Metadata = { title: "Capacitación para empresas" };
 export default function CompaniesPage() {
   return (
     <>
-      <header className="company-intro">
-        <p className="store-eyebrow">ICIC · Empresas</p>
+      <header className="portal-intro">
         <h1>Capacitación para tu equipo</h1>
-        <p>
-          Elige un curso abierto o solicita una capacitación para tu empresa.
-        </p>
+        <p>Elige según cuántas personas son y qué tan específico es el tema.</p>
       </header>
       <div className="company-options">
         <section className="company-option">
@@ -22,20 +18,17 @@ export default function CompaniesPage() {
               alt="Asistentes a una conferencia profesional; imagen de referencia."
               fill
               loading="eager"
-              sizes="(min-width: 768px) 50vw, 100vw"
+              sizes="(min-width: 1200px) 564px, (min-width: 640px) 50vw, 100vw"
             />
           </div>
           <h2>Lugares en cursos abiertos</h2>
           <p>
-            Consulta las actividades planeadas para integrantes de tu equipo.
-            Cada participante puede registrar su interés; la disponibilidad y
-            las condiciones se revisan antes de una inscripción.
+            Para algunas personas y un tema del catálogo. Cada participante
+            registra su interés; el equipo revisa la disponibilidad y las
+            condiciones antes de inscribirlo.
           </p>
           <Button asChild variant="outline">
-            <Link href="/cursos">
-              Explorar capacitaciones
-              <ArrowUpRight aria-hidden="true" />
-            </Link>
+            <Link href="/cursos">Ver cursos y charlas</Link>
           </Button>
         </section>
         <section className="company-option">
@@ -45,21 +38,17 @@ export default function CompaniesPage() {
               alt="Equipo revisando planos de un proyecto; imagen de referencia."
               fill
               loading="eager"
-              sizes="(min-width: 768px) 50vw, 100vw"
+              sizes="(min-width: 1200px) 564px, (min-width: 640px) 50vw, 100vw"
             />
           </div>
-          <h2>Capacitación para tu empresa</h2>
+          <h2>Un grupo solo para tu empresa</h2>
           <p>
-            Un curso cerrado requiere revisión específica con el equipo de ICIC.
-            La captura empresarial completa aún está en preparación; puedes
-            consultar la oferta y comentar tus necesidades en una solicitud
-            individual de interés.
+            Para un equipo completo o un tema a la medida. Se revisa
+            directamente con ICIC: elige la actividad más parecida y cuéntanos
+            en los comentarios qué necesitan.
           </p>
           <Button asChild variant="outline">
-            <Link href="/solicitudes">
-              Consultar actividades y solicitar información
-              <ArrowUpRight aria-hidden="true" />
-            </Link>
+            <Link href="/solicitudes">Pedir información</Link>
           </Button>
         </section>
       </div>

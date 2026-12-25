@@ -7,10 +7,11 @@ import {
 } from "@/components/ui/table";
 import { DataTable } from "@/components/ui/data-table";
 import { PageHeading } from "@/components/ui/page-heading";
-import { BarraCupo, LeyendaCupo } from "@/components/icic/barra-cupo";
+import { BarraCupo } from "@/components/icic/barra-cupo";
+import { Flash } from "@/components/admin/flash";
 import { Estado } from "@/components/icic/estado";
 import Link from "next/link";
-import { ArrowLeft, Trash2, X } from "lucide-react";
+import { ArrowLeft, SlidersHorizontal, X } from "lucide-react";
 import { notFound, unstable_rethrow } from "next/navigation";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
@@ -24,8 +25,9 @@ import { getEditionRepository } from "../server/context";
 import { EditionError } from "../service";
 import { editionStatuses } from "../types";
 import { EditionForm } from "./edition-form";
-import { GroupRoster } from "./group-roster";
-import { ProgramSummary } from "./program-summary";
+import { GroupAccounts, GroupRoster } from "./group-roster";
+import { GroupStatus } from "./group-status";
+import { ProgramPrices, ProgramSummary } from "./program-summary";
 const displayDate = (value: string | null) =>
   value
     ? new Intl.DateTimeFormat("es-MX", {
@@ -111,9 +113,7 @@ export async function EditionList({
   return (
     <>
       {notice === "eliminada" && (
-        <p role="status" className="notice notice-success">
-          Edición eliminada correctamente.
-        </p>
+        <Flash message="Edición eliminada" />
       )}
       <section className="collection-surface" aria-label="Ediciones de cursos">
         <div className="collection-toolbar">
@@ -122,8 +122,8 @@ export async function EditionList({
             method="get"
             aria-label="Filtrar ediciones"
           >
-            <div className="space-y-2">
-              <label htmlFor="editions-course">Curso</label>
+            <div className="filter-main">
+              <label htmlFor="editions-course" className="sr-only">Curso</label>
               <Select
                 id="editions-course"
                 name="curso_id"
@@ -138,7 +138,11 @@ export async function EditionList({
                 ))}
               </Select>
             </div>
-            <div className="space-y-2">
+            <Button variant="outline" type="submit">Ver</Button>
+            <details className="filters">
+              <summary><SlidersHorizontal aria-hidden="true" />Filtros</summary>
+              <div className="filter-fields">
+            <div>
               <label htmlFor="editions-period">Periodo</label>
               <Input
                 id="editions-period"
@@ -149,7 +153,7 @@ export async function EditionList({
                 max="2099-12"
               />
             </div>
-            <div className="space-y-2">
+            <div>
               <label htmlFor="editions-status">Estado</label>
               <Select id="editions-status" name="estado" defaultValue={status}>
                 <option value="">Todos</option>
@@ -160,9 +164,9 @@ export async function EditionList({
                 ))}
               </Select>
             </div>
-            <Button variant="outline" type="submit">
-              Filtrar
-            </Button>
+            <Button type="submit">Aplicar</Button>
+              </div>
+            </details>
           </form>
           {(courseId || period || status) && (
             <div className="filter-chips">
@@ -179,13 +183,10 @@ export async function EditionList({
           >
             <TableHeader>
               <TableRow>
-                <TableHead>Curso y edición</TableHead>
+                <TableHead>Curso</TableHead>
                 <TableHead className="max-md:hidden">Fechas</TableHead>
                 <TableHead className="max-md:hidden">Estado</TableHead>
-                <TableHead className="numeric max-lg:hidden">Intereses</TableHead>
-                <TableHead className="numeric max-lg:hidden">Preinscritos</TableHead>
-                <TableHead>Cupo</TableHead>
-                <TableHead className="max-md:hidden"><span className="sr-only">Acciones</span></TableHead>
+                <TableHead>Inscritos</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -216,10 +217,6 @@ export async function EditionList({
                   <TableCell className="max-md:hidden">
                     <Estado dominio="edicion" valor={e.status} />
                   </TableCell>
-                  <TableCell className="numeric max-lg:hidden">
-                    {e.linked_interests}
-                  </TableCell>
-                  <TableCell className="numeric max-lg:hidden">{e.preinscribed}</TableCell>
                   <TableCell className="w-44">
                     <BarraCupo
                       confirmados={e.confirmed}
@@ -228,26 +225,6 @@ export async function EditionList({
                       cupo={e.capacity}
                       className="max-md:w-32"
                     />
-                  </TableCell>
-                  <TableCell className="max-md:hidden">
-                    <div className="row-actions">
-                      {e.status === "borrador" && (
-                        <Button asChild variant="ghost" size="icon">
-                          <Link
-                            href={"/admin/ediciones/" + e.id + "/eliminar"}
-                            aria-label={
-                              "Revisar eliminación de " +
-                              e.course_title +
-                              ", " +
-                              (e.label ?? "edición sin nombre")
-                            }
-                            title="Revisar eliminación"
-                          >
-                            <Trash2 aria-hidden="true" />
-                          </Link>
-                        </Button>
-                      )}
-                    </div>
                   </TableCell>
                 </TableRow>
               ))}
@@ -268,14 +245,12 @@ export async function EditionList({
             )}
           </div>
         )}
-        {result.items.length > 0 && <LeyendaCupo />}
         <nav
           className="collection-pagination"
           aria-label="Páginas de ediciones"
         >
           <span>
-            {result.total} {result.total === 1 ? "edición" : "ediciones"}, página {page} de{" "}
-            {Math.max(1, Math.ceil(result.total / 10))}
+            {result.total} {result.total === 1 ? "edición" : "ediciones"}
           </span>
           <div className="flex gap-2">
             {page > 1 && (
@@ -350,12 +325,7 @@ export async function EditionDetail({
   return (
     <>
       {value(query.resultado) === "guardado" && (
-        <p
-          role="status"
-          className="notice notice-success"
-        >
-          Edición guardada.
-        </p>
+        <Flash message="Edición guardada" />
       )}
       <Link className="back-link" href="/admin/ediciones">
         <ArrowLeft aria-hidden="true" />
@@ -368,91 +338,93 @@ export async function EditionDetail({
           ", " +
           periodLabel(edition.period_month)
         }
-        action={<Estado dominio="edicion" valor={edition.status} />}
+        action={
+          <>
+            <Estado dominio="edicion" valor={edition.status} />
+            <Button asChild variant="outline">
+              <Link
+                href={
+                  "/admin/solicitudes/nueva?" +
+                  new URLSearchParams({
+                    curso_id: edition.course_id,
+                    periodo: period === "sin-periodo" ? "" : period,
+                  })
+                }
+              >
+                Registrar interés
+              </Link>
+            </Button>
+          </>
+        }
       />
-      <section aria-label="Situación del grupo" className="space-y-6">
-        <div className="flex flex-wrap items-end gap-x-12 gap-y-4 border-y border-border py-4">
-          <BarraCupo
-            confirmados={edition.confirmed}
-            preinscritos={edition.preinscribed}
-            minimo={edition.min_participants}
-            cupo={edition.capacity}
-            className="w-64"
-          />
-          <dl className="flex flex-wrap gap-x-10 gap-y-3">
-            <div>
-              <dt className="text-[13px] text-muted-foreground">Preinscritos</dt>
-              <dd>{edition.preinscribed}</dd>
-            </div>
-            <div>
-              <dt className="text-[13px] text-muted-foreground">Solicitudes vinculadas</dt>
-              <dd>
+      <div className="detail-columns">
+        <div className="stack">
+          <GroupStatus edition={edition} />
+          <GroupRoster editionId={edition.id} />
+          <ProgramPrices edition={edition} />
+        </div>
+        <aside aria-label="Cuentas y operación del grupo" className="stack">
+          <GroupAccounts editionId={edition.id} />
+          <ProgramSummary edition={edition} />
+          <section className="panel space-y-2">
+            <h2>Relacionado</h2>
+            <ul className="space-y-2">
+              <li>
                 <Link className="text-link" href={interestListHref({ editionId: id })}>
-                  {edition.linked_interests}
-                  <span className="sr-only"> solicitudes vinculadas</span>
+                  {edition.linked_interests}{" "}
+                  {edition.linked_interests === 1
+                    ? "solicitud vinculada"
+                    : "solicitudes vinculadas"}
                 </Link>
-              </dd>
-            </div>
-            <div>
-              <dt className="text-[13px] text-muted-foreground">Curso en catálogo</dt>
-              <dd>
+              </li>
+              <li>
+                <Link
+                  className="text-link"
+                  href={interestListHref({
+                    courseId: edition.course_id,
+                    period,
+                    openOnly: true,
+                  })}
+                >
+                  Ver interesados del mes
+                </Link>
+              </li>
+              <li>
                 <Link
                   className="text-link"
                   href={"/admin/cursos/" + edition.course_id + "/editar"}
                 >
                   {edition.course_active === null
-                    ? "No disponible"
+                    ? "Curso no disponible en catálogo"
                     : edition.course_active
-                      ? "Activo"
-                      : "Inactivo"}
+                      ? "Curso activo en catálogo"
+                      : "Curso inactivo en catálogo"}
                 </Link>
-              </dd>
-            </div>
-          </dl>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button asChild variant="outline">
-            <Link
-              href={
-                "/admin/solicitudes/nueva?" +
-                new URLSearchParams({
-                  curso_id: edition.course_id,
-                  periodo: period === "sin-periodo" ? "" : period,
-                })
-              }
-            >
-              Registrar interés
-            </Link>
-          </Button>
-          <Button asChild variant="outline">
-            <Link
-              href={interestListHref({
-                courseId: edition.course_id,
-                period,
-                openOnly: true,
-              })}
-            >
-              Ver interesados del mes
-            </Link>
-          </Button>
-          <Button asChild variant="outline">
-            <Link href={"/admin/ediciones/nueva?curso_id=" + edition.course_id}>
-              Programar otro grupo
-            </Link>
-          </Button>
-          {edition.status === "borrador" && (
-            <Button asChild variant="ghost" className="is-danger">
-              <Link href={"/admin/ediciones/" + edition.id + "/eliminar"}>
-                Eliminar edición
-              </Link>
-            </Button>
-          )}
-        </div>
-      </section>
-      <GroupRoster editionId={edition.id} />
-      <ProgramSummary edition={edition} />
+              </li>
+              <li>
+                <Link
+                  className="text-link"
+                  href={"/admin/ediciones/nueva?curso_id=" + edition.course_id}
+                >
+                  Programar otro grupo
+                </Link>
+              </li>
+            </ul>
+            {edition.status === "borrador" && (
+              <Button asChild variant="ghost" className="is-danger -ml-3">
+                <Link href={"/admin/ediciones/" + edition.id + "/eliminar"}>
+                  Eliminar edición
+                </Link>
+              </Button>
+            )}
+          </section>
+        </aside>
+      </div>
       {["borrador", "aprobada", "finalizada", "cancelada"].includes(edition.status) ? (
-        <EditionForm id={id} courses={courses} edition={edition} />
+        <details className="more">
+          <summary>Editar datos de la edición</summary>
+          <EditionForm id={id} courses={courses} edition={edition} />
+        </details>
       ) : (
         <Card>
           <p className="text-sm leading-6">

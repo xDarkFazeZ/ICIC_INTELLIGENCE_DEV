@@ -1,47 +1,50 @@
 @import "tailwindcss";
+/* Tema institucional: rojo, blanco y grises. El panel usa fondo gris con
+   tarjetas; el portal, fondo blanco. */
 :root {
   color-scheme: light;
   --font-app: "Instrument Sans Variable";
 
-  /* Superficies: gris concreto alrededor, blanco donde se trabaja */
   --background: #fff;
-  --foreground: #1f2421;
+  --canvas: #f0f2f5;
+  --foreground: #23262b;
   --card: #fff;
   --popover: #fff;
-  --muted: #f3f4f1;
-  --muted-foreground: #5b625d;
-  --secondary: #eceeea;
-  --accent: #eceeea;
+  --muted: #f5f6f8;
+  --muted-foreground: #5f656e;
+  --secondary: #eceef1;
+  --accent: #eceef1;
 
-  /* Rojo institucional: una acción por vista y la marca */
+  /* Rojo institucional */
   --primary: #b52632;
   --primary-hover: #98202a;
+  --primary-deep: #7d1721;
   --primary-foreground: #fff;
-  --primary-subtle: #fbeef0;
+  --primary-subtle: #fbeeef;
   --destructive: #a8202d;
 
   /* border divide; input identifica controles (3:1) */
-  --border: #e1e4de;
-  --input: #89918b;
-  --ring: #2b5c8a;
+  --border: #e2e5e9;
+  --input: #8b9098;
+  --ring: #b52632;
 
-  /* Estados: ámbar solo para lo que espera una acción del equipo */
-  --success: #1b6a48;
-  --success-soft: #eaf4ee;
-  --warning: #7d4f06;
-  --warning-subtle: #fbf1dc;
-  --info: #2b5c8a;
-  --info-soft: #edf3fa;
+  /* Mensajes del sistema */
+  --success: #1b7048;
+  --success-soft: #eaf5ef;
+  --warning: #8a5300;
+  --warning-subtle: #fdf4e3;
+  --info: #3c4450;
+  --info-soft: #eceef1;
 
-  /* Barra de cupo */
-  --cupo-confirmado: #2f3a34;
-  --cupo-preinscrito: #89978e;
-  --cupo-libre: #dfe3dc;
+  --cupo-confirmado: #b52632;
+  --cupo-preinscrito: #a3a8b0;
+  --cupo-libre: #e4e7eb;
 
-  --sidebar: #f3f4f1;
-  --sidebar-foreground: #3d4440;
-  --sidebar-accent: #e4e7e1;
-  --sidebar-border: #dde0da;
+  /* Menú lateral y bandas oscuras */
+  --sidebar: #2a2d33;
+  --sidebar-foreground: #d3d6db;
+  --sidebar-accent: #373b43;
+  --sidebar-border: #3d4149;
 
   /* Nombres anteriores, como alias de los de arriba */
   --surface: var(--card);
@@ -53,6 +56,7 @@
   --danger: var(--destructive);
   --primary-soft: var(--primary-subtle);
   --warning-soft: var(--warning-subtle);
+  --disabled: #dcdcde;
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -63,58 +67,15 @@
   --space-8: 2rem;
   --space-10: 2.5rem;
   --radius-control: 0.375rem;
-  --radius-surface: 0.75rem;
-  --shadow-overlay: 0 12px 36px rgb(31 36 33 / 12%);
-  --control-height: 2.25rem;
-  --sidebar-width: 14.5rem;
+  --radius-surface: 0.5rem;
+  --shadow-card: 0 1px 3px rgb(35 38 43 / 7%), 0 1px 2px rgb(35 38 43 / 5%);
+  --shadow-overlay: 0 12px 32px rgb(35 38 43 / 16%);
+  --control-height: 2.75rem;
   --workspace-width: 100%;
-  --header-height: 3.25rem;
+  --header-height: 4.5rem;
   --z-header: 20;
-  --z-sidebar: 30;
   --z-skip: 60;
   --motion-fast: 150ms;
-}
-
-/* El portal público conserva su tema. Se declara en body para que también lo
-   hereden los menús y calendarios que se abren fuera de .public-portal. */
-body:has(.public-portal) {
-  --font-app: var(--font-inter);
-  --background: #f6f7f9;
-  --surface: #fff;
-  --surface-muted: #f1f3f5;
-  --foreground: #192838;
-  --muted-foreground: #526071;
-  --border: #e0e4e9;
-  --control-border: #8793a2;
-  --primary: #b52632;
-  --primary-hover: #98202a;
-  --primary-foreground: #fff;
-  --primary-subtle: #fbeef0;
-  --focus-ring: #325f91;
-  --info: #325f91;
-  --success: #16734f;
-  --warning: #8a580a;
-  --danger: #a8202d;
-  --card: var(--surface);
-  --muted: #f1f3f5;
-  --surface-subtle: #f8f9fb;
-  --primary-soft: var(--primary-subtle);
-  --info-soft: #edf3fa;
-  --success-soft: #eaf4ee;
-  --warning-soft: #fff6e7;
-  --focus: var(--focus-ring);
-  --disabled: #dce1e7;
-  --radius-control: 0.5rem;
-  --radius-surface: 0.875rem;
-  --shadow-overlay: 0 12px 36px rgb(25 40 56 / 12%);
-  --control-height: 2.5rem;
-  --input: var(--control-border);
-  --ring: var(--focus-ring);
-  --destructive: var(--danger);
-  --popover: var(--surface);
-  --secondary: var(--surface-muted);
-  --accent: var(--surface-muted);
-  --warning-subtle: var(--warning-soft);
 }
 @theme inline {
   --color-background: var(--background);
@@ -168,7 +129,7 @@ body {
   color: var(--foreground);
   font-family: var(--font-app), Arial, Helvetica, sans-serif;
   line-height: 1.5;
-  font-size: 14px;
+  font-size: 15px;
 }
 button,
 a,
@@ -191,17 +152,13 @@ html {
   scroll-padding-top: 5rem;
 }
 ::selection {
-  background: #f4d8dd;
+  background: #f3d3d6;
 }
 .institutional-logo {
   display: block;
   width: 10rem;
   height: auto;
   flex-shrink: 0;
-}
-.logo-sidebar {
-  width: 10rem;
-  max-width: 100%;
 }
 .logo-compact {
   width: 7rem;
@@ -262,7 +219,10 @@ html {
   border: 1px solid transparent;
   white-space: nowrap;
 }
-.ui-button-default,
+.ui-button-default {
+  min-height: 44px;
+  padding-inline: 18px;
+}
 .ui-button-small {
   min-height: 40px;
 }
@@ -286,15 +246,15 @@ html {
   background: #821c25;
 }
 .ui-button-secondary {
-  background: var(--surface);
-  border-color: var(--control-border);
+  background: var(--secondary);
+  border-color: transparent;
   color: var(--foreground);
 }
 .ui-button-secondary:hover {
-  background: var(--surface-muted);
+  background: #dfe2e6;
 }
 .ui-button-secondary:active {
-  background: #e5e9ed;
+  background: #d5d8dd;
 }
 .ui-button-ghost {
   color: var(--muted-foreground);
@@ -310,7 +270,7 @@ html {
   color: var(--muted-foreground);
 }
 .ui-input {
-  min-height: 42px;
+  min-height: 44px;
   box-shadow: none;
   border: 1px solid var(--control-border);
   border-radius: var(--radius-control);
@@ -468,28 +428,21 @@ html {
   margin-top: 24px;
 }
 .notice {
-  padding: 12px 16px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  font-size: 13px;
-  line-height: 21px;
-  background: var(--surface);
+  padding: 14px 18px;
+  border-radius: var(--radius-control);
+  font-size: 15px;
+  line-height: 22px;
+  background: var(--muted);
 }
 .notice-success {
   background: var(--success-soft);
-  border-left: 3px solid var(--success);
   color: var(--success);
 }
 .notice-error {
-  border-left: 3px solid var(--danger);
-  color: var(--danger);
   background: var(--primary-subtle);
+  color: var(--danger);
 }
 @media (max-width: 767px) {
-  :root,
-  body:has(.public-portal) {
-    --control-height: 2.75rem;
-  }
   .ui-button-default,
   .ui-button-small,
   .ui-input {

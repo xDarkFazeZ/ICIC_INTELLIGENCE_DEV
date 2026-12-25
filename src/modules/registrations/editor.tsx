@@ -26,7 +26,7 @@ export function Editor({ row, prices, suffix }: { row: DirectoryRow; prices: Edi
         setValues({...values,[name]:e.target.value}) };
   }
   return (
-    <form action={action} className="max-w-[60rem]">
+    <form action={action} className="stack max-w-[72rem]">
       <input type="hidden" name="revision" value={row.revision} />
       <input type="hidden" name="person_revision" value={row.person_revision} />
       <Card className="space-y-4">
@@ -74,8 +74,8 @@ export function Editor({ row, prices, suffix }: { row: DirectoryRow; prices: Edi
           </> : <p className="text-sm text-muted-foreground">{row.can_quote ? "La edición no tiene tarifas individuales disponibles." : "La tarifa y la factura solo se editan en preinscripciones individuales sin movimientos de pago."}</p>}
         </>}
       </Card>
-      {error && <p role="alert" className="mt-6 text-destructive">{error}</p>}
-      <div className="mt-8 flex flex-wrap gap-3">
+      {error && <p role="alert" className="text-destructive">{error}</p>}
+      <div className="flex flex-wrap gap-3">
         <Button type="submit" disabled={pending}>{pending ? "Guardando…" : "Guardar cambios"}</Button>
         <Button asChild variant="outline"><Link href={"/admin/inscripciones"+suffix}>Cancelar</Link></Button>
       </div>

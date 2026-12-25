@@ -1,6 +1,6 @@
 ---
 name: frontend-client-design
-description: Diseña el portal público de ICIC, catálogo, búsqueda, fichas, calendario público, empresas y seguimiento del cliente.
+description: Diseña y mejora el portal público de ICIC (lado del cliente), con catálogo, búsqueda, fichas de curso, registro de interés, calendario público, empresas y seguimiento. Úsala siempre que se toque algo visible en /cursos, /solicitudes, /empresas, /calendario o /mi-inscripcion, aunque solo se pida arreglar un texto o un estilo.
 ---
 
 # ICIC Intelligence — Client Storefront Design
@@ -10,10 +10,32 @@ description: Diseña el portal público de ICIC, catálogo, búsqueda, fichas, c
 Ante contradicciones visuales posteriores, aplica primero estos criterios. Conserva las reglas de negocio y accesibilidad.
 
 - Comprueba dos recorridos: encontrar un curso por tema y fecha, y solicitar capacitación para una empresa. Conserva los filtros al volver.
-- Prioriza una pregunta breve, búsqueda y categorías. Usa fotografía lateral en escritorio. En móvil acerca los primeros resultados al buscador y omite imágenes decorativas. Elimina anuncios sin contenido útil.
+- Prioriza búsqueda, categorías y tarjetas de curso. En móvil acerca los primeros resultados al buscador. Elimina anuncios sin contenido útil.
 - Alinea fecha, modalidad, precio y acción en las tarjetas. En fichas distingue el curso de las ediciones disponibles. Explica el efecto real del registro antes de enviar.
 - Reutiliza shadcn/ui y variables del proyecto. Usa texto oscuro, fondos claros y rojo institucional para la acción principal. Separa con espacio antes de añadir bordes. Suprime instrucciones que repitan el título o el botón.
 - Revisa a 375 y 1280 px con teclado y puntero. Documenta qué recorridos se completaron y cuáles no se pudieron verificar.
+
+## 0. Diseño vigente: tienda de cursos (25 de diciembre de 2026)
+
+El usuario rechazó la versión minimalista y pidió cursos «como en Udemy», con los colores de la CMIC. Esta sección manda sobre las medidas, colores y composiciones de las secciones 3, 4 y 5. La referencia es el portal funcionando.
+
+| Pantalla | Composición | Archivo |
+| --- | --- | --- |
+| Cabecera | Logotipo, buscador redondeado, enlaces y «Pedir información» | `public-shell.tsx` |
+| Catálogo | Portada con foto y tarjeta blanca encima; tres temas con foto; categorías como pestañas; cuatro columnas de tarjetas; franja oscura para empresas | `course-catalog.tsx`, `course-card.tsx` |
+| Ficha | Franja oscura con título y datos; tarjeta lateral con foto, precio y registro que sube sobre la franja | `live-views.tsx` (`CourseContent`) |
+| Pedir información | Franja oscura, formulario y nota para empresas | `live-views.tsx` (`InterestContent`) |
+| Empresas | Dos tarjetas: lugares en cursos abiertos o un grupo propio | `src/app/(public)/empresas/page.tsx` |
+| Seguimiento | Tres pasos numerados | `src/app/(public)/mi-inscripcion/page.tsx` |
+
+- **No inventes señales de tienda.** Sin estrellas, «más vendido», número de alumnos ni descuentos: el sistema no tiene esos datos.
+- **Di lo que el sistema hace hoy.** El portal registra interés: no preinscribe, no cobra y no aparta lugar.
+- **La portada y los temas se ocultan al buscar,** para que los resultados queden arriba.
+- **La tarjeta tiene un solo enlace,** en el título, que cubre toda la superficie. El precio va en negro.
+- **Sin créditos de fotografías a la vista.** El usuario pidió quitarlos; el origen se conserva en `public/portal/photo-sources.json`.
+- **Ancho de 80rem** y margen `--portal-gutter`. Los colores base están en `globals.css`; no los declares otra vez en `portal.css`.
+
+Lo que un cambio visual debe conservar: nombres de campos y `request_id` de `InterestForm`, el foco en el primer error, los filtros en la URL y al volver del detalle, y los anclajes `#edicion-<id>` y `#interes-<id>`.
 
 ## 1. Mandato y alcance
 
@@ -35,7 +57,7 @@ Principios, en orden:
 - Esta skill se limita a las superficies públicas y del cliente, incluido el seguimiento por enlace individual. Para estas superficies reemplaza cualquier dirección visual anterior de `frontend-design` o de una skill pública previa.
 - El panel administrativo conserva su propia skill. No modificar su layout, componentes específicos, rutas, tema ni operación como consecuencia del rediseño público.
 - Compartir primitivas UI, recursos y tokens institucionales cuando convenga, pero aislar variantes visuales públicas mediante su layout y estilos acotados.
-- **No consultar ni reproducir Figma para determinar el diseño.** Las pantallas anteriores no son una restricción visual. La arquitectura y las reglas de negocio sí lo son.
+- **No reproducir las 14 pantallas originales de Figma.** El prototipo v2 de `docs/diseno/` sí es la referencia vigente. La arquitectura y las reglas de negocio sí lo son.
 - Estas decisiones de arte son propuestas de implementación con libertad para refinarlas; no autorizan cambios a seguridad, contratos, requisitos institucionales o reglas comerciales.
 
 ## 2. Inspección antes de editar

@@ -1,8 +1,9 @@
 "use client";
 
+import Form from "next/form";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Menu, Search, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { InstitutionalLogo } from "@/components/institutional-logo";
 import { Button } from "@/components/ui/button";
@@ -20,7 +21,7 @@ const links = [
   { href: "/cursos", label: "Cursos" },
   { href: "/calendario", label: "Calendario" },
   { href: "/empresas", label: "Empresas" },
-  { href: "/solicitudes", label: "Solicitar capacitación" },
+  { href: "/solicitudes", label: "Pedir información" },
 ];
 function PortalNavigation({
   pathname,
@@ -32,7 +33,7 @@ function PortalNavigation({
   return (
     <nav aria-label="Navegación del portal">
       <ul className="portal-navigation">
-        {links.map((link) => {
+        {links.filter((link) => onNavigate || link.href !== "/solicitudes").map((link) => {
           const active =
             (pathname === "/" && link.href === "/cursos") ||
             pathname === link.href ||
@@ -55,6 +56,24 @@ function PortalNavigation({
     </nav>
   );
 }
+/** Busca desde cualquier página. En el catálogo conserva los demás filtros. */
+function PortalSearch({ pathname }: { pathname: string }) {
+  const params = useSearchParams();
+  const inCatalog = pathname === "/" || pathname === "/cursos";
+  const query = inCatalog ? (params.get("q") ?? "") : "";
+  return (
+    <Form action="/cursos" role="search" className="portal-search">
+      <Search aria-hidden="true" />
+      <input key={query} type="search" name="q" maxLength={160} defaultValue={query} autoComplete="off"
+        aria-label="Buscar un curso, tema o herramienta" placeholder="Busca cualquier curso o tema" />
+      {inCatalog && ["categoria", "modalidad", "mes", "orden"].map((name) => {
+        const value = params.get(name);
+        return value ? <input key={name} type="hidden" name={name} value={value} /> : null;
+      })}
+      <button type="submit" className="sr-only">Buscar</button>
+    </Form>
+  );
+}
 export function PublicShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -75,7 +94,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
         >
           Saltar al contenido
         </a>
-        <header className="border-b border-border bg-card">
+        <header className="portal-top">
           <div className="portal-header">
             <Link
               href="/cursos"
@@ -83,16 +102,14 @@ export function PublicShell({ children }: { children: ReactNode }) {
               aria-label="ICIC · Portal de capacitación"
             >
               <InstitutionalLogo className="logo-portal" alt="ICIC" />
-              <span className="portal-brand-caption">
-                Capacitación
-                <span className="mt-1 block text-xs font-normal text-muted-foreground">
-                  Aguascalientes
-                </span>
-              </span>
             </Link>
+            <PortalSearch pathname={pathname} />
             <div className="hidden lg:block">
               <PortalNavigation pathname={pathname} />
             </div>
+            <Button asChild className="max-lg:hidden">
+              <Link href="/solicitudes">Pedir información</Link>
+            </Button>
             <SheetTrigger asChild>
               <Button
                 variant="outline"
@@ -142,7 +159,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
         <footer className="portal-footer">
           <div className="portal-footer-inner">
             <div>
-              <InstitutionalLogo alt="ICIC" />
+              <span className="footer-logo"><InstitutionalLogo alt="ICIC" /></span>
               <p>
                 Capacitación para profesionales y empresas de la industria de la
                 construcción.
@@ -179,69 +196,6 @@ export function PublicShell({ children }: { children: ReactNode }) {
               </p>
             </div>
           </div>
-          <details className="portal-photo-credits">
-            <summary>Fotografías de referencia · Créditos</summary>
-            <p>
-              Las imágenes de banco no corresponden a instalaciones,
-              instructores o actividades reales de ICIC. Licencia Unsplash.
-            </p>
-            <ul>
-              <li>
-                <a
-                  href="https://unsplash.com/photos/concrete-building-wxYumuhIDU8"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Adam Birkett · Arquitectura
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://unsplash.com/photos/architectural-blueprints-with-drafting-tools-Yn8D5B8C-eY"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Lucas Kepner · Planos
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://unsplash.com/photos/people-reviewing-architectural-blueprints-on-desk-3QzMBrvCeyQ"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Pedro Miranda · Proyectos
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://unsplash.com/photos/woodworking-tools-and-blueprints-organized-on-a-dark-workshop-wall-HpWW5FDwq5M"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Minh Đức · Oficios
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://unsplash.com/photos/a-construction-site-with-cranes-and-a-building-under-construction-jmWFNK7ZvbY"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Steffen Lemmerzahl · Construcción
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://unsplash.com/photos/crowd-of-people-sitting-on-chairs-inside-room-F2KRf_QfCqw"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Headway · Capacitación
-                </a>
-              </li>
-            </ul>
-          </details>
         </footer>
       </div>
     </Sheet>

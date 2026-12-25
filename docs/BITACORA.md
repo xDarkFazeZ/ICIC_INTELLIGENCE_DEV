@@ -930,3 +930,127 @@ Comparación SHA-256 inicial/final de 14 rutas protegidas: administrador, primit
 calendario compartido, globals.css, servicios y esquemas del portal, Supabase, cotizador,
 paquetes/lockfile y configuración Next sin cambios. Se reutilizó el servidor local por loopback.
 No se ejecutaron migraciones, autenticación, Jenkins, despliegues ni cambios de infraestructura.
+
+
+## Prototipo v2 y skill de mejora de interfaz — 25 de diciembre de 2026
+
+A petición del usuario se retomó Figma como referencia y se rediseñaron sus 14 pantallas. El
+prototipo navegable, las capturas y un plugin que lo dibuja en Figma están en `docs/diseno/`.
+Usa los tokens actuales de `src/app/globals.css`, cursos de la oferta de enero y personas,
+importes y conteos ficticios.
+
+Cambios de criterio frente a las pantallas originales: los interesados se ordenan por a quién toca
+contactar; demanda y planeación se unen; el pago muestra comprobante, estado de cuenta y resultado
+antes de validar; y se añade el expediente de grupo, con alumnos, saldos y costo en un solo lugar.
+
+La skill `.claude/skills/icic-mejora-interfaz` indica cómo llevarlo al sistema por módulos y qué
+datos del prototipo todavía no existen en el servidor: siguiente paso del interesado, captura del
+costo, comprobantes, respuesta previa, asistencia por sesión y mensajes.
+
+Comprobado en navegador: 15 vistas a 375 px sin desplazamiento horizontal; validación de pago y
+su efecto en el grupo, abono, rechazo, filtros sin coincidencias, mensaje enviado y asistencia.
+El plugin se probó con una API simulada (18 marcos); falta ejecutarlo en Figma. No se modificaron
+`src/`, dependencias, migraciones ni datos, y no se ejecutó la validación del sistema.
+
+
+## Expediente de grupo y portal del cliente aplicados — 25 de diciembre de 2026
+
+Se llevó el prototipo v2 al sistema local en dos partes. Solo cambió la presentación: rutas,
+acciones, campos, permisos, base de datos y reglas de pago siguen igual.
+
+**Grupo (`/admin/ediciones/[id]`).** Abre con la situación («Faltan 2 inscritos para abrir»), los
+alumnos con su pago y saldo, y a un lado las cuentas, lo que falta para operar y las sesiones. Las
+órdenes grupales y los alumnos sin tarifa no se suman y la pantalla lo avisa. El estado de pago pasó
+de `directory.tsx` a `registrations/payment-state.ts` para compartir la misma regla.
+
+**Portal.** Catálogo a tres columnas con un enlace por tarjeta; ficha con precio y registro a la
+derecha; Pedir información, Empresas y Seguimiento con textos más breves. `portal.css` se reescribió
+sin reglas repetidas. El portal sigue registrando interés, sin preinscribir ni apartar lugar.
+
+El prototipo del portal se alineó con ese comportamiento y ganó Empresas y Calendario; el plugin
+tiene ahora 20 marcos. La skill `frontend-client-design` describe el diseño vigente en su sección 0.
+
+Validación: typegen, ESLint, tsc y build correctos; 52 pruebas aprobadas. En navegador, con datos
+ficticios y un servicio simulado, 11 rutas a 375, 768 y 1024 px sin desplazamiento horizontal;
+registro inválido con foco en el campo y texto conservado. No se probó con la base DEV.
+
+`npm ci` falla porque a `package-lock.json` le faltan `@emnapi/core`, `@emnapi/runtime` y
+`@emnapi/wasi-threads`. Se instaló con `npm install --no-save`; el lockfile no se modificó.
+
+## 2026-12-25 · Rediseño minimalista del panel y del portal
+
+### Motivo
+
+El usuario no veía cambios: las entregas anteriores solo cubrieron el expediente de
+grupo y el portal, mientras Inicio, Interesados, Inscripciones y Pagos conservaban su
+diseño. Pidió rehacerlo de cero, minimalista y sencillo de usar.
+
+### Resultado
+
+- Un solo tema para panel y portal en `globals.css`, con Instrument Sans. Se retiró
+  Inter, así que la compilación ya no descarga fuentes de Google.
+- Menú superior en lugar de barra lateral y contenido en una columna centrada.
+- Inicio: pendientes, sesiones y grupos del mes. Las solicitudes del portal y las
+  horas-hombre quedan en secciones plegables.
+- Listas con menos columnas. La afiliación y la tarifa se consultan en la ficha del
+  alumno; «Ver sus solicitudes», en el detalle del interés; eliminar curso o edición,
+  en su ficha.
+- Pagos: estados como pestañas (mismo parámetro `pago`) y cada orden plegable. Los
+  enlaces `#o-<orden>` abren la orden al llegar.
+- Grupo: el formulario de la edición queda en «Editar datos de la edición».
+- Portal: buscador al centro y filtros en un panel lateral en todos los tamaños.
+
+No cambiaron rutas, acciones de servidor, nombres de campos, consultas, permisos,
+reglas de pago ni base de datos.
+
+### Validación
+
+ESLint, TypeScript, 52 pruebas y build correctos. Navegador con datos ficticios:
+18 rutas a 375 px sin desplazamiento horizontal y revisión visual a 1360 px. No se
+enviaron formularios ni se revisó con los datos de DEV.
+
+## 2026-12-25 · Plugin de Figma con el diseño vigente
+
+### Resultado
+
+- Figma tenía cargado `icic-intelligence-v2/`, cuyo `code.js` solo mostraba un aviso y
+  se cerraba. Por eso el archivo quedaba vacío.
+- Ese `code.js` ahora dibuja 24 pantallas del diseño minimalista, tomadas del sistema
+  con datos ficticios, en la página «Diseño minimalista».
+
+### Validación
+
+Ejecución completa con un Figma simulado: 24 pantallas, enlaces entre ellas y revisión
+visual. Pendiente ejecutarlo dentro de Figma.
+
+## 2026-12-25 · Tablero institucional y portal tipo tienda
+
+### Motivo
+
+El usuario rechazó la versión minimalista por simple. Pidió un panel con la estructura
+de Admindek, colores de la CMIC, horas-hombre en gráfica de puntos, registros e
+ingresos por mes, y cursos al estilo de Udemy. Sustituye la dirección minimalista.
+
+### Resultado
+
+- Panel: menú lateral oscuro, tarjetas y tablas con orden, columnas, paginación y
+  exportación a CSV en Inscripciones y alumnos del grupo. Acceso rediseñado.
+- Inicio: horas-hombre (inscritos confirmados por horas de sesión), personas
+  registradas, ingresos validados con FECAP aparte y avance de inscripciones.
+- Portal: buscador en la cabecera, portada, temas, tarjetas y ficha con franja oscura.
+  Se retiró «Fotografías de referencia · Créditos»; el origen sigue en
+  `public/portal/photo-sources.json`.
+- Dependencias nuevas: chart.js, react-chartjs-2, @tanstack/react-table, motion,
+  react-hook-form, @hookform/resolvers y sonner. No se copió código de Admindek. Quedan
+  fuera Tiptap (la descripción se guarda como texto simple) y TypeScript 7.
+- Plugin de Figma regenerado con 24 pantallas del diseño nuevo.
+
+Inicio agrega consultas de solo lectura a `people`, `payments` e `icic_directory`. No
+cambiaron rutas, acciones de servidor, campos, permisos, reglas de pago ni base de datos.
+
+### Validación
+
+ESLint, TypeScript, 56 pruebas y build correctos. Con datos ficticios, 24 rutas a 375 y
+1024 px sin desplazamiento horizontal; búsqueda, categorías, orden de tabla y errores de
+acceso probados. No se enviaron formularios, no se revisó con los datos de DEV y el
+plugin no se ha ejecutado dentro de Figma.

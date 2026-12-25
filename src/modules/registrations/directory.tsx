@@ -1,52 +1,83 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { DataTable } from "@/components/ui/data-table";
-import {
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { SmartTable, type SmartColumn } from "@/components/admin/smart-table";
+import { Iniciales } from "@/components/icic/iniciales";
 import { Estado } from "@/components/icic/estado";
 import { mxn } from "@/modules/editions/pricing";
-import { normalizeSearch, priceTypeLabel } from "@/modules/portal/presentation";
-import type { Summary } from "./types";
+import { normalizeSearch } from "@/modules/portal/presentation";
+import { balanceOf, paymentState } from "./payment-state";
+import { statuses, type Summary } from "./types";
 
 const filters = [
   ["", "Todos"], ["confirmada", "Inscritos"], ["preinscrita", "Preinscritos"], ["interesada", "Interesados"],
 ] as const;
 
-function payment(row: Summary) {
-  if (row.status === "interesada") return "sin_orden";
-  if (row.grouped) return "grupal";
-  if (row.quoted_total === null) return "pendiente";
-  if (row.quoted_total === 0) return "sin_costo";
-  if (row.quoted_total <= (row.paid ?? 0)) return "cubierto";
-  return (row.paid ?? 0) > 0 ? "parcial" : "pendiente";
-}
+const paymentLabels: Record<string, string> = {
+  sin_orden: "Sin orden", grupal: "Orden grupal", pendiente: "Sin pago", parcial: "Pago parcial",
+  cubierto: "Pagado", sin_costo: "Sin costo",
+};
 
 export function Directory({ rows, initialQuery, initialStatus }: {
   rows: Summary[]; initialQuery: string; initialStatus: string;
 }) {
   const [query, setQuery] = useState(initialQuery);
   const [status, setStatus] = useState(filters.some(([k]) => k === initialStatus) ? initialStatus : "");
-  const terms = normalizeSearch(query.trim()).split(/\s+/);
-  const matches = rows.filter(row => {
-    const text = normalizeSearch([row.full_name,row.course,row.edition,row.folio,row.period_month].join(" "));
-    return terms.every(term => text.includes(term));
-  });
-  const visible = matches.filter(r => !status || r.status === status);
+  const matches = useMemo(() => {
+    const terms = normalizeSearch(query.trim()).split(/\s+/);
+    return rows.filter(row => {
+      const text = normalizeSearch([row.full_name,row.course,row.edition,row.folio,row.period_month].join(" "));
+      return terms.every(term => text.includes(term));
+    });
+  }, [rows, query]);
+  const visible = useMemo(() => matches.filter(r => !status || r.status === status), [matches, status]);
   const params = new URLSearchParams();
   if (query) params.set("q",query);
   if (status) params.set("filtro",status);
   const suffix = params.size ? "?" + params : "";
+  const columns = useMemo<SmartColumn<Summary>[]>(() => [
+    {
+      id: "alumno", header: "Alumno", fixed: true, value: r => r.full_name,
+      cell: row => (
+        <div className="person-cell">
+          <Iniciales nombre={row.full_name} className="max-md:hidden" />
+          <div>
+            <Link href={"/admin/inscripciones/"+row.id+suffix} className="row-title is-cover">{row.full_name}</Link>
+            {row.folio && <span className="row-meta max-md:hidden">{row.folio}</span>}
+            <span className="row-meta md:hidden">{row.course}</span>
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: "curso", header: "Curso", className: "max-md:hidden", value: r => r.course,
+      cell: row => <>{row.course}<span className="row-meta">{row.edition || row.period_month?.slice(0,7) || "Sin periodo"}</span></>,
+    },
+    {
+      id: "inscripcion", header: "Inscripción", value: r => statuses[r.status],
+      cell: row => <>
+        <Estado dominio="inscripcion" valor={row.status} />
+        {row.order_id && <span className="row-meta mt-1 md:hidden"><Estado dominio="pago" valor={paymentState(row)} /></span>}
+      </>,
+    },
+    {
+      id: "pago", header: "Pago", className: "max-md:hidden", value: r => paymentLabels[paymentState(r)] ?? "",
+      cell: row => <>
+        <Estado dominio="pago" valor={paymentState(row)} />
+        {row.order_id && row.quoted_total === null && <span className="row-meta">Tarifa por definir</span>}
+      </>,
+    },
+    {
+      id: "saldo", header: "Falta por pagar", className: "numeric max-md:hidden", value: balanceOf,
+      cell: row => { const balance = balanceOf(row); return balance !== null && balance > 0 ? mxn(balance) : null; },
+    },
+  ], [suffix]);
   return (
-    <>
+    <section className="collection-surface" aria-label="Directorio de inscripciones">
+      <div className="list-bar">
       <div className="view-tabs" role="group" aria-label="Estado de inscripción">
         {filters.map(([key,label]) => (
           <button key={key} type="button" aria-pressed={status===key} onClick={() => setStatus(key)}>
@@ -54,56 +85,15 @@ export function Directory({ rows, initialQuery, initialStatus }: {
           </button>
         ))}
       </div>
-      <label className="ui-input flex w-full items-center gap-2 px-3 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring sm:w-80">
-        <Search size={16} aria-hidden="true" className="shrink-0 text-muted-foreground" />
+      <label className="search-box sm:w-80">
+        <Search aria-hidden="true" />
         <input type="search" value={query} onChange={e => setQuery(e.target.value)} maxLength={100}
-          aria-label="Buscar alumno, curso o folio" placeholder="Alumno, curso o folio" className="min-w-0 flex-1 bg-transparent outline-none" />
+          aria-label="Buscar alumno, curso o folio" placeholder="Alumno, curso o folio" />
       </label>
+      </div>
       {visible.length ? (
-        <DataTable label="Inscripciones">
-          <TableHeader>
-            <TableRow>
-              <TableHead>Alumno</TableHead>
-              <TableHead className="max-md:hidden">Curso y grupo</TableHead>
-              <TableHead>Inscripción</TableHead>
-              <TableHead className="max-md:hidden">Pago</TableHead>
-              <TableHead className="numeric max-md:hidden">Falta por pagar</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {visible.map(row => {
-              const balance = row.quoted_total === null || row.grouped ? null : row.quoted_total - (row.paid ?? 0);
-              return (
-                <TableRow key={row.id} id={row.order_id && !row.grouped ? "o-"+row.order_id : "r-"+row.id} className="scroll-mt-24">
-                  <TableCell>
-                    <Link href={"/admin/inscripciones/"+row.id+suffix} className="row-title is-cover">{row.full_name}</Link>
-                    <span className="row-meta max-md:hidden">
-                      {row.cmic_affiliated === null ? "Afiliación por definir" : row.cmic_affiliated ? "Afiliado CMIC" : "Sin afiliación"}
-                    </span>
-                    <span className="row-meta md:hidden">{row.course}</span>
-                  </TableCell>
-                  <TableCell className="max-md:hidden">
-                    {row.course}
-                    <span className="row-meta">{row.edition || row.period_month?.slice(0,7) || "Sin periodo"}</span>
-                  </TableCell>
-                  <TableCell>
-                    <Estado dominio="inscripcion" valor={row.status} />
-                    {row.folio && <span className="row-meta max-md:hidden">{row.folio}</span>}
-                    {row.order_id && <span className="row-meta md:hidden"><Estado dominio="pago" valor={payment(row)} /></span>}
-                  </TableCell>
-                  <TableCell className="max-md:hidden">
-                    <Estado dominio="pago" valor={payment(row)} />
-                    {row.order_id && <span className="row-meta">{row.price_type ? priceTypeLabel(row.price_type) : "Tarifa por definir"}</span>}
-                  </TableCell>
-                  <TableCell className="numeric max-md:hidden">
-                    {balance !== null && balance > 0 && mxn(balance)}
-                    {!row.grouped && (row.paid ?? 0) > 0 && <span className="row-meta">Pagado {mxn(row.paid ?? 0)}</span>}
-                  </TableCell>
-                </TableRow>
-              );
-            })}
-          </TableBody>
-        </DataTable>
+        <SmartTable label="Inscripciones" exportName="inscripciones" rows={visible} columns={columns}
+          rowId={row => row.order_id && !row.grouped ? "o-"+row.order_id : "r-"+row.id} />
       ) : (
         <div className="empty-state" role="status">
           {rows.length ? <>
@@ -116,6 +106,6 @@ export function Directory({ rows, initialQuery, initialStatus }: {
           </>}
         </div>
       )}
-    </>
+    </section>
   );
 }

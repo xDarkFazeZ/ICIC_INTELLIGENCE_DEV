@@ -19,10 +19,9 @@ export function PaymentForm({ balance, recordAction }: {
   const valid = /^\d+(\.\d{1,2})?$/.test(amount) && received > 0 && received <= cents;
   const final = valid && received === cents;
   return (
-    <details>
-      <summary className="ui-button ui-button-default ui-button-secondary inline-flex cursor-pointer items-center px-3.5 font-medium">Registrar abono o liquidar</summary>
-      <form action={action} className="mt-4 space-y-4 text-sm">
-        <div className="grid gap-4 md:grid-cols-3">
+      <form action={action} className="order-form space-y-5">
+        <h3 className="text-[17px] font-semibold">Registrar pago</h3>
+        <div className="grid gap-5 *:block">
           <label>Importe recibido (MXN)
             <input className={field} name="amount" type="number" inputMode="decimal" step="0.01"
               min="0.01" max={balance} required value={amount} onChange={e => setAmount(e.target.value)} />
@@ -46,13 +45,12 @@ export function PaymentForm({ balance, recordAction }: {
           {final ? "Saldo restante $0.00. Al validar se inscribirán los preinscritos de esta orden en su grupo."
             : valid ? "Saldo restante " + mxn((cents - received) / 100) + ". La preinscripción se mantiene hasta liquidar."
             : amount ? "Ingresa un importe entre $0.01 y " + mxn(balance) + " con un máximo de dos decimales."
-            : "Puedes registrar un anticipo, otro abono o el saldo completo. Usa una referencia distinta para cada pago."}
+            : "Puede ser un abono o el saldo completo. Usa una referencia distinta para cada pago."}
         </p>
         {error && <p role="alert" className="text-destructive">{error}</p>}
-        <Button type="submit" disabled={pending || !valid || !reference.trim() || !method}>
+        <Button type="submit" className="w-full" disabled={pending || !valid || !reference.trim() || !method}>
           {pending ? "Guardando…" : final ? "Validar pago e inscribir" : "Validar abono"}
         </Button>
       </form>
-    </details>
   );
 }
