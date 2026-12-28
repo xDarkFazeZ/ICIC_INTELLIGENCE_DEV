@@ -1,4 +1,8 @@
 import { PaymentForm } from "./registrations/payment-form";
+import { ReviewPaymentForm } from "./registrations/review-payment-form";
+import { CopyButton } from "./portal/components/copy-button";
+import { documentLabel } from "./portal/documents";
+import { trackingPath } from "./portal/server/tracking";
 import { PaymentSummary } from "./registrations/payment-summary";
 import Link from "next/link";
 import { ChevronDown, Search, SlidersHorizontal } from "lucide-react";
@@ -13,7 +17,7 @@ import { PageHeading } from "@/components/ui/page-heading";
 import { Button } from "@/components/ui/button";
 import { PriceFields } from "./interests/components/registration-fields";
 import { mxn } from "./editions/pricing";
-import { priceTypeLabel } from "./portal/presentation";
+import { methodLabel, priceTypeLabel } from "./portal/presentation";
 
 async function register(form: FormData) {
   "use server";
@@ -60,6 +64,47 @@ async function recordPayment(order: string, balance: number, previous: string, f
   redirect("/admin/pagos?estado=" + (remaining === 0 ? "pagada" : "abono") + "&orden=" + order + "#o-" + order);
 }
 
+async function reviewPayment(order: string, payment: string, balance: number, approve: boolean, previous: string, form: FormData): Promise<string> {
+  "use server";
+  const amount = String(form.get("amount") ?? "");
+  const reference = String(form.get("reference") ?? "").trim();
+  const reason = String(form.get("reason") ?? "").trim();
+  if (approve && (!/^\d+(\.\d{1,2})?$/.test(amount) || Number(amount) <= 0 || Number(amount) > balance))
+    return "Verifica el importe recibido y el saldo.";
+  if (approve && (!reference || reference.length > 120)) return "Escribe la referencia o número de recibo.";
+  if (!approve && (!reason || reason.length > 300)) return "Escribe el motivo en hasta 300 caracteres.";
+  const db = await getPrototypeDatabase(true);
+  const { data: remaining, error } = await db.rpc("icic_review_payment", {
+    p_payment: payment, actor: await requireAdmin(), approve,
+    ref_in: approve ? reference : null, amount_in: approve ? Number(amount) : null,
+    expected_balance: approve ? balance : null, reason: approve ? null : reason,
+  });
+  if (error) {
+    const errors: Record<string,string> = {
+      GROUP_FULL: "El grupo no tiene cupo suficiente. El pago sigue en revisión.",
+      GROUP_CLOSED: "El grupo ya no admite inscripciones. El pago sigue en revisión.",
+      DUPLICATE_REFERENCE: "Ya existe un pago con esa referencia en esta orden. Comprueba el historial.",
+      INVALID_BALANCE: "El saldo cambió. Actualiza la página antes de continuar.",
+      ALREADY_REVIEWED: "Este pago ya se revisó. Actualiza la página.",
+    };
+    return errors[error.message] ?? "No se pudo comprobar la revisión. Actualiza la página antes de reintentar.";
+  }
+  revalidatePath("/admin", "layout");
+  redirect("/admin/pagos?estado=" + (!approve ? "rechazado" : remaining === 0 ? "pagada" : "abono") + "&orden=" + order + "#o-" + order);
+}
+
+async function verifyRate(form: FormData) {
+  "use server";
+  const order = String(form.get("order") ?? "");
+  const db = await getPrototypeDatabase(true);
+  const { data, error } = await db.from("registration_orders")
+    .update({ rate_verified_at: new Date().toISOString() })
+    .eq("id", order).is("rate_verified_at", null).select("id");
+  if (error || !data.length) redirect("/admin/pagos?estado=error");
+  revalidatePath("/admin/pagos");
+  redirect("/admin/pagos?estado=tarifa&orden=" + order + "#o-" + order);
+}
+
 function Participants({ label }: { label: string }) {
   return label.split("\n").map(line => {
     const [name, ...rest] = line.split(" · ");
@@ -94,7 +139,19 @@ export async function Billing({ searchParams }: Pick<PageProps<"/admin/pagos">, 
   const filter = typeof params.pago === "string" ? params.pago : "";
   const rate = typeof params.tarifa === "string" ? params.tarifa : "";
   const db = await getPrototypeDatabase();
-  const { data, error } = await db.rpc("icic_registration_list", {});
+  const [{ data, error }, portal, files, open] = await Promise.all([
+    db.rpc("icic_registration_list", {}),
+    // Lo que el cliente eligió en el portal. Si falla, las órdenes se muestran igual.
+    db.from("registration_orders")
+      .select("id,requested_method,billing_name,billing_rfc,rate_verified_at")
+      .eq("source", "portal")
+      .order("created_at", { ascending: false }).limit(1000),
+    db.from("portal_documents").select("id,order_id,payment_id,kind,file_name,uploaded_at")
+      .not("order_id", "is", null).order("uploaded_at", { ascending: false }).limit(1000),
+    db.from("payments").select("id,order_id,method").in("status", ["pendiente","por_validar"]).limit(1000),
+  ]);
+  const openPayments = new Map(open.data?.map(item => [item.order_id, item]));
+  const requests = new Map(portal.data?.map(item => [item.id, item]));
   const due = (row: {total:number|null;paid:number}) => row.total === null || row.total > row.paid;
   const terms = normalizeSearch(query).split(/\s+/);
   const rows = (data ?? []).filter(row => {
@@ -104,9 +161,14 @@ export async function Billing({ searchParams }: Pick<PageProps<"/admin/pagos">, 
       (!rate || (row.price_type ?? "sin") === rate);
   }).sort((a,b) => Number(due(b)) - Number(due(a)));
   const paidOrders = rows.filter(row => row.paid > 0).map(row => row.order_id);
-  const history = paidOrders.length
-    ? await db.rpc("icic_payment_history", { order_ids: paidOrders })
-    : { data: [], error: null };
+  const [history, approvals, staff] = paidOrders.length
+    ? await Promise.all([
+        db.rpc("icic_payment_history", { order_ids: paidOrders }),
+        db.from("payments").select("id,validated_by").eq("status", "validado").in("order_id", paidOrders),
+        db.from("staff_profiles").select("id,full_name"),
+      ])
+    : [{ data: [] }, { data: [] }, { data: [] }];
+  const approver = new Map(approvals.data?.map(item => [item.id, staff.data?.find(p => p.id === item.validated_by)?.full_name]));
   const entriesByOrder = new Map(history.data?.map(item => [item.order_id, item.entries]));
   // El resumen cuenta todas las órdenes; no cambia con la búsqueda.
   const all = data ?? [];
@@ -229,6 +291,9 @@ export async function Billing({ searchParams }: Pick<PageProps<"/admin/pagos">, 
         );
         const balance = (Math.round(row.total * 100) - Math.round(row.paid * 100)) / 100;
         const entries = entriesByOrder.get(row.order_id);
+        const request = requests.get(row.order_id);
+        const documents = files.data?.filter(item => item.order_id === row.order_id) ?? [];
+        const openPayment = openPayments.get(row.order_id);
         return (
           <OrderDetails id={id} key={row.order_id} open={current || undefined}>
             <summary>
@@ -243,13 +308,44 @@ export async function Billing({ searchParams }: Pick<PageProps<"/admin/pagos">, 
             </summary>
             {state === "abono" && current && balance > 0 && row.paid > 0 &&
               <p role="status" className="notice notice-success mx-5 mb-4">Abono registrado. La preinscripción se mantiene hasta liquidar.</p>}
+            {state === "rechazado" && current &&
+              <p role="status" className="notice notice-success mx-5 mb-4">Archivo rechazado. El cliente verá el motivo en su seguimiento.</p>}
+            {state === "tarifa" && current &&
+              <p role="status" className="notice notice-success mx-5 mb-4">Tarifa confirmada.</p>}
             {state === "pagada" && current && balance === 0 && row.paid > 0 &&
               <p role="status" className="notice notice-success mx-5 mb-4">Pago validado e inscripción confirmada en este grupo.</p>}
             <div className="order-body">
               <div className="space-y-5">
                 <PaymentSummary total={row.total} paid={row.paid} />
                 {row.price_type && <p className="text-muted-foreground">{priceTypeLabel(row.price_type)}, {row.requires_invoice === null ? "factura por definir" : row.requires_invoice ? "con factura" : "sin factura"}</p>}
-                <Link className="text-link inline-block" href={"/admin/ediciones/" + row.edition_id + "#alumnos"}>
+                {(request?.requested_method || request?.billing_name) && <div className="text-muted-foreground">
+                  {request.requested_method && <p>Eligió pagar con {methodLabel(request.requested_method)}</p>}
+                  {request.billing_name && <p className="wrap-anywhere">{request.billing_name}{request.billing_rfc && ", RFC " + request.billing_rfc}</p>}
+                </div>}
+                {request && !request.rate_verified_at && ["afiliado","estudiante"].includes(row.price_type ?? "") && (
+                  <form action={verifyRate} className="space-y-2">
+                    <input type="hidden" name="order" value={row.order_id} />
+                    <p>La tarifa de {priceTypeLabel(row.price_type!).toLowerCase()} la indicó el cliente y falta verificarla.</p>
+                    <Button type="submit" variant="outline">Confirmar tarifa</Button>
+                  </form>
+                )}
+                {documents.length > 0 && (
+                  <div>
+                    <h3 className="font-semibold">Archivos del cliente</h3>
+                    <ul className="divide-y divide-border">
+                      {documents.map(item => (
+                        <li key={item.id} className="py-2">
+                          <a className="text-link" href={"/admin/pagos/documento/" + item.id} target="_blank" rel="noreferrer">{documentLabel[item.kind]}</a>
+                          <span className="block text-[13px] text-muted-foreground wrap-anywhere">
+                            {item.file_name}, {localDate.format(new Date(item.uploaded_at))}{item.payment_id && item.payment_id === openPayment?.id && ", por revisar"}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {!row.participants.includes("\n") && <CopyButton value={trackingPath(row.order_id)} label="Copiar enlace de seguimiento" />}
+                <Link className="text-link block w-fit" href={"/admin/ediciones/" + row.edition_id + "#alumnos"}>
                   Ver alumnos del grupo
                 </Link>
                 {entries?.length ? (
@@ -261,6 +357,7 @@ export async function Billing({ searchParams }: Pick<PageProps<"/admin/pagos">, 
                           <div className="min-w-0 wrap-anywhere">
                             <time dateTime={entry.date}>{localDate.format(new Date(entry.date))}</time>
                             <p className="text-muted-foreground first-letter:uppercase">{entry.method === "fecap" ? "FECAP" : entry.method}, {entry.reference || "sin referencia"}</p>
+                            {approver.get(entry.id) && <p className="text-[13px] text-muted-foreground">Aprobó {approver.get(entry.id)}</p>}
                           </div>
                           <strong className="font-semibold tabular-nums">{mxn(entry.amount)}</strong>
                         </li>
@@ -269,9 +366,14 @@ export async function Billing({ searchParams }: Pick<PageProps<"/admin/pagos">, 
                   </details>
                 ) : row.paid > 0 && <p role="alert" className="text-destructive">No se pudo consultar el historial. Actualiza la página.</p>}
               </div>
-              {row.reviewing ? <p className="order-form">Hay un pago por revisar. No se pueden registrar más cobros mientras tanto.</p>
+              {row.reviewing ? openPayment
+                ? <ReviewPaymentForm key={openPayment.id} balance={balance} method={openPayment.method}
+                    approveAction={reviewPayment.bind(null, row.order_id, openPayment.id, balance, true)}
+                    rejectAction={reviewPayment.bind(null, row.order_id, openPayment.id, balance, false)} />
+                : <p className="order-form">Hay un pago por revisar y no se pudo consultar. Actualiza la página.</p>
                 : balance > 0 && (row.paid === 0 || !!entries?.length) && (
                   <PaymentForm key={row.order_id + ":" + balance} balance={balance}
+                    requestedMethod={request?.requested_method ?? ""}
                     recordAction={recordPayment.bind(null, row.order_id, balance)} />
                 )}
             </div>

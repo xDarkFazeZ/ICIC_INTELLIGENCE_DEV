@@ -8,31 +8,8 @@ export async function getDashboardSnapshot(month: string) {
   const editions = (await repo.forPeriod(month)).filter(
     (e) => e.status !== "cancelada",
   );
-  const ids = editions.map((e) => e.id),
-    courseIds = [...new Set(editions.map((e) => e.course_id))];
-  const [demand, review, activity] = await Promise.all([
-    new InterestRepository(db).courseCounts(courseIds, month),
-    ids.length
-      ? db
-          .from("portal_interest_requests")
-          .select("request_id", { count: "exact", head: true })
-          .eq("state", "review")
-          .in("edition_id", ids)
-          .abortSignal(AbortSignal.timeout(15000))
-      : Promise.resolve({ count: 0, error: null }),
-    ids.length
-      ? db
-          .from("portal_interest_requests")
-          .select("request_id,edition_id,state,interest_id,created_at")
-          .in("state", ["registered", "review"])
-          .in("edition_id", ids)
-          .order("created_at", { ascending: false })
-          .order("request_id")
-          .limit(5)
-          .abortSignal(AbortSignal.timeout(15000))
-      : Promise.resolve({ data: [], error: null }),
-  ]);
-  if (review.error || activity.error) throw new Error("DASHBOARD_UNAVAILABLE");
+  const courseIds = [...new Set(editions.map((e) => e.course_id))];
+  const demand = await new InterestRepository(db).courseCounts(courseIds, month);
   const sessions = editions
     .flatMap((e) =>
       e.sessions.map((s) => ({
@@ -49,9 +26,54 @@ export async function getDashboardSnapshot(month: string) {
   return {
     editions,
     demand,
-    review: review.count ?? 0,
-    activity: activity.data ?? [],
     sessions,
+  };
+}
+
+/** Lo que falta atender del portal, de todos los meses. Lo ya resuelto no se incluye. */
+export async function getPortalInbox() {
+  const db = await getPrototypeDatabase();
+  const signal = () => AbortSignal.timeout(15000);
+  const [requests, payments, contacts] = await Promise.all([
+    db.from("portal_interest_requests")
+      .select("request_id,edition_id,payload,folio,created_at", { count: "exact" })
+      .eq("state", "review").order("created_at").order("request_id").limit(5).abortSignal(signal()),
+    db.from("payments").select("id,order_id,method,created_at", { count: "exact" })
+      .in("status", ["pendiente", "por_validar"]).order("created_at").order("id").limit(5).abortSignal(signal()),
+    db.rpc("icic_portal_new_contacts", {}).abortSignal(signal()),
+  ]);
+  if (requests.error || payments.error) throw new Error("PORTAL_INBOX_UNAVAILABLE");
+  const [editions, people] = await Promise.all([
+    db.from("course_editions").select("id,course_id")
+      .in("id", [...new Set(requests.data.map(r => r.edition_id))]).abortSignal(signal()),
+    db.from("icic_directory").select("order_id,full_name,course,folio")
+      .in("order_id", payments.data.map(p => p.order_id)).abortSignal(signal()),
+  ]);
+  if (editions.error || people.error) throw new Error("PORTAL_INBOX_UNAVAILABLE");
+  const courses = await db.from("courses").select("id,title")
+    .in("id", [...new Set(editions.data.map(e => e.course_id))]).abortSignal(signal());
+  if (courses.error) throw new Error("PORTAL_INBOX_UNAVAILABLE");
+  const items = [
+    ...requests.data.map(r => ({
+      id: r.request_id, name: r.payload.full_name, folio: r.folio, created_at: r.created_at,
+      course: courses.data.find(c => c.id === editions.data.find(e => e.id === r.edition_id)?.course_id)?.title,
+      task: "Confirmar contacto", href: "/admin/solicitudes/portal",
+    })),
+    ...payments.data.map(p => {
+      const person = people.data.find(row => row.order_id === p.order_id);
+      return {
+        id: p.id, name: person?.full_name ?? "Orden de pago", folio: person?.folio ?? null, created_at: p.created_at,
+        course: person?.course, task: p.method === "fecap" ? "Revisar carta FECAP" : "Revisar comprobante",
+        href: "/admin/pagos?orden=" + p.order_id + "#o-" + p.order_id,
+      };
+    }),
+  ].sort((a, b) => a.created_at.localeCompare(b.created_at));
+  return {
+    review: requests.count ?? 0,
+    payments: payments.count ?? 0,
+    items,
+    // Es un aviso aparte: si falla, los demás pendientes se muestran igual.
+    contacts: contacts.error ? null : contacts.data,
   };
 }
 

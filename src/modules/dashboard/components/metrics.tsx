@@ -67,7 +67,7 @@ export async function DashboardMetrics({ month }: { month: string }) {
     await io();
     const current = dateKey(new Date()).slice(0, 7);
     const months = monthsEnding(current, 12);
-    const [groups, monthly] = await Promise.all([annualGroups(year), getMonthlyMetrics(months)]);
+    const [groups, monthly] = await Promise.all([annualGroups(year), getMonthlyMetrics(months, year)]);
     const enrolled = Array<number>(12).fill(0);
     for (const g of groups) enrolled[Number(g.period.slice(5, 7)) - 1] += g.confirmed;
     view = { current, months, monthly, enrolled, hours: personHours(groups) };
@@ -84,8 +84,8 @@ export async function DashboardMetrics({ month }: { month: string }) {
       <ul className="kpi-grid">
         <Kpi tone="red" label={"Horas-hombre en " + year} value={number.format(total)} trend={hours.totals}
           note={number.format(hours.totals[active]) + " en " + periodLabel(month)} />
-        <Kpi tone="ink" label={"Personas registradas en " + periodLabel(current)} value={number.format(people[11])} trend={people}
-          note={change(people[11], people[10], n => number.format(n))} />
+        <Kpi tone="ink" label={"Personas registradas para " + periodLabel(month)} value={number.format(people.months[active])} trend={people.months}
+          note={number.format(people.total) + " en todo " + year} />
         <Kpi tone="deep" label={"Ingresos de " + periodLabel(current)} value={mxn(income[11])} trend={income}
           note={change(income[11], income[10], mxn)} />
         <Kpi tone="gray" label={"Inscritos en " + periodLabel(month)} value={number.format(enrolled[active])} trend={enrolled}
@@ -107,7 +107,8 @@ export async function DashboardMetrics({ month }: { month: string }) {
         <StagesChart {...stages} />
       </div>
       <div className="dash-half">
-        <PeopleChart labels={labels} values={people} />
+        <PeopleChart year={year} values={people.months} total={people.total}
+          labels={people.months.map((_, i) => short(`${year}-${String(i + 1).padStart(2, "0")}`))} />
         <IncomeChart labels={labels} income={income} coverage={coverage} />
       </div>
     </div>

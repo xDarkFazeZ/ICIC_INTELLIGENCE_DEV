@@ -46,7 +46,7 @@ export function EnrollmentForm({ edition }: { edition: PublicEdition }) {
           tabIndex={-1}
           className="text-2xl font-semibold outline-none"
         >
-          Simulación de preinscripción completada
+          Simulación de inscripción completada
         </h2>
         <p role="status" className="text-sm leading-7 text-muted-foreground">
           Los datos son válidos para probar el formulario. No se creó una
@@ -54,7 +54,7 @@ export function EnrollmentForm({ edition }: { edition: PublicEdition }) {
         </p>
         <p className="text-sm leading-7 text-muted-foreground">
           En el flujo definitivo recibirás un folio y un enlace individual para
-          dar seguimiento. La preinscripción quedará pendiente de revisión.
+          dar seguimiento. La inscripción quedará pendiente de revisión.
         </p>
         <Button
           type="button"
@@ -78,7 +78,7 @@ export function EnrollmentForm({ edition }: { edition: PublicEdition }) {
         Solicita tu lugar
       </h2>
       <p className="mt-2 text-sm leading-6 text-muted-foreground">
-        Prueba la preinscripción para esta edición. Una solicitud no confirma un
+        Prueba la inscripción para esta edición. Una solicitud no confirma un
         lugar.
       </p>
       <form
@@ -86,7 +86,7 @@ export function EnrollmentForm({ edition }: { edition: PublicEdition }) {
         onSubmit={submit}
         noValidate
         className="mt-6 space-y-5"
-        aria-label="Preinscripción de demostración"
+        aria-label="Inscripción de demostración"
       >
         {Object.keys(errors).length > 0 && (
           <p
@@ -129,7 +129,7 @@ export function EnrollmentForm({ edition }: { edition: PublicEdition }) {
         </Field>
         <DemoConsent error={errors.demoConsent} />
         <Button type="submit" className="w-full">
-          Simular preinscripción
+          Simular inscripción
           <ArrowRight aria-hidden="true" />
         </Button>
         <p className="text-xs leading-5 text-muted-foreground">

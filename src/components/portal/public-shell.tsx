@@ -141,7 +141,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
               </SheetClose>
             </div>
             <SheetDescription>
-              Encuentra una actividad y registra tu interés.
+              Encuentra una actividad y preinscríbete.
             </SheetDescription>
           </SheetHeader>
           <PortalNavigation
@@ -191,8 +191,8 @@ export function PublicShell({ children }: { children: ReactNode }) {
                 </li>
               </ul>
               <p>
-                El registro de interés no confirma una inscripción ni reserva un
-                lugar.
+                En los cursos con costo, tu lugar se confirma al validar el
+                pago.
               </p>
             </div>
           </div>

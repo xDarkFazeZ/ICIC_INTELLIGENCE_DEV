@@ -38,6 +38,23 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   partialPrefetching: true,
+  // exceljs trae módulos opcionales que no se usan y no se pueden empaquetar.
+  serverExternalPackages: ["exceljs"],
+  // La lista de asistencia lee el logotipo desde el servidor.
+  outputFileTracingIncludes: { "/admin/ediciones/*/asistencia": ["./public/ICIC.jpg"] },
+  // Comprobantes de hasta 4 MB; Vercel admite 4.5 MB por petición.
+  experimental: { serverActions: { bodySizeLimit: "4.3mb" } },
+  // El enlace de seguimiento es privado: no debe quedar en buscadores ni en otros sitios.
+  headers: async () => [
+    {
+      source: "/mi-inscripcion/:token",
+      headers: [
+        { key: "Referrer-Policy", value: "no-referrer" },
+        { key: "X-Robots-Tag", value: "noindex, nofollow" },
+        { key: "Cache-Control", value: "private, no-store" },
+      ],
+    },
+  ],
   turbopack: {
     rules: {
       "*.css": {

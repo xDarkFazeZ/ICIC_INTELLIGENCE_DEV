@@ -17,7 +17,6 @@ import { PageHeading } from "@/components/ui/page-heading";
 import { Input } from "@/components/ui/input";
 import { DataTable } from "@/components/ui/data-table";
 import { BarraCupo } from "@/components/icic/barra-cupo";
-import { Estado } from "@/components/icic/estado";
 import { interestListHref } from "@/modules/interests/list-query";
 import { isMonth, periodLabel } from "@/lib/period";
 import {
@@ -27,6 +26,7 @@ import {
   timeLabel,
 } from "@/modules/calendar/model";
 import { getAdministrativeCalendar } from "@/modules/calendar/server/repository";
+import { PortalInbox, PortalInboxLoading } from "./portal-inbox";
 import { getDashboardSnapshot } from "../server/repository";
 import "./dashboard.css";
 
@@ -83,13 +83,15 @@ export async function LiveDashboard({
 }) {
   let view;
   try {
-    const q = await searchParams,
-      month =
-        typeof q.periodo === "string" ? q.periodo : DEFAULT_PLANNING_MONTH;
-    if (!isMonth(month)) throw new Error("INVALID_PERIOD");
-    view = { ...(await getDashboardSnapshot(month)), month };
+    const q = await searchParams, failed = q.aviso === "error";
     // The clock must be read per request, not while prefetching.
     await io();
+    const current = dateKey(new Date()).slice(0, 7);
+    // Sin mes elegido se muestra el actual, y nunca uno anterior al arranque del sistema.
+    const month = typeof q.periodo === "string" ? q.periodo
+      : current > DEFAULT_PLANNING_MONTH ? current : DEFAULT_PLANNING_MONTH;
+    if (!isMonth(month)) throw new Error("INVALID_PERIOD");
+    view = { ...(await getDashboardSnapshot(month)), month, failed };
   } catch (e) {
     unstable_rethrow(e);
     return (
@@ -106,7 +108,7 @@ export async function LiveDashboard({
       </Card>
     );
   }
-  const { month, editions, demand, review, activity, sessions } = view;
+  const { month, failed, editions, demand, sessions } = view;
   const now = new Date();
   const todayLabel = new Intl.DateTimeFormat("es-MX", {
     weekday: "long",
@@ -121,11 +123,6 @@ export async function LiveDashboard({
     period = periodLabel(month);
   const pending = demand.reduce((n, c) => n + Number(c.people_count), 0);
   const tasks = [
-    {
-      count: review,
-      title: "Contactos del portal por revisar",
-      href: "/admin/solicitudes/portal",
-    },
     {
       count: editions.filter((e) => e.facilitator_status !== "confirmado")
         .length,
@@ -175,6 +172,10 @@ export async function LiveDashboard({
           </form>
         }
       />
+      {failed && <p role="alert" className="notice notice-error">No se pudo marcar como atendido. Vuelve a intentarlo.</p>}
+      <Suspense fallback={<PortalInboxLoading />}>
+        <PortalInbox />
+      </Suspense>
       <Suspense key={month} fallback={<MetricsLoading />}>
         <DashboardMetrics month={month} />
       </Suspense>
@@ -262,7 +263,7 @@ export async function LiveDashboard({
           )}
         </section>
       </div>
-      <div className="grid items-start gap-5 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid items-start gap-5 md:grid-cols-2">
         <section className="panel" aria-labelledby="wanted-title">
           <h2 id="wanted-title">Interés por curso en {period}</h2>
           {wanted.length ? (
@@ -303,35 +304,6 @@ export async function LiveDashboard({
                 ))}
               </ul>
             </>
-          )}
-        </section>
-        <section className="panel" aria-labelledby="activity-title">
-          <div className="section-head">
-            <h2 id="activity-title" className="section-title">Solicitudes del portal</h2>
-            <Link href="/admin/solicitudes/portal" className="text-link">Revisar bandeja</Link>
-          </div>
-          {activity.length ? (
-            <ul className="timeline">
-              {activity.map((a) => (
-                <li key={a.request_id}>
-                  <Link href={a.interest_id ? "/admin/solicitudes/" + a.interest_id : "/admin/solicitudes/portal"}>
-                    {editions.find((e) => e.id === a.edition_id)?.course_title ?? "Solicitud de interés"}
-                  </Link>
-                  <small>
-                    <time dateTime={a.created_at}>
-                      {new Intl.DateTimeFormat("es-MX", {
-                        dateStyle: "medium",
-                        timeStyle: "short",
-                        timeZone: CALENDAR_TIME_ZONE,
-                      }).format(new Date(a.created_at))}
-                    </time>
-                  </small>
-                  <Estado dominio="portal" valor={a.state} className="mt-1" />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-muted-foreground">El portal no ha enviado solicitudes para {period}.</p>
           )}
         </section>
       </div>

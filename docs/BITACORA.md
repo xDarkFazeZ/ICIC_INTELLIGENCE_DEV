@@ -1054,3 +1054,202 @@ ESLint, TypeScript, 56 pruebas y build correctos. Con datos ficticios, 24 rutas 
 1024 px sin desplazamiento horizontal; búsqueda, categorías, orden de tabla y errores de
 acceso probados. No se enviaron formularios, no se revisó con los datos de DEV y el
 plugin no se ha ejecutado dentro de Figma.
+
+## 2026-12-28 · Preinscripción desde el portal, primera etapa de pagos
+
+### Decisiones del usuario
+
+- Estudiante y público general ven la misma cuenta; afiliado ve otra. Se asume que el público
+  con precio de afiliado conserva la cuenta de público.
+- El precio de afiliado a público general se usa para completar grupos con 3 o 4 personas.
+- La preinscripción no aparta lugar. Si no hay pago el día que inicia el curso, se retira.
+- El saldo FECAP se consulta a mano en la plataforma oficial de ICIC con el nombre de la
+  empresa o persona física y su RFC. No depende de la afiliación.
+- Contabilidad acepta facturar a afiliados sin sumar IVA. A estudiantes tampoco se les suma
+  mientras el usuario no indique otra cosa.
+- Los comprobantes irán a un bucket privado de Supabase Storage. Sustituye la regla de usar
+  solo Google Drive (RN-32 a RN-34).
+
+### Resultado
+
+- La ficha del curso permite preinscribirse: tarifa, método, factura, total y folio.
+- El folio se asigna siempre. Si el contacto coincide con otra persona, la orden se crea
+  cuando el personal confirma la identidad, con el mismo folio y el total mostrado.
+- Pagos muestra el método elegido, la empresa y el RFC, y permite confirmar la tarifa de
+  afiliado o estudiante indicada por el cliente.
+- «Pedir información» conserva el registro de interés, sin orden ni folio.
+
+### Pendiente
+
+- Cargar las cuentas en `payment_accounts`. Sin ellas el portal dice que el equipo las
+  compartirá.
+- Siguientes etapas: seguimiento con enlace privado, carga y revisión de comprobantes;
+  constancia fiscal; autorización FECAP; exentos y confirmación sin costo; retiro de
+  preinscripciones sin pago; correos.
+
+### Validación
+
+ESLint, TypeScript, 58 pruebas y build correctos. La migración y sus pruebas, junto con las
+suites SQL de portal, cobros y borrado, pasaron en un PostgreSQL temporal en memoria. En
+navegador, a 375 y 1280 px, con lecturas de DEV y guardado simulado: errores, cambio de total,
+datos conservados y folio. No se revisó Pagos en navegador ni se escribió en Supabase.
+
+### Aplicación en DEV
+
+Con autorización del usuario se aplicó `20261228000100_portal_preregistration.sql` en
+`igxhaubdnfdyfmogadkd`, tras una simulación que la mostró como único cambio pendiente. La
+prueba SQL pasó en DEV y revirtió sus datos: siguen 12 órdenes, 12 inscripciones y 2
+solicitudes del portal. `anon` no tiene acceso a las cuentas ni a la función.
+
+Las cuentas bancarias las carga el usuario; no se guardan en el repositorio. Los comprobantes
+usarán un bucket privado nuevo. `course-images` es público y queda solo para portadas.
+
+## 2026-12-28 · Seguimiento, comprobantes y carta FECAP, segunda etapa de pagos
+
+### Resultado
+
+- Al preinscribirse, el cliente recibe un enlace privado (`/mi-inscripcion/<token>`). Ahí paga
+  ahora o después, sube archivos y ve su avance. El folio solo no da acceso.
+- Transferencia: se indica como concepto el participante y el curso, sin acentos y en 40
+  caracteres, que es el límite de SPEI. La referencia numérica son los últimos 7 dígitos del folio.
+- FECAP: razón social o nombre y RFC, carta descargable (`public/documentos/carta-fecap.docx`,
+  machote 2025 entregado por el usuario) y envío de la carta firmada en PDF o foto.
+- Factura: el cliente sube su Constancia de Situación Fiscal.
+- Pagos muestra los archivos y permite aprobar, por el total o como abono, o rechazar con un
+  motivo que ve el cliente. Aprobar usa `icic_record_payment`, con las mismas reglas de cobro.
+- Si la carta FECAP se rechaza, el cliente puede pagar por transferencia.
+
+### Detalles técnicos
+
+- El enlace es el id de la solicitud u orden firmado con HMAC y `SUPABASE_SECRET_KEY`. Cambiar
+  esa clave invalida los enlaces; se copian de nuevo desde Pagos. Vence 60 días después del
+  curso y se anula al insertar su id en `revoked_tracking_links`.
+- Bucket privado `comprobantes`, 4 MB, PDF y JPEG. El tipo se decide por el contenido; las fotos
+  se reducen a 2000 px y pierden sus metadatos. El personal abre los archivos con enlaces de un minuto.
+- El límite de Server Actions subió a 4.3 MB.
+
+### Pendiente
+
+- Aviso de privacidad, plazo de conservación y quién puede ver las constancias fiscales.
+- Constancia emitida o factura entregada, exentos, retiro de preinscripciones sin pago y correos.
+
+### Validación
+
+ESLint, TypeScript, 60 pruebas, suites SQL y build correctos. En navegador, con una base
+ficticia en memoria: preinscripción, archivo falso rechazado, foto reducida, constancia,
+rechazo, segundo envío, aprobación e inscripción, y la carta FECAP a 375 px.
+
+`20261228000200_portal_documents.sql` quedó aplicada en DEV el 28 de diciembre. Ahí pasaron las
+pruebas SQL, que revierten sus datos, y se comprobó el bucket con un archivo de prueba ya
+borrado: sin acceso público, tipos no permitidos rechazados y enlace temporal correcto.
+Falta una preinscripción completa desde el portal con datos ficticios.
+
+## 2026-12-28 · Observaciones del usuario sobre portal, inicio y pagos
+
+- **Inicio:** «Solicitudes del portal» va primero, con los pendientes de todos los meses:
+  contactos por confirmar y pagos en revisión. Antes solo contaba los del mes elegido.
+- **Ficha del curso:** fechas, horario, modalidad, duración, instructor, lugar y precio con más
+  tamaño y peso. En las tarjetas del catálogo resaltan fechas, horario y precio.
+- **Actividades sin costo:** solo piden nombre, empresa si aplica, celular y correo. No muestran
+  tarifa, pago ni factura; se registran como público general. La empresa se ve en Pagos y en la ficha.
+- **Contactos del portal:** las opciones ahora son «Es [nombre], que ya está en el sistema» y
+  «Es otra persona», con el dato que coincide y lo que ocurre con cada una.
+- **Afiliación:** elegir la tarifa de afiliado en el portal marca «Afiliado» en la ficha del
+  alumno. El personal la comprueba al confirmar la tarifa.
+- **Pagos:** la referencia indica qué escribir según el método. El historial muestra quién aprobó,
+  dato que ya se guardaba; por eso el nombre no se usa como referencia.
+
+`20261228000300_portal_affiliation.sql` quedó aplicada en DEV el 28 de diciembre. También marcó como
+afiliada a la única persona ya preinscrita con esa tarifa. La inscripción a
+actividades sin costo se resolvió en la entrada siguiente.
+
+Validación: ESLint, TypeScript, 61 pruebas, suites SQL y build. En navegador, con una base ficticia,
+a 1280 y 375 px.
+
+## 2026-12-28 · Inscripción automática sin costo y pendientes en el inicio
+
+- **Actividades sin costo:** la persona queda inscrita al registrarse, desde el portal o desde el
+  panel. El mínimo no limita el registro. Solo limita el cupo, si la edición lo tiene. Un contacto
+  repetido queda inscrito cuando el personal confirma quién es.
+- **Inicio:** «Solicitudes del portal» solo muestra lo pendiente: contactos por confirmar y pagos
+  en revisión. Lo atendido desaparece de la lista.
+- **Portal:** el cliente lee «Inscribirme» e «inscripción». Internamente, los cursos con costo
+  siguen como preinscripción hasta validar el pago, y el portal lo aclara antes de enviar.
+
+`20261228000400_free_enrollment.sql` quedó aplicada en DEV el 28 de diciembre, sin cambios en los datos existentes.
+
+Validación: ESLint, TypeScript, 61 pruebas, suites SQL y build. En navegador, con una base ficticia,
+a 1280 px.
+
+## 2026-12-28 · Aviso de clientes nuevos por contactar
+
+- El inicio muestra a quien se inscribe a un curso con costo o pide información, con teléfono,
+  correo y «Marcar atendido». Se listan 5, primero los más antiguos.
+- Salen de la lista al marcarlos, al recibir o registrar un pago, al inscribirse o al cancelarse.
+  Confirmar un contacto repetido también lo marca como atendido.
+- Lo recibido antes de este aviso se considera atendido.
+
+La migración `20261228000500_portal_new_contacts.sql` quedó aplicada en DEV el 28 de diciembre.
+
+Validación: ESLint, TypeScript, 61 pruebas, suites SQL y build. En navegador, con una base ficticia,
+a 1280 px.
+
+## 2026-12-28 · Lista de asistencia en Excel
+
+- La ficha del grupo ofrece «Descargar lista de asistencia» desde que los inscritos llegan al mínimo
+  y hay sesiones. No se ofrece en grupos cancelados o reprogramados.
+- Lleva logotipo, curso, datos del grupo, una columna por sesión y los inscritos en orden alfabético.
+  Los preinscritos no aparecen. Es para el instructor: no incluye contacto ni pagos.
+- Es una copia de salida. Lo que el instructor marque en el archivo no regresa al sistema.
+- Se agregó `exceljs` 4.4.0, con `unzipper` y `uuid` fijados en versiones corregidas (`overrides`).
+  Va en `serverExternalPackages` porque trae módulos opcionales que no se pueden empaquetar.
+
+Validación: ESLint, TypeScript, 63 pruebas, build y descarga con una base ficticia, con y sin sesión.
+Falta abrir el archivo en Excel.
+
+## 2026-12-28 · Limpieza de datos de prueba en DEV
+
+- Con autorización se borraron una persona ficticia, sus 2 inscripciones (folios 68 y 69), 2 órdenes,
+  2 pagos, 3 intereses, 2 solicitudes del portal y 3 archivos del bucket `comprobantes`.
+- Quedan 20 personas, 12 inscripciones, 12 órdenes, 0 pagos y 0 archivos.
+
+## 2026-12-28 · Aceptación de contacto y personas por mes del curso
+
+- Cada solicitud del portal guarda cuándo aceptó el cliente que ICIC lo contacte y la ficha de
+  inscripción lo muestra. Solo cubre el seguimiento de ese curso, no promociones. Las solicitudes
+  anteriores quedan sin fecha porque no se guardó.
+- «Personas registradas» del inicio y su gráfica cuentan personas distintas por el mes del curso que
+  les interesa o al que se inscribieron, no por el día en que se capturaron. No se borró a nadie.
+- Sin mes elegido, el inicio abre en enero de 2027 y después en el mes en curso.
+- Los ingresos siguen contándose por el mes en que se validó el pago.
+
+La migración `20261228000600_portal_contact_acceptance.sql` quedó aplicada en DEV el 28 de diciembre.
+
+Validación: ESLint, TypeScript, 63 pruebas, suites SQL, build y navegador con una base ficticia.
+
+## 2026-12-28 · Mostrar u ocultar un grupo en el portal
+
+- Los grupos nuevos nacen ocultos (`portal_interest_enabled=false`) y el panel no tenía cómo
+  mostrarlos: por eso faltaban 2 de 10 cursos en el catálogo.
+- La ficha del grupo dice si está visible y permite cambiarlo. El listado marca «Oculto en el portal».
+- Para mostrarlo necesita curso activo, mes, tarifas y ser un grupo público y abierto. Los privados
+  no se pueden publicar.
+- Ocultarlo conserva las inscripciones. Los contactos por confirmar de un grupo oculto no se pueden
+  resolver hasta mostrarlo de nuevo.
+- No requiere migración.
+
+Validación: ESLint, TypeScript, 64 pruebas, build y navegador con una base ficticia.
+
+## 2026-12-28 · El portal cambia de mes solo
+
+- Decisión: el catálogo y el calendario del cliente muestran solo los grupos del mes en curso. Al
+  terminar el mes se ocultan y aparecen los del siguiente, con hora de México. Si el mes no tiene
+  grupos, se muestra el siguiente que tenga; por eso en diciembre de 2026 se ve enero de 2027.
+- Los grupos nuevos se muestran sin un paso aparte. «Ocultar del portal» queda para excepciones.
+- La ficha y el listado distinguen visible, programado para su mes, mes terminado y oculto.
+- El calendario del panel abre en el mes en curso a partir de enero de 2027.
+
+La migración `20261228000700_portal_groups_visible_by_default.sql` quedó aplicada en DEV el 28 de diciembre.
+
+Validación: ESLint, TypeScript, 65 pruebas, suites SQL, build y recorrido con una base ficticia y el
+reloj en diciembre, 31 de enero, 1 de febrero y 1 de marzo.

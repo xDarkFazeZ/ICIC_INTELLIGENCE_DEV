@@ -20,6 +20,7 @@ export type PublicOffering = {
   min_participants: number;
   capacity: number | null;
   syllabus_delivery: string;
+  accepts_registration: boolean;
   prices: EditionPrice[];
   sessions: EditionSession[];
 };
@@ -37,6 +38,50 @@ export type PortalReceipt = {
   interest_id: string | null;
   created_at: string;
   resolved_at: string | null;
+  folio: string | null;
+  registration: PortalRegistration & { price_type: string } | null;
+  order_id: string | null;
+  contact_accepted_at: string | null;
+};
+export type PortalRegistration = {
+  price_id: string;
+  invoice: boolean;
+  expected: number;
+  method: string | null;
+  billing_name: string | null;
+  billing_rfc: string | null;
+};
+export type PaymentAccount = { bank: string; holder: string; clabe: string };
+export type TrackingData = {
+  order_id: string | null;
+  request_id: string | null;
+  course: string;
+  edition: string | null;
+  start_date: string | null;
+  open: boolean;
+  status: "preinscrita" | "confirmada" | "cancelada" | "lista_espera";
+  folio: string;
+  name: string;
+  total: number | null;
+  paid: number;
+  invoice: boolean;
+  method: string | null;
+  price_type: string | null;
+  reviewing: boolean;
+  rejected_method: string | null;
+  rejection: string | null;
+  has_tax_certificate: boolean;
+};
+export type RegistrationState = Omit<PortalFormState, "accepted"> & {
+  receipt?: {
+    folio: string;
+    name: string;
+    trackingPath: string;
+    total: number;
+    method: string | null;
+    invoice: boolean;
+    account: PaymentAccount | null;
+  };
 };
 export type PortalFormState = {
   accepted?: boolean;

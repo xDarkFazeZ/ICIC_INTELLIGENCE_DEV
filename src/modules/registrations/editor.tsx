@@ -9,10 +9,11 @@ import { priceTypeLabel } from "@/modules/portal/presentation";
 import { PriceFields } from "@/modules/interests/components/registration-fields";
 import { saveRegistration } from "./actions";
 import type { DirectoryRow } from "./types";
+import { localDate } from "@/modules/portal/format";
 
 const field = "ui-input mt-1 block w-full px-3 py-2 text-sm font-normal";
 
-export function Editor({ row, prices, suffix }: { row: DirectoryRow; prices: EditionPrice[]; suffix: string }) {
+export function Editor({ row, company, acceptedAt, prices, suffix }: { row: DirectoryRow; company?: string | null; acceptedAt?: string | null; prices: EditionPrice[]; suffix: string }) {
   const [error,action,pending] = useActionState(saveRegistration.bind(null,row.id,suffix),"");
   const [editPrice,setEditPrice] = useState(row.quoted_total === null);
   const [values,setValues] = useState({
@@ -52,6 +53,8 @@ export function Editor({ row, prices, suffix }: { row: DirectoryRow; prices: Edi
         <div>
           <h2 className="section-title">{row.course}</h2>
           <p className="text-sm text-muted-foreground">{row.edition || row.period_month?.slice(0,7) || "Sin edición asignada"}{row.folio && ", folio "+row.folio}</p>
+          {company && <p className="text-sm wrap-anywhere">Empresa o razón social: {company}</p>}
+          {acceptedAt && <p className="text-sm">Aceptó que ICIC lo contacte sobre este curso: <time dateTime={acceptedAt}>{localDate(acceptedAt)}</time></p>}
         </div>
         {row.status==="interesada" ? <>
           <p>Para asignar tarifa y factura, selecciona una edición y crea la preinscripción.</p>

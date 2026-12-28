@@ -1,7 +1,7 @@
 import "server-only";
 import { getPrototypeDatabase } from "@/lib/supabase/server";
 import { dateKey } from "@/modules/calendar/model";
-import { countByMonth, incomeByMonth } from "../monthly";
+import { incomeByMonth, peopleByMonth } from "../monthly";
 
 const timeout = () => AbortSignal.timeout(15000);
 const PAGE = 500;
@@ -17,8 +17,8 @@ async function allPages<T>(page: (from: number, to: number) => PromiseLike<{ dat
   }
 }
 
-/** Personas nuevas e ingresos validados de los meses indicados, y etapas de inscripción. */
-export async function getMonthlyMetrics(months: string[]) {
+/** Personas por mes del curso en el año, ingresos validados de los meses indicados y etapas de inscripción. */
+export async function getMonthlyMetrics(months: string[], year: string) {
   const db = await getPrototypeDatabase();
   // Un día de margen: el mes se decide después, con la hora de México.
   const since = new Date(Date.parse(months[0] + "-01T00:00:00Z") - 86400000).toISOString();
@@ -29,8 +29,8 @@ export async function getMonthlyMetrics(months: string[]) {
     return count ?? 0;
   };
   const [people, payments, interested, preinscribed, enrolled] = await Promise.all([
-    allPages((from, to) => db.from("people").select("id,created_at")
-      .is("archived_at", null).gte("created_at", since)
+    allPages((from, to) => db.from("icic_directory").select("id,person_id,period_month")
+      .gte("period_month", year + "-01-01").lte("period_month", year + "-12-31")
       .order("id").range(from, to).abortSignal(timeout())),
     allPages((from, to) => db.from("payments").select("id,method,validated_amount,validated_at")
       .eq("status", "validado").gte("validated_at", since)
@@ -38,7 +38,7 @@ export async function getMonthlyMetrics(months: string[]) {
     stage("interesada"), stage("preinscrita"), stage("confirmada"),
   ]);
   return {
-    people: countByMonth(people.map(p => dateKey(p.created_at)), months),
+    people: peopleByMonth(people, year),
     ...incomeByMonth(payments.map(p => ({
       date: p.validated_at ? dateKey(p.validated_at) : "",
       method: p.method,

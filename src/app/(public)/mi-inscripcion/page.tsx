@@ -7,12 +7,12 @@ export default function Page() {
     <section className="portal-follow">
       <header className="portal-intro">
         <h1>Qué sigue después de registrarte</h1>
-        <p>El equipo de ICIC te acompaña por el correo o teléfono que dejaste en tu solicitud.</p>
+        <p>El equipo de ICIC te contacta por el correo o teléfono que dejaste. Si te inscribiste, abre el enlace que guardaste para pagar o subir tu comprobante.</p>
       </header>
       <ol className="portal-steps">
         <li>
           <h2>Revisamos tu solicitud</h2>
-          <p>Registrar tu interés no genera un cobro ni reserva un lugar.</p>
+          <p>Pedir información no reserva un lugar. En las actividades sin costo quedas inscrito al enviar tus datos.</p>
         </li>
         <li>
           <h2>Te contactamos</h2>
@@ -20,7 +20,7 @@ export default function Page() {
         </li>
         <li>
           <h2>Confirmamos tu inscripción</h2>
-          <p>Si decides tomar el curso, el equipo te explica cómo pagar y te avisa cuando tu lugar esté confirmado.</p>
+          <p>Validamos tu pago y te avisamos cuando tu lugar esté confirmado.</p>
         </li>
       </ol>
       <Button asChild variant="outline">

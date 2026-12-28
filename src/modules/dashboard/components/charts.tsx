@@ -162,24 +162,21 @@ type Range = "6" | "12";
 const ranges = [["6", "6 meses"], ["12", "12 meses"]] as const;
 const bar = { borderRadius: 4, maxBarThickness: 24 };
 
-export function PeopleChart({ labels, values }: { labels: string[]; values: number[] }) {
-  const [range, setRange] = useState<Range>("12");
+export function PeopleChart({ year, labels, values, total }: { year: string; labels: string[]; values: number[]; total: number }) {
   const still = useReducedMotion();
-  const from = labels.length - Number(range);
-  const shown = values.slice(from);
   return (
     <section className="panel" aria-labelledby="people-title">
       <div className="section-head">
-        <h2 id="people-title" className="section-title">Personas registradas por mes</h2>
-        <Segments label="Periodo de personas registradas" value={range} onChange={setRange} options={ranges} />
+        <h2 id="people-title" className="section-title">Personas registradas en {year}</h2>
+        <p>Por mes del curso</p>
       </div>
-      <p className="chart-total"><strong>{number.format(shown.reduce((a, b) => a + b, 0))}</strong> en {range} meses</p>
+      <p className="chart-total"><strong>{number.format(total)}</strong> interesadas, preinscritas o inscritas</p>
       <div className="chart-box">
-        <Bar role="img" aria-label="Personas registradas por mes. Los valores están en Ver datos."
-          data={{ labels: labels.slice(from), datasets: [{ label: "Personas", data: shown, backgroundColor: RED, ...bar }] }}
+        <Bar role="img" aria-label="Personas registradas por mes del curso. Los valores están en Ver datos."
+          data={{ labels, datasets: [{ label: "Personas", data: values, backgroundColor: RED, ...bar }] }}
           options={{ maintainAspectRatio: false, animation: still ? false : { duration: 500 }, interaction: { mode: "index", intersect: false }, plugins: { tooltip: { ...tooltip, displayColors: false } }, scales: axes(n => number.format(n)) }} />
       </div>
-      <DataFallback caption="Personas registradas por mes" headers={["Mes", "Personas"]}
+      <DataFallback caption="Personas registradas por mes del curso" headers={["Mes", "Personas"]}
         rows={labels.map((l, i) => [l, number.format(values[i])])} />
     </section>
   );

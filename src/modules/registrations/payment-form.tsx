@@ -2,18 +2,21 @@
 
 import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { referenceHint } from "./payment-reference";
 import { mxn } from "@/modules/editions/pricing";
 
 const field = "ui-input mt-1 block w-full px-3 py-2 text-sm font-normal";
 
-export function PaymentForm({ balance, recordAction }: {
+export function PaymentForm({ balance, requestedMethod = "", recordAction }: {
   balance: number;
+  requestedMethod?: string;
   recordAction: (previous: string, data: FormData) => Promise<string>;
 }) {
   const [error, action, pending] = useActionState(recordAction, "");
   const [amount, setAmount] = useState("");
-  const [method, setMethod] = useState("");
+  const [method, setMethod] = useState(requestedMethod);
   const [reference, setReference] = useState("");
+  const hint = referenceHint(method);
   const cents = Math.round(balance * 100);
   const received = Math.round(Number(amount) * 100);
   const valid = /^\d+(\.\d{1,2})?$/.test(amount) && received > 0 && received <= cents;
@@ -36,9 +39,10 @@ export function PaymentForm({ balance, recordAction }: {
               <option value="fecap">FECAP</option>
             </select>
           </label>
-          <label>Referencia o recibo
+          <label>{hint.label}
             <input className={field} name="reference" maxLength={120} required value={reference}
               onChange={e => setReference(e.target.value)} />
+            <span className="mt-1 block text-[13px] text-muted-foreground">{hint.help}</span>
           </label>
         </div>
         <p aria-live="polite" className="text-muted-foreground">

@@ -5,6 +5,8 @@ import { InterestRepository } from "@/modules/interests/repository";
 import { Flash } from "@/components/admin/flash";
 import { Iniciales } from "@/components/icic/iniciales";
 import { Card } from "@/components/ui/card";
+import { mxn } from "@/modules/editions/pricing";
+import { methodLabel, priceTypeLabel } from "../presentation";
 import { PortalReviewForm } from "./review-form";
 export async function PortalReviewInbox({
   searchParams,
@@ -21,7 +23,7 @@ export async function PortalReviewInbox({
     const { data, error, count } = await db
       .from("portal_interest_requests")
       .select(
-        "request_id,edition_id,payload,state,interest_id,created_at,resolved_at",
+        "request_id,edition_id,payload,state,interest_id,created_at,resolved_at,folio,registration",
         { count: "exact" },
       )
       .eq("state", "review")
@@ -68,10 +70,10 @@ export async function PortalReviewInbox({
   return (
     <div className="stack">
       {query.resultado === "resuelto" && (
-        <Flash message="Solicitud revisada. El interés ya aparece en su curso." />
+        <Flash message="Solicitud revisada. Ya aparece en su curso; si era una preinscripción, también en Inscripciones y Pagos." />
       )}
       <p className="text-muted-foreground">
-        {count === 1 ? "1 solicitud pendiente" : (count ?? 0) + " solicitudes pendientes"}. Al resolverla, la persona cuenta como interesada.
+        {count === 1 ? "1 solicitud pendiente" : (count ?? 0) + " solicitudes pendientes"}. Al resolverla, la persona cuenta como interesada o preinscrita.
       </p>
       {rows.map((r) => {
         const ed = editions.data?.find((e) => e.id === r.edition_id);
@@ -98,12 +100,21 @@ export async function PortalReviewInbox({
                   timeZone: "America/Mexico_City",
                 }).format(new Date(r.created_at))}
               </p>
+              {r.registration && (
+                <p className="text-sm">
+                  Preinscripción {r.folio}: {priceTypeLabel(r.registration.price_type)},{" "}
+                  {r.registration.expected ? mxn(r.registration.expected) : "sin costo"}
+                  {r.registration.method && ", " + methodLabel(r.registration.method)}
+                  {r.registration.invoice && ", con factura"}
+                  {r.registration.billing_name && <span className="block">Empresa o razón social: {r.registration.billing_name}</span>}
+                </p>
+              )}
               {r.payload.notes && (
                 <p className="whitespace-pre-wrap text-sm">{r.payload.notes}</p>
               )}
               </div>
             </div>
-            <PortalReviewForm requestId={r.request_id} matches={r.matches} />
+            <PortalReviewForm requestId={r.request_id} email={r.payload.email} phone={r.payload.phone_e164} matches={r.matches} />
           </Card>
         );
       })}

@@ -1,3 +1,5 @@
+import { portalBlock, portalState } from "../src/modules/editions/portal-visibility";
+import { portalMonth } from "../src/modules/portal/portal-month";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { EditionService, EditionError } from "../src/modules/editions/service";
@@ -511,4 +513,27 @@ test("horas-hombre: cinco personas por cinco sesiones de cuatro horas", () => {
   assert.equal(totals.length,12);
   assert.deepEqual(totals.slice(0,3),[100,40,0]);
   assert.equal(missing,1);
+});
+test("portal: solo muestra grupos públicos, abiertos, con curso activo, mes y tarifas", () => {
+  const edition = {
+    portal_interest_enabled: true, visibility: "publica", status: "borrador", period_month: "2027-01-01", course_active: true,
+    prices: [{ id: "1", edition_id: "1", price_type: "publico", base_amount: 0, tax_amount: 0, currency: "MXN", tax_mode: "fixed" as const, invoice_tax_rate: 0 }],
+  };
+  assert.equal(portalBlock(edition), null);
+  for (const change of [{ visibility: "privada" }, { status: "cancelada" }, { period_month: null }, { course_active: false }, { prices: [] }]) {
+    assert.ok(portalBlock({ ...edition, ...change }));
+    assert.equal(portalState({ ...edition, ...change }, false, "2027-01"), "oculto");
+  }
+  assert.equal(portalState(edition, true, "2027-01"), "visible");
+  assert.equal(portalState(edition, false, "2026-12"), "programado");
+  assert.equal(portalState(edition, false, "2027-02"), "pasado");
+  assert.equal(portalState({ ...edition, portal_interest_enabled: false }, false, "2027-01"), "oculto");
+});
+test("portal: muestra enero, cambia a febrero al terminar y salta meses sin grupos", () => {
+  const periods = ["2027-02-01", "2027-01-01", "2027-04-01"];
+  assert.equal(portalMonth(periods, "2026-12"), "2027-01");
+  assert.equal(portalMonth(periods, "2027-01"), "2027-01");
+  assert.equal(portalMonth(periods, "2027-02"), "2027-02");
+  assert.equal(portalMonth(periods, "2027-03"), "2027-04");
+  assert.equal(portalMonth(periods, "2027-05"), null);
 });

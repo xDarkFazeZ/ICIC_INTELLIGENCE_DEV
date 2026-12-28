@@ -31,11 +31,22 @@ async function Detail({ params,searchParams }: PageProps<"/admin/inscripciones/[
   const prices = row.can_quote && row.edition_id ? await db.from("edition_prices").select("*")
     .eq("edition_id",row.edition_id).in("price_type",["afiliado","publico","estudiante"]) : {data:[],error:null};
   if (prices.error) return <p role="alert">No se pudieron consultar las tarifas.</p>;
+  // Datos complementarios: si fallan, la ficha se muestra igual.
+  const [company, accepted] = await Promise.all([
+    row.order_id
+      ? db.from("registration_orders").select("billing_name").eq("id",row.order_id).maybeSingle().then(r => r.data?.billing_name)
+      : null,
+    row.interest_id
+      ? db.from("portal_interest_requests").select("contact_accepted_at").eq("interest_id",row.interest_id)
+        .not("contact_accepted_at","is",null).order("contact_accepted_at",{ascending:false}).limit(1).maybeSingle()
+        .then(r => r.data?.contact_accepted_at)
+      : null,
+  ]);
   return (
     <>
       <Link className="back-link" href={"/admin/inscripciones"+suffix}><ArrowLeft aria-hidden="true" />Inscripciones</Link>
       <PageHeading title={row.full_name} action={<Estado dominio="inscripcion" valor={row.status} />} />
-      <Editor key={row.id} row={row} prices={prices.data} suffix={suffix} />
+      <Editor key={row.id} row={row} company={company} acceptedAt={accepted} prices={prices.data} suffix={suffix} />
     </>
   );
 }

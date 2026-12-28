@@ -285,6 +285,10 @@ navegación y pie propios; sus ajustes visuales están aislados en `src/componen
 La incorporación de estos componentes mantiene la Server Action, la validación Zod, la clave
 por formulario y los contratos del registro de interés.
 
+La ficha del curso ofrece además la preinscripción con folio, tarifa, método y factura
+(`icic_capture_portal_registration`). No reserva lugar ni registra pagos. Lo que sigue describe
+el registro de interés de «Pedir información».
+
 El formulario usa una Server Action con Zod y una RPC transaccional privada. El servidor deriva
 curso y mes de la edición elegida; no acepta identidad, importes, origen ni periodo del navegador.
 Una clave por formulario permite reintentar sin duplicar la captura. La respuesta del cliente
@@ -297,6 +301,7 @@ un perfil separado para un contacto compartido. Solo después se incorpora al co
 Una consulta repetida de la misma persona para el mismo curso y mes reutiliza su interés abierto.
 
 Solo se muestran ediciones públicas, con curso activo, sin archivar y con `portal_interest_enabled=true`.
+Ese valor se cambia en la ficha del grupo, con «Mostrar en el portal» u «Ocultar del portal». El catálogo muestra solo el mes en curso o, si no tiene grupos, el siguiente que tenga.
 Los estados admitidos son borrador, aprobada y publicada. Mostrar un borrador como **planeado**
 para recibir interés no constituye aprobación ni publicación operativa. Las sedes, responsables
 pendientes se muestran como tales; los temarios se compartirán individualmente.

@@ -1,5 +1,7 @@
 # ICIC Intelligence — Arquitectura y contexto de continuidad
 
+> Preinscripción y comprobantes, 28 de diciembre de 2026. El usuario decidió guardar los comprobantes en un bucket privado de Supabase Storage. Esta decisión sustituye el uso exclusivo de Google Drive en las secciones 4.3 y RN-32 a RN-34; implementada con el bucket `comprobantes`. Véase la [bitácora](BITACORA.md).
+
 > Actualización de portadas, 18 de diciembre de 2026. El bucket público existente `course-images` se destina únicamente a fotografías autorizadas. El servidor local valida y recodifica WebP de 800 × 450 px. El curso permanente comparte `image_path` e `image_alt` entre ediciones. La migración requiere autorización antes de aplicarse en DEV. Google Drive continúa reservado a comprobantes privados. Véase [gestión de portadas](PORTADAS_CURSOS.md).
 
 **Versión de contexto:** 0.4.0 · 9 de diciembre de 2026  

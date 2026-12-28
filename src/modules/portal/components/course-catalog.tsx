@@ -199,7 +199,7 @@ export function CourseCatalog({ offerings }: { offerings: PublicOffering[] }) {
             <section className="store-topics" aria-labelledby="topics-title">
               <div>
                 <h2 id="topics-title">Elige por dónde empezar</h2>
-                <p>Cada tema reúne cursos y charlas en los que ya puedes registrar tu interés.</p>
+                <p>Cada tema reúne cursos y charlas en los que ya puedes inscribirte o pedir información.</p>
               </div>
               <ul>
                 {categories.slice(0, 3).map((item) => {
@@ -336,7 +336,7 @@ export function CourseCatalog({ offerings }: { offerings: PublicOffering[] }) {
           </div>
         )}
         <p className="store-catalog-note">
-          El registro de interés no reserva un lugar. La apertura de cada
+          En los cursos con costo, tu lugar se confirma al validar el pago. La apertura de cada
           actividad está sujeta a confirmación.
         </p>
       </section>

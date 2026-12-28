@@ -42,7 +42,7 @@ export function EnrollmentDemo() {
             <h2 className="text-xl font-semibold">Estado de tu inscripción</h2>
             <ol className="mt-6 space-y-5">
               {[
-                "Preinscripción recibida",
+                "Inscripción recibida",
                 "Comprobante recibido",
                 "Pago validado",
                 "Inscripción confirmada",

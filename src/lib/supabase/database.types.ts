@@ -1,5 +1,5 @@
 import type { CourseRecord, CourseWrite } from "@/modules/courses/types";
-import type { PortalPayload, PortalReceipt } from "@/modules/portal/types";
+import type { PaymentAccount, PortalPayload, PortalReceipt, PortalRegistration, TrackingData } from "@/modules/portal/types";
 import type {
   Edition,
   EditionPayload,
@@ -27,8 +27,32 @@ export type Database = {
       payments: {
         Row: {
           id: string; order_id: string; method: "transferencia" | "efectivo" | "fecap";
-          validated_amount: number; status: string; validated_at: string | null;
+          validated_amount: number; status: string; validated_at: string | null; validated_by: string | null; created_at: string;
         };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      registration_orders: {
+        Row: {
+          id: string; source: string; requested_method: "transferencia" | "efectivo" | "fecap" | null;
+          billing_name: string | null; billing_rfc: string | null; rate_verified_at: string | null;
+        };
+        Insert: never;
+        Update: { rate_verified_at: string };
+        Relationships: [];
+      };
+      portal_documents: {
+        Row: {
+          id: string; request_id: string | null; order_id: string | null; payment_id: string | null;
+          kind: "comprobante" | "carta_fecap" | "constancia"; path: string; file_name: string; uploaded_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      payment_accounts: {
+        Row: PaymentAccount & { audience: string; updated_at: string };
         Insert: never;
         Update: never;
         Relationships: [];
@@ -115,6 +139,17 @@ export type Database = {
       };
     };
     Functions: {
+      icic_portal_new_contacts: {
+        Args: Record<string, never>;
+        Returns: {
+          request_id: string; full_name: string; email: string | null; phone: string | null; course: string;
+          folio: string | null; interest_id: string; order_id: string | null; created_at: string; total: number;
+        }[];
+      };
+      icic_mark_contacted: {
+        Args: { p_request: string; actor: string };
+        Returns: undefined;
+      };
       icic_choose_price: {
         Args: {i_id:string|null; o_id:string|null; price_id:string; invoice:boolean; expected:number; public_discount:boolean};
         Returns: string;
@@ -186,6 +221,30 @@ export type Database = {
           p_payload: PortalPayload;
         };
         Returns: undefined;
+      };
+      icic_tracking: {
+        Args: { p_id: string };
+        Returns: TrackingData | null;
+      };
+      icic_attach_document: {
+        Args: { p_id: string; p_kind: string; p_path: string; p_name: string; p_mime: string; p_size: number };
+        Returns: undefined;
+      };
+      icic_review_payment: {
+        Args: {
+          p_payment: string; actor: string; approve: boolean; ref_in: string | null;
+          amount_in: number | null; expected_balance: number | null; reason: string | null;
+        };
+        Returns: number | null;
+      };
+      icic_capture_portal_registration: {
+        Args: {
+          p_request_id: string;
+          p_edition_id: string;
+          p_payload: PortalPayload;
+          p_registration: PortalRegistration;
+        };
+        Returns: string;
       };
       icic_finish_portal_interest: {
         Args: {

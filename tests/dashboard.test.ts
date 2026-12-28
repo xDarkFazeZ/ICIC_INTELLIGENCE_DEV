@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { countByMonth, incomeByMonth, monthsEnding } from "../src/modules/dashboard/monthly";
+import { incomeByMonth, peopleByMonth, monthsEnding } from "../src/modules/dashboard/monthly";
 import { personHours } from "../src/modules/dashboard/person-hours";
 
 test("horas-hombre: 10 participantes por 20 horas son 200", () => {
@@ -12,8 +12,14 @@ test("horas-hombre: 10 participantes por 20 horas son 200", () => {
 test("los meses consecutivos cruzan el cambio de año", () => {
   assert.deepEqual(monthsEnding("2027-01", 3), ["2026-11", "2026-12", "2027-01"]);
 });
-test("cuenta registros por mes e ignora los que quedan fuera", () => {
-  assert.deepEqual(countByMonth(["2026-11-30", "2026-12-01", "2026-12-31", "2025-12-01"], ["2026-11", "2026-12"]), [1, 2]);
+test("cuenta personas por el mes del curso, sin repetir y sin otros años", () => {
+  const row = (person_id: string, period_month: string | null) => ({ person_id, period_month });
+  const { months, total } = peopleByMonth([
+    row("a", "2027-01-01"), row("a", "2027-01-01"), row("b", "2027-01-01"),
+    row("a", "2027-02-01"), row("c", "2026-12-01"), row("d", null),
+  ], "2027");
+  assert.deepEqual(months.slice(0, 3), [2, 1, 0]);
+  assert.equal(total, 2);
 });
 test("los ingresos suman centavos exactos y separan la cobertura FECAP", () => {
   assert.deepEqual(incomeByMonth([

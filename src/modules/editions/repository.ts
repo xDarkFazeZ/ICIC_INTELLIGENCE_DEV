@@ -4,7 +4,7 @@ import type { Database } from "@/lib/supabase/database.types";
 import { EditionError, type EditionWriter } from "./service";
 import type { Edition, EditionItem, EditionPayload } from "./types";
 const columns =
-  "id,course_id,plan_id,label,period_month,origin,status,start_date,end_date,modality,location,syllabus,min_participants,capacity,notes,revision,created_at,activity_type,facilitator_name,facilitator_role,facilitator_status,location_confirmed,syllabus_delivery";
+  "id,course_id,plan_id,label,period_month,origin,status,start_date,end_date,modality,location,syllabus,min_participants,capacity,notes,revision,created_at,activity_type,facilitator_name,facilitator_role,facilitator_status,location_confirmed,syllabus_delivery,portal_interest_enabled,visibility";
 const timeout = () => AbortSignal.timeout(15000);
 function fail(error: { message?: string; code?: string }): never {
   const messages: Record<string, string> = {

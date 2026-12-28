@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start --hostname 127.0.0.1",
     "lint": "eslint",
-    "test": "tsc --project tests/tsconfig.json && node --test .next/unit-tests/tests/courses.test.js .next/unit-tests/tests/prototype-context.test.js .next/unit-tests/tests/interests.test.js .next/unit-tests/tests/editions.test.js .next/unit-tests/tests/portal.test.js .next/unit-tests/tests/calendar.test.js .next/unit-tests/tests/dashboard.test.js"
+    "test": "tsc --project tests/tsconfig.json && node --test .next/unit-tests/tests/courses.test.js .next/unit-tests/tests/prototype-context.test.js .next/unit-tests/tests/interests.test.js .next/unit-tests/tests/editions.test.js .next/unit-tests/tests/portal.test.js .next/unit-tests/tests/calendar.test.js .next/unit-tests/tests/dashboard.test.js .next/unit-tests/tests/attendance.test.js"
   },
   "dependencies": {
     "@fontsource-variable/instrument-sans": "5.3.1",
@@ -20,6 +20,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "date-fns": "4.4.0",
+    "exceljs": "^4.4.0",
     "lucide-react": "^1.89.0",
     "motion": "^15.0.3",
     "next": "16.5.1",
@@ -45,5 +46,11 @@
     "supabase": "^3.5.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
+  },
+  "overrides": {
+    "exceljs": {
+      "unzipper": "0.12.5",
+      "uuid": "11.1.1"
+    }
   }
 }

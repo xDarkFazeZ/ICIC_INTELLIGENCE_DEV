@@ -1,4 +1,6 @@
 import { BarraCupo } from "@/components/icic/barra-cupo";
+import { Button } from "@/components/ui/button";
+import { attendanceBlock } from "../attendance";
 import type { EditionItem } from "../types";
 
 const ZONE = "America/Mexico_City";
@@ -40,6 +42,7 @@ function startLine({ sessions, start_date }: EditionItem) {
 /** La respuesta que se busca al abrir el grupo: si abre, cuándo y con cuántos. */
 export function GroupStatus({ edition }: { edition: EditionItem }) {
   const { preinscribed } = edition;
+  const block = attendanceBlock(edition);
   return (
     <section aria-label="Situación del grupo" className="panel space-y-4">
       <div>
@@ -58,6 +61,12 @@ export function GroupStatus({ edition }: { edition: EditionItem }) {
         cupo={edition.capacity}
         className="w-full"
       />
+      {block ? <p className="text-sm text-muted-foreground">{block}</p> : (
+        <div className="space-y-2">
+          <Button asChild><a href={"/admin/ediciones/" + edition.id + "/asistencia"} download>Descargar lista de asistencia</a></Button>
+          <p className="text-[13px] text-muted-foreground">Excel para el instructor, solo con los nombres de los inscritos.</p>
+        </div>
+      )}
     </section>
   );
 }

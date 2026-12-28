@@ -26,6 +26,9 @@ export const priceTypeLabel = (value: string) =>
     }) as Record<string, string>
   )[value] ?? value;
 
+export const methodLabel = (value: string) =>
+  ({ transferencia: "transferencia", efectivo: "efectivo", fecap: "FECAP" })[value] ?? value;
+
 export function offeringPrice(offering: PublicOffering) {
   if (!offering.prices.length)
     return {

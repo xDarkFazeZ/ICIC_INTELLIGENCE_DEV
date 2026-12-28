@@ -2,7 +2,7 @@ import { CourseImage } from "./course-image";
 import Link from "next/link";
 import { randomUUID } from "node:crypto";
 import { notFound, unstable_rethrow } from "next/navigation";
-import { CalendarDays, Clock3, MapPin, UserRound } from "lucide-react";
+import { CalendarDays, Clock3, Hourglass, MapPin, MonitorPlay, Tag, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { priceQuote, mxn } from "@/modules/editions/pricing";
 import { getPublicOfferings } from "../server/repository";
@@ -17,6 +17,9 @@ import {
 import { catalogHref, readCatalogQuery } from "../catalog-query";
 import { CourseCatalog } from "./course-catalog";
 import { InterestForm } from "./interest-form";
+import { RegistrationForm } from "./registration-form";
+
+const rateOrder = ["publico", "afiliado", "estudiante"];
 
 export function PortalLoading() {
   return (
@@ -115,8 +118,14 @@ export async function CourseContent({
   const course = all[0];
   const editions = all.map((item, index) => {
     const summary = offeringPrice(item);
+    const free = item.prices.length > 0 && summary.label === "Sin costo";
     const formId = "interes-" + item.id;
     const editionName = item.label ?? periodLabel(item.period_month);
+    const rates = item.accepts_registration
+      ? item.prices
+          .filter((price) => rateOrder.includes(price.price_type))
+          .sort((a, b) => rateOrder.indexOf(a.price_type) - rateOrder.indexOf(b.price_type))
+      : [];
     const schedules = [
       ...new Set(
         item.sessions.map(
@@ -139,21 +148,25 @@ export async function CourseContent({
             aria-label={editionName}
           >
             <h2>{editionName}</h2>
-            <p className="edition-lead">
-              {offeringDateRange(item)}
-              {schedules.length === 1 && ", " + schedules[0] + " h"}
-            </p>
             <Button asChild className="edition-jump">
-              <a href={"#" + formId}>Registrar mi interés</a>
+              <a href={"#" + formId}>{!rates.length ? "Registrar mi interés" : "Inscribirme"}</a>
             </Button>
             <h3>Lo que debes saber</h3>
             <dl className="edition-facts">
               <div>
-                <dt>Modalidad</dt>
+                <dt><CalendarDays aria-hidden="true" />Fechas</dt>
+                <dd>{item.sessions.length ? offeringDateRange(item) : "Por confirmar"}</dd>
+              </div>
+              <div>
+                <dt><Clock3 aria-hidden="true" />Horario</dt>
+                <dd>{schedules.length > 1 ? "Varía por sesión" : schedules.length ? schedules[0] + "\u00a0h" : "Por confirmar"}</dd>
+              </div>
+              <div>
+                <dt><MonitorPlay aria-hidden="true" />Modalidad</dt>
                 <dd>{modalityLabel(item.modality)}</dd>
               </div>
               <div>
-                <dt>Duración</dt>
+                <dt><Hourglass aria-hidden="true" />Duración</dt>
                 <dd>
                   {item.sessions.length
                     ? offeringHours(item) +
@@ -165,6 +178,7 @@ export async function CourseContent({
               </div>
               <div>
                 <dt>
+                  <UserRound aria-hidden="true" />
                   {item.facilitator_role === "ponentes"
                     ? "Ponentes"
                     : "Instructor"}
@@ -177,7 +191,7 @@ export async function CourseContent({
                 </dd>
               </div>
               <div>
-                <dt>Lugar</dt>
+                <dt><MapPin aria-hidden="true" />Lugar</dt>
                 <dd>
                   {item.modality === "virtual"
                     ? "En línea, acceso por confirmar"
@@ -187,6 +201,8 @@ export async function CourseContent({
                         : "")}
                 </dd>
               </div>
+            </dl>
+            <dl className="edition-details">
               <div>
                 <dt>Temario</dt>
                 <dd>
@@ -200,8 +216,8 @@ export async function CourseContent({
                 <dd>{item.min_participants} participantes</dd>
               </div>
             </dl>
-            <h3>Tarifas</h3>
-            {item.prices.length ? (
+            <h3>{free ? "Costo" : "Tarifas"}</h3>
+            {free ? <p className="edition-free">Sin costo</p> : item.prices.length ? (
               <dl className="edition-prices">
                 {item.prices.map((price) => {
                   const input = {
@@ -236,10 +252,10 @@ export async function CourseContent({
             ) : (
               <p>Tarifas por confirmar.</p>
             )}
-            <p className="edition-note">
-              El equipo confirma contigo qué tarifa te corresponde al tramitar
-              la inscripción.
-            </p>
+            {!free && item.prices.length > 0 && <p className="edition-note">
+              El equipo verifica la tarifa de afiliado y de estudiante antes de
+              confirmar la inscripción.
+            </p>}
             <h3>Sesiones</h3>
             {item.sessions.length > 0 && (
               <p className="edition-count">
@@ -266,7 +282,7 @@ export async function CourseContent({
             <p className="edition-note">Horarios de Aguascalientes.</p>
           </section>
         </div>
-        <aside className="edition-aside" aria-label={"Registro de interés, " + editionName}>
+        <aside className="edition-aside" aria-label={(rates.length ? "Inscripción, " : "Registro de interés, ") + editionName}>
           {index === 0 && (
             <div className="edition-aside-photo">
               <CourseImage offering={course} eager sizes="(min-width: 1024px) 380px, 100vw" />
@@ -277,20 +293,33 @@ export async function CourseContent({
             <strong>{summary.label}</strong>
             <span>{summary.detail}</span>
           </div>
-          <InterestForm
-            anchorId={formId}
-            requestId={randomUUID()}
-            selectedId={item.id}
-            options={[
-              {
-                id: item.id,
-                title: item.title + ", " + editionName,
-              },
-            ]}
-          />
+          {rates.length ? (
+            <RegistrationForm
+              anchorId={formId}
+              requestId={randomUUID()}
+              editionId={item.id}
+              course={item.title}
+              title={item.title + ", " + editionName}
+              prices={rates}
+            />
+          ) : (
+            <InterestForm
+              anchorId={formId}
+              requestId={randomUUID()}
+              selectedId={item.id}
+              options={[
+                {
+                  id: item.id,
+                  title: item.title + ", " + editionName,
+                },
+              ]}
+            />
+          )}
           <p className="edition-note">
-            Registrar tu interés no genera un cobro ni reserva un lugar. La
-            apertura está sujeta a confirmación.
+            {!rates.length ? "Registrar tu interés no genera un cobro y no reserva un lugar."
+              : free ? "Quedas inscrito al enviar tus datos."
+              : "Tu lugar se confirma cuando validamos tu pago."}{" "}
+            La apertura está sujeta a confirmación.
           </p>
           </div>
         </aside>
@@ -309,8 +338,9 @@ export async function CourseContent({
           <ul className="course-meta">
             <li><CalendarDays aria-hidden="true" />{offeringDateRange(course)}</li>
             {course.sessions.length > 0 && <li><Clock3 aria-hidden="true" />{offeringHours(course)} horas</li>}
-            <li><MapPin aria-hidden="true" />{modalityLabel(course.modality)}</li>
+            <li><MonitorPlay aria-hidden="true" />{modalityLabel(course.modality)}</li>
             <li><UserRound aria-hidden="true" />{course.facilitator_name ?? (course.facilitator_role === "ponentes" ? "Ponentes" : "Instructor") + " por confirmar"}</li>
+            <li className="course-meta-price"><Tag aria-hidden="true" />{offeringPrice(course).label}</li>
           </ul>
           {all.length > 1 && (
             <nav className="edition-navigation" aria-label="Elige una edición">

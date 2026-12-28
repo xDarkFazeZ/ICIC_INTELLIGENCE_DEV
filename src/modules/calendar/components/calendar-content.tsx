@@ -37,15 +37,23 @@ export async function CalendarContent({
   let view;
   const base = administrative ? "/admin/calendario" : "/calendario";
   try {
-    const q = await searchParams,
-      month =
-        typeof q.periodo === "string" ? q.periodo : DEFAULT_PLANNING_MONTH;
+    const q = await searchParams;
+    // Partial prefetching can resolve headers; the clock must still be read per request.
+    await io();
+    const today = dateKey(new Date());
+    const offerings = administrative ? [] : await getPublicOfferings();
+    const current = today.slice(0, 7);
+    // Sin mes elegido: el que muestra el portal o, en el panel, el actual desde el arranque del sistema.
+    const month =
+      typeof q.periodo === "string"
+        ? q.periodo
+        : (offerings[0]?.period_month.slice(0, 7) ??
+          (current > DEFAULT_PLANNING_MONTH ? current : DEFAULT_PLANNING_MONTH));
     if (!isMonth(month) || (q.curso && !z.uuid().safeParse(q.curso).success))
       throw new Error("INVALID_MONTH");
     let data;
     if (administrative) data = await getAdministrativeCalendar(month);
     else {
-      const offerings = await getPublicOfferings();
       const events: CalendarSession[] = offerings.flatMap((o) =>
         o.sessions
           .filter((s) => dateKey(s.starts_at).startsWith(month))
@@ -80,9 +88,6 @@ export async function CalendarContent({
     const course = typeof q.curso === "string" ? q.curso : "";
     if (course && !data.courses.some((c) => c.id === course))
       throw new Error("INVALID_COURSE");
-    // Partial prefetching can resolve headers; the clock must still be read per request.
-    await io();
-    const today = dateKey(new Date());
     const firstSession = data.events.find(
       (e) => !course || e.course_id === course,
     );

@@ -29,7 +29,7 @@ El usuario rechazó la versión minimalista y pidió cursos «como en Udemy», c
 | Seguimiento | Tres pasos numerados | `src/app/(public)/mi-inscripcion/page.tsx` |
 
 - **No inventes señales de tienda.** Sin estrellas, «más vendido», número de alumnos ni descuentos: el sistema no tiene esos datos.
-- **Di lo que el sistema hace hoy.** El portal registra interés: no preinscribe, no cobra y no aparta lugar.
+- **Di lo que el sistema hace hoy.** La ficha dice «Inscribirme» y da folio: con costo es una preinscripción hasta validar el pago; sin costo inscribe al enviar. «Pedir información» solo registra interés. Ninguna cobra en línea ni aparta lugar.
 - **La portada y los temas se ocultan al buscar,** para que los resultados queden arriba.
 - **La tarjeta tiene un solo enlace,** en el título, que cubre toda la superficie. El precio va en negro.
 - **Sin créditos de fotografías a la vista.** El usuario pidió quitarlos; el origen se conserva en `public/portal/photo-sources.json`.
@@ -247,7 +247,7 @@ Diseñar estos flujos con una estética transaccional y calmada, sin copiar un c
 - Acceso sin cuenta obligatoria mediante el enlace individual seguro previsto en la arquitectura. Nunca consultar expedientes usando únicamente folio, correo o teléfono; no convertirlo en perfil de usuario.
 - Presentar resumen del curso, folio y tres estados independientes: inscripción (`preinscrita`, `lista_espera`, `confirmada`, `cancelada`); pago (`pendiente`, `por_validar`, `validado`, `rechazado`); respuesta de asistencia (`no_habilitada`, `por_confirmar`, `confirmada`, `no_asistira`). Traducir a etiquetas humanas sin alterar valores del dominio.
 - Usar una línea de progreso solo si refleja etapas verificables; no convertir tres estados independientes en una única barra lineal engañosa.
-- Carga de comprobante, cuando esté habilitada: selector de archivo con etiqueta, tipo/tamaño permitidos según backend, nombre, progreso real si se puede medir, error y reintento. No marcar recibido hasta guardar archivo y referencia. Drive privado a través de backend; nunca enlaces públicos de comprobantes ni Supabase Storage para estos documentos.
+- Carga de comprobante, cuando esté habilitada: selector de archivo con etiqueta, tipo/tamaño permitidos según backend, nombre, progreso real si se puede medir, error y reintento. No marcar recibido hasta guardar archivo y referencia. Bucket privado `comprobantes` a través del backend; nunca enlaces públicos.
 - Permitir corregir evidencia rechazada y mostrar observaciones autorizadas. No sustituir el histórico de forma destructiva.
 - Mostrar «Sí asistiré» y «No podré asistir» solo cuando la inscripción confirmada y el servicio permitan la respuesta; no asumir devolución ni cancelación por negativa. No confundir respuesta previa con asistencia efectiva.
 - Para enlace inválido, vencido o revocado, mostrar ayuda segura sin revelar si existe un expediente o permitir enumeración. No indexar páginas privadas ni almacenar en caché compartida su contenido. No incluir tokens en analytics, logs, enlaces externos o mensajes persistidos; evitar fuga por referrer y configurar controles del servidor conforme a la arquitectura.
@@ -325,7 +325,7 @@ src/
 - RN-18 y RN-22: no exponer admin ni información privada; los enlaces individuales requieren token aleatorio, hash en BD, caducidad y revocación según diseño de seguridad.
 - RN-17, RN-28 y RN-35–37: respetar consentimiento; no afirmar correo enviado hasta confirmación del servicio. Resend para avisos transaccionales cuando esté configurado; WhatsApp asistido Click to Chat, sin envío automatizado ni Twilio/Meta API en el MVP. Los fallos de correo no revierten inscripciones válidas.
 - RN-26–27 y RN-30: respuesta de asistencia y registro efectivo no equivalen.
-- RN-29, RN-32–34: PostgreSQL es fuente oficial; nada de Excel/Sheets como intermediario. Comprobantes privados en Drive; guardar referencias y metadatos, no binarios en PostgreSQL o Supabase Storage.
+- RN-29, RN-32–34: PostgreSQL es fuente oficial; nada de Excel/Sheets como intermediario. Comprobantes en el bucket privado `comprobantes`; guardar referencias y metadatos, no binarios en PostgreSQL.
 - No desactivar RLS, exponer service-role/secret keys, acceder a expedientes ajenos, agregar logs sensibles ni hacer cambios de permisos para que funcione la UI. El esquema inicial revoca acceso directo a anon/authenticated; respetar acceso cerrado y servicios autorizados.
 - En prototipo sin autenticación: exclusivamente local/DEV y datos ficticios, siguiendo la sección 6.5 de continuidad. Mantener RLS, guardias servidor y Drive/Resend reales desactivados hasta autorización. No publicar el panel ni el prototipo inseguro. El aplazamiento de login no autoriza exposición.
 - No inventar políticas institucionales sobre tarifas, IVA, FECAP, reembolsos, expiración de cupos, pagos parciales o accesos. Mostrar únicamente reglas implementadas y aprobadas; si una función aún no existe, identificarla como pendiente o deshabilitarla con explicación.

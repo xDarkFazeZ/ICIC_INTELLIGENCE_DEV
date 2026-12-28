@@ -141,3 +141,54 @@
 .timeline a { font-weight: 600; }
 .timeline a:hover { color: var(--primary); }
 .timeline small { display: block; color: var(--muted-foreground); font-size: 13px; }
+
+/* Solicitudes del portal: atención prioritaria */
+.portal-inbox {
+  overflow: hidden;
+  border-radius: var(--radius-surface);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+}
+.portal-inbox > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+  padding: 18px 20px;
+}
+.portal-inbox h2 { font-size: 15px; font-weight: 600; }
+.portal-inbox header p { color: var(--muted-foreground); }
+.portal-inbox[data-pending] { border: 2px solid var(--primary); }
+.portal-inbox[data-pending] > header { background: var(--primary); color: #fff; }
+.portal-inbox[data-pending] header p {
+  color: #fff;
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.portal-inbox-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.portal-inbox-actions a { background: #fff; color: var(--primary-hover); font-weight: 600; }
+.portal-inbox-actions a:focus-visible { outline-color: #fff; }
+.portal-inbox li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 11rem;
+  align-items: center;
+  gap: 4px 20px;
+  padding: 12px 20px;
+}
+.portal-inbox h3 {
+  padding: 12px 20px;
+  border-block: 1px solid var(--border);
+  background: var(--muted);
+  font-weight: 600;
+}
+.portal-inbox li + li { border-top: 1px solid var(--border); }
+.portal-inbox li :is(a, strong) { font-weight: 600; }
+.portal-inbox li strong { color: var(--primary-hover); }
+.portal-inbox li a:hover { color: var(--primary); }
+.portal-inbox li div span, .portal-inbox li time { display: block; color: var(--muted-foreground); font-size: 13px; }
+@media (max-width: 767px) {
+  .portal-inbox li { grid-template-columns: minmax(0, 1fr); }
+}
