@@ -16,7 +16,7 @@ import { Estado } from "@/components/icic/estado";
 import { PageHeading } from "@/components/ui/page-heading";
 import { Button } from "@/components/ui/button";
 import { PriceFields } from "./interests/components/registration-fields";
-import { mxn } from "./editions/pricing";
+import { isFree, mxn } from "./editions/pricing";
 import { methodLabel, priceTypeLabel } from "./portal/presentation";
 
 async function register(form: FormData) {
@@ -127,7 +127,7 @@ export async function PreRegister({ interest, edition, order }: { interest?: str
       <input type="hidden" name="interest" value={interest} />
       <input type="hidden" name="order" value={order} />
       <PriceFields prices={data} />
-      <Button type="submit">{order ? "Guardar tarifa y factura" : "Crear preinscripción sin pago"}</Button>
+      <Button type="submit">{isFree(data) ? "Registrar sin costo" : order ? "Guardar tarifa y factura" : "Crear preinscripción sin pago"}</Button>
     </form>
   );
 }

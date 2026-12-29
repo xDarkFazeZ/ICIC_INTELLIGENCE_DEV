@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { mxn, priceQuote } from "@/modules/editions/pricing";
+import { isFree, mxn, priceQuote } from "@/modules/editions/pricing";
 import type { EditionPrice } from "@/modules/editions/types";
 import { priceTypeLabel } from "@/modules/portal/presentation";
 
@@ -20,6 +20,21 @@ export function PriceFields({ prices, initialPrice = "", initialInvoice = "", op
 }) {
   const [id, setId] = useState(initialPrice);
   const [invoice, setInvoice] = useState(initialInvoice);
+  if (isFree(prices)) {
+    const free = prices.find(p => p.id === initialPrice)
+      ?? prices.find(p => p.price_type === "publico") ?? prices[0];
+    return (
+      <div className="w-full">
+        <input type="hidden" name="price_id" value={free.id} />
+        <input type="hidden" name="public_discount" value="false" />
+        <input type="hidden" name="invoice" value="false" />
+        <input type="hidden" name="expected" value="0" />
+        <p role="status" className="text-sm text-muted-foreground">
+          Sin costo. El lugar se confirma al registrar, si hay cupo.
+        </p>
+      </div>
+    );
+  }
   const required = !optional || !!id || !!invoice;
   const affiliate = prices.find(p => p.price_type === "afiliado");
   const special = id === "publico_afiliado";
@@ -59,18 +74,19 @@ export function PriceFields({ prices, initialPrice = "", initialInvoice = "", op
   );
 }
 
-export function RegistrationFields({ editions }: { editions: RegistrationEdition[] }) {
-  const [id, setId] = useState("");
+export function RegistrationFields({ editions, value: id, onChange: setId }: {
+  editions: RegistrationEdition[]; value: string; onChange: (id: string) => void;
+}) {
   const edition = editions.find(e => e.id === id);
   return (
     <div className="space-y-4">
-      <h3 className="section-title">Edición y pago pendiente</h3>
+      <h3 className="section-title">{edition && isFree(edition.prices) ? "Edición" : "Edición y pago pendiente"}</h3>
       <input type="hidden" name="registration" value="yes" />
       <input type="hidden" name="course_id" value={edition?.course_id ?? ""} />
       <input type="hidden" name="period_month" value={edition?.month ?? ""} />
       <label className="block text-sm font-medium">Curso y edición *
         <select className={field} required name="edition_id" value={id} onChange={e => setId(e.target.value)}>
-          <option value="">Selecciona una edición con tarifa</option>
+          <option value="">Selecciona una edición</option>
           {editions.map(e => <option key={e.id} value={e.id}>{e.label}</option>)}
         </select>
       </label>

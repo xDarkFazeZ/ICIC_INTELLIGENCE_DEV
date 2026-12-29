@@ -24,6 +24,14 @@ export function priceQuote(
       : cents(price.tax_amount);
   return { base: base / 100, tax: tax / 100, total: (base + tax) / 100 };
 }
+/** Sin costo para todos, con o sin factura: no hay tarifa que elegir. */
+export function isFree(
+  prices: { base_amount: number; tax_amount: number; tax_mode: string }[],
+) {
+  return prices.length > 0 && prices.every((p) =>
+    Number(p.base_amount) === 0 &&
+    (p.tax_mode === "invoice_optional" || Number(p.tax_amount) === 0));
+}
 export const mxn = (value: number) =>
   new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(
     value,

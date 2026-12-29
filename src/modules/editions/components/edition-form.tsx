@@ -197,7 +197,7 @@ export function EditionForm({
         )}
         <fieldset
           disabled={pending}
-          className="grid min-w-0 gap-5 md:grid-cols-2"
+          className="grid min-w-0 gap-x-6 gap-y-7 md:grid-cols-2"
         >
           <legend className="sr-only">Información de la edición</legend>
           {edition ? (

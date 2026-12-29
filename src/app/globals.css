@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 /* Tema institucional: rojo, blanco y grises. El panel usa fondo gris con
    tarjetas; el portal, fondo blanco. */
 :root {
@@ -19,6 +20,13 @@
   --primary: #b52632;
   --primary-hover: #98202a;
   --primary-deep: #7d1721;
+  /* Rojo como fondo con texto blanco; --primary es el rojo de texto e iconos */
+  --primary-fill: var(--primary);
+  --primary-fill-hover: var(--primary-hover);
+  --primary-fill-active: #821c25;
+  --danger-fill: var(--destructive);
+  --danger-fill-hover: #891b26;
+  --danger-fill-active: #711620;
   --primary-foreground: #fff;
   --primary-subtle: #fbeeef;
   --destructive: #a8202d;
@@ -26,6 +34,14 @@
   /* border divide; input identifica controles (3:1) */
   --border: #e2e5e9;
   --input: #8b9098;
+  --border-strong: #c4c9d0;
+  --row-hover: #fafbfc;
+  --heading: #454a52;
+  --secondary-hover: #dfe2e6;
+  --secondary-active: #d5d8dd;
+  --strong: #373b43;
+  --strong-foreground: #fff;
+  --selection: #f3d3d6;
   --ring: #b52632;
 
   /* Mensajes del sistema */
@@ -45,6 +61,7 @@
   --sidebar-foreground: #d3d6db;
   --sidebar-accent: #373b43;
   --sidebar-border: #3d4149;
+  --sidebar-sub: #24272c;
 
   /* Nombres anteriores, como alias de los de arriba */
   --surface: var(--card);
@@ -77,7 +94,71 @@
   --z-skip: 60;
   --motion-fast: 150ms;
 }
+/* Modo oscuro: solo el panel pone data-theme (ver components/admin/theme.tsx) */
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  --background: #1f2227;
+  --canvas: #15171a;
+  --foreground: #e8eaed;
+  --card: #1f2227;
+  --popover: #262a30;
+  --muted: #282c33;
+  --muted-foreground: #a9afb9;
+  --secondary: #343941;
+  --accent: #343941;
+
+  --primary: #f28b94;
+  --primary-hover: #f7aab1;
+  --primary-subtle: #42252a;
+  --primary-fill: #cf3f4c;
+  --primary-fill-hover: #b83340;
+  --primary-fill-active: #a32b37;
+  --destructive: #f28b94;
+  --danger-fill: #cf3f4c;
+  --danger-fill-hover: #b83340;
+  --danger-fill-active: #a32b37;
+
+  --border: #363b43;
+  --border-strong: #4c525c;
+  --input: #7b828d;
+  --ring: #f28b94;
+  --row-hover: #262a30;
+  --heading: #c6cad1;
+  --secondary-hover: #3f454f;
+  --secondary-active: #49505b;
+  --strong: #cfd3da;
+  --strong-foreground: #1f2227;
+  --selection: #6b2a33;
+
+  --success: #72c79a;
+  --success-soft: #1c3529;
+  --warning: #e6b45c;
+  --warning-subtle: #3a2e18;
+  --info: #c3c9d3;
+  --info-soft: #343941;
+
+  --cupo-confirmado: #cf3f4c;
+  --cupo-preinscrito: #8b919b;
+  --cupo-libre: #3d434c;
+
+  --sidebar: #1b1d21;
+  --sidebar-accent: #30343b;
+  --sidebar-border: #30343b;
+  --sidebar-sub: #15171a;
+
+  --shadow-card: 0 1px 3px rgb(0 0 0 / 30%);
+  --shadow-overlay: 0 12px 32px rgb(0 0 0 / 55%);
+}
+html[data-theme="dark"] body {
+  background: var(--canvas);
+}
 @theme inline {
+  /* bg-primary y bg-destructive llevan texto blanco; text-primary usa --color-primary */
+  --background-color-primary: var(--primary-fill);
+  --background-color-destructive: var(--danger-fill);
+  --color-strong: var(--strong);
+  --color-strong-foreground: var(--strong-foreground);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -152,7 +233,7 @@ html {
   scroll-padding-top: 5rem;
 }
 ::selection {
-  background: #f3d3d6;
+  background: var(--selection);
 }
 .institutional-logo {
   display: block;
@@ -234,16 +315,16 @@ html {
   height: 40px;
 }
 .ui-button-primary {
-  background: var(--primary);
+  background: var(--primary-fill);
   color: var(--primary-foreground);
-  border-color: var(--primary);
+  border-color: var(--primary-fill);
 }
 .ui-button-primary:hover {
-  background: var(--primary-hover);
-  border-color: var(--primary-hover);
+  background: var(--primary-fill-hover);
+  border-color: var(--primary-fill-hover);
 }
 .ui-button-primary:active {
-  background: #821c25;
+  background: var(--primary-fill-active);
 }
 .ui-button-secondary {
   background: var(--secondary);
@@ -251,10 +332,10 @@ html {
   color: var(--foreground);
 }
 .ui-button-secondary:hover {
-  background: #dfe2e6;
+  background: var(--secondary-hover);
 }
 .ui-button-secondary:active {
-  background: #d5d8dd;
+  background: var(--secondary-active);
 }
 .ui-button-ghost {
   color: var(--muted-foreground);
@@ -479,8 +560,8 @@ html {
 }
 
 .ui-button-destructive {
-  background: var(--danger);
-  border-color: var(--danger);
+  background: var(--danger-fill);
+  border-color: var(--danger-fill);
   color: #fff;
 }
 .ui-button.course-delete-link {
@@ -490,11 +571,11 @@ html {
   background: var(--primary-subtle);
 }
 .ui-button-destructive:hover {
-  background: #891b26;
-  border-color: #891b26;
+  background: var(--danger-fill-hover);
+  border-color: var(--danger-fill-hover);
 }
 .ui-button-destructive:active {
-  background: #711620;
+  background: var(--danger-fill-active);
 }
 .course-delete-entry {
   max-width: 840px;
@@ -667,7 +748,7 @@ html {
   background: var(--surface-muted);
 }
 .session-date-picker button[data-selected-single="true"] {
-  color: #fff;
+  color: var(--background);
   background: var(--foreground);
 }
 .session-date-picker [data-slot="calendar"] {
@@ -805,7 +886,7 @@ form textarea.ui-input {
   padding: 0;
 }
 .date-panel .rdp-nav .ui-button { width: 32px; }
-.date-panel [data-selected-single="true"] { color: white; background: var(--primary); }
+.date-panel [data-selected-single="true"] { color: white; background: var(--primary-fill); }
 
 .date-panel .rdp-week { margin-top: 2px; }
 .date-panel .rdp-month { gap: 6px; }

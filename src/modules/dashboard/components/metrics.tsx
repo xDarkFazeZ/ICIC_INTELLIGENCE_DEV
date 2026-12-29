@@ -52,9 +52,9 @@ export function MetricsLoading() {
     <div role="status" className="stack">
       <p className="sr-only">Calculando indicadores…</p>
       <div className="kpi-grid" aria-hidden="true">
-        {[0, 1, 2, 3].map(i => <div key={i} className="h-38 animate-pulse rounded-panel bg-[#dfe2e6]" />)}
+        {[0, 1, 2, 3].map(i => <div key={i} className="h-38 animate-pulse rounded-panel bg-secondary" />)}
       </div>
-      <div className="h-96 animate-pulse rounded-panel bg-[#e4e7eb]" aria-hidden="true" />
+      <div className="h-96 animate-pulse rounded-panel bg-secondary" aria-hidden="true" />
     </div>
   );
 }

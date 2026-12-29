@@ -81,20 +81,13 @@ function Problem({ error }: { error: unknown }) {
     </Card>
   );
 }
-function CourseSearch({
-  query,
-  personId,
-}: {
-  query: string;
-  personId?: string;
-}) {
+function CourseSearch({ query }: { query: string }) {
   return (
     <form
       method="get"
       className="flex flex-wrap items-end gap-3"
       aria-label="Buscar cursos para seleccionar"
     >
-      {personId && <input type="hidden" name="persona" value={personId} />}
       <div className="min-w-0 flex-1 space-y-2">
         <label className="text-sm font-medium" htmlFor="course-options">
           Buscar curso en el catálogo
@@ -434,106 +427,44 @@ export async function NewInterestContent({
   registrationEditions?: RegistrationEdition[];
 }) {
   const params = await searchParams;
-  const query = value(params.persona_q).trim().slice(0, 80);
   const personId = value(params.persona);
-  const courseQuery = value(params.curso).trim().slice(0, 80);
   const initialCourseId = z.uuid().safeParse(params.curso_id).success
     ? value(params.curso_id)
     : "";
+  const initialEditionId = value(params.edicion);
   const initialPeriod = isMonth(value(params.periodo))
     ? value(params.periodo)
     : "";
   let data;
-  let counts;
   try {
     const repo = await getInterestRepository();
     data = await Promise.all([
       z.uuid().safeParse(personId).success
         ? repo.person(personId)
         : Promise.resolve(null),
-      query.length >= 2 ? repo.searchPeople(query) : Promise.resolve([]),
-      courseQuery ? repo.courses(courseQuery) : Promise.resolve([]),
       (await getEditionRepository()).courseOptions(initialCourseId),
+      registrationEditions ? Promise.resolve([]) : repo.upcomingEditions(),
     ]);
     if (personId && !data[0])
       throw new InterestError(
         "No encontramos a la persona seleccionada. Vuelve a buscarla.",
       );
-    counts = await repo.courseCounts(
-      data[2].map((c) => c.id),
-      initialPeriod || undefined,
-    );
   } catch (error) {
     return <Problem error={error} />;
   }
-  const [person, people, courses, options] = data;
+  const [person, options, editions] = data;
   return (
-    <>
-      <Card className="is-narrow space-y-5">
-        <h2 className="font-semibold">¿La persona ya está registrada?</h2>
-        <form
-          method="get"
-          className="flex flex-wrap items-end gap-3"
-          aria-label="Buscar persona existente"
-        >
-          <div className="min-w-0 flex-1 space-y-2">
-            <label htmlFor="person-search" className="text-sm font-medium">
-              Buscar por nombre
-            </label>
-            <Input
-              id="person-search"
-              name="persona_q"
-              defaultValue={query}
-              minLength={2}
-              maxLength={80}
-              placeholder="Mínimo 2 caracteres"
-            />
-          </div>
-          <Button type="submit" variant="outline">
-            Buscar persona
-          </Button>
-        </form>
-        {query.length >= 2 &&
-          (people.length ? (
-            <ul className="divide-y divide-border">
-              {people.map((p) => (
-                <li key={p.id} className="py-3 text-sm leading-6">
-                  <Link
-                    className="font-medium text-primary underline"
-                    href={
-                      (registrationEditions ? "/admin/inscripciones/nueva?" : "/admin/solicitudes/nueva?") +
-                      new URLSearchParams({ persona: p.id, curso: courseQuery })
-                    }
-                  >
-                    {p.full_name}
-                  </Link>
-                  <p className="break-words text-muted-foreground">
-                    {p.phone_e164} {p.email}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              Sin coincidencias por nombre. Puedes registrar una persona nueva
-              abajo.
-            </p>
-          ))}
-        {!registrationEditions && <>
-          <CourseSearch query={courseQuery} personId={person?.id} />
-          <CourseResults query={courseQuery} courses={courses} counts={counts} />
-        </>}
-      </Card>
       <CaptureInterestForm
         registrationEditions={registrationEditions}
-        key={(person?.id ?? "new") + initialCourseId + initialPeriod}
+        key={(person?.id ?? "new") + initialCourseId + initialPeriod + initialEditionId}
         requestId={randomUUID()}
         person={person}
         courses={options}
+        editions={editions}
         initialCourseId={initialCourseId}
+        initialEditionId={initialEditionId}
         initialPeriod={initialPeriod}
       />
-    </>
   );
 }
 export async function InterestDetailContent({
@@ -579,6 +510,8 @@ export async function InterestDetailContent({
   const { item, events, canLink, courses, options, counts, editions, isPending } = data;
   const notice: Record<string, string> = {
     creado: "Persona e interés guardados.",
+    sin_grupo:
+      "Interés guardado, pero no se vinculó al grupo elegido. Revisa «Periodo y edición del interés».",
     consulta:
       "Consulta añadida al historial de la misma persona. No se creó otro interés.",
     vinculado:

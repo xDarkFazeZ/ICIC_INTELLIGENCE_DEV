@@ -45,7 +45,7 @@ const ESTADOS: Record<string, Record<string, Definicion>> = {
 
 const TONOS: Record<Tono, string> = {
   neutro: "bg-secondary text-foreground",
-  listo: "bg-sidebar-accent text-white",
+  listo: "bg-strong text-strong-foreground",
   atencion: "bg-primary text-white",
 };
 

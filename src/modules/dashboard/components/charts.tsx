@@ -7,27 +7,36 @@ import {
 } from "chart.js";
 import { Bar, Doughnut, Line } from "react-chartjs-2";
 import { useReducedMotion } from "motion/react";
+import { useDarkMode } from "@/components/admin/theme";
 
 Chart.register(ArcElement, BarController, BarElement, CategoryScale, DoughnutController, Filler,
   LineController, LineElement, LinearScale, PointElement, Tooltip);
 
 // Canvas no lee variables CSS: son los mismos tonos de globals.css.
-const RED = "#b52632", GRAY = "#a3a8b0", INK = "#23262b", SOFT = "#5f656e", GRID = "#e8eaee";
+const LIGHT = {
+  red: "#b52632", area: "rgba(181,38,50,.09)", gray: "#a3a8b0", ink: "#23262b", soft: "#5f656e", grid: "#e8eaee",
+  card: "#fff", tip: "#23262b", stages: ["#a3a8b0", "#dc7a83", "#a41f2b"],
+};
+const DARK: typeof LIGHT = {
+  red: "#cf3f4c", area: "rgba(207,63,76,.18)", gray: "#8b919b", ink: "#e8eaed", soft: "#a9afb9", grid: "#363b43",
+  card: "#1f2227", tip: "#3f454f", stages: ["#8b919b", "#f0a3aa", "#cf3f4c"],
+};
+const useColors = () => useDarkMode() ? DARK : LIGHT;
 const FONT = { family: '"Instrument Sans Variable", Arial, sans-serif', size: 12 };
 const number = new Intl.NumberFormat("es-MX", { maximumFractionDigits: 1 });
 const money = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" });
 const compact = new Intl.NumberFormat("es-MX", { notation: "compact", maximumFractionDigits: 1 });
 
-const tooltip = {
-  backgroundColor: INK, titleFont: FONT, bodyFont: { ...FONT, size: 13 },
+const tooltipFor = (colors: typeof LIGHT) => ({
+  backgroundColor: colors.tip, titleFont: FONT, bodyFont: { ...FONT, size: 13 },
   padding: 10, cornerRadius: 6, boxPadding: 5,
-};
-function axes(format: (n: number) => string) {
+});
+function axes(colors: typeof LIGHT, format: (n: number) => string) {
   return {
-    x: { grid: { display: false }, border: { color: GRID }, ticks: { color: SOFT, font: FONT, maxRotation: 0, autoSkipPadding: 8 } },
+    x: { grid: { display: false }, border: { color: colors.grid }, ticks: { color: colors.soft, font: FONT, maxRotation: 0, autoSkipPadding: 8 } },
     y: {
-      beginAtZero: true, border: { display: false }, grid: { color: GRID },
-      ticks: { color: SOFT, font: FONT, maxTicksLimit: 6, precision: 0, callback: (v: string | number) => format(Number(v)) },
+      beginAtZero: true, border: { display: false }, grid: { color: colors.grid },
+      ticks: { color: colors.soft, font: FONT, maxTicksLimit: 6, precision: 0, callback: (v: string | number) => format(Number(v)) },
     },
   };
 }
@@ -69,12 +78,12 @@ const pointLabels: Plugin<"line"> = {
   id: "pointLabels",
   afterDatasetsDraw(chart) {
     const values = chart.data.datasets[0].data as number[];
-    const active = (chart.data.datasets[0] as { active?: number }).active ?? -1;
+    const { active = -1, ink = LIGHT.ink } = chart.data.datasets[0] as { active?: number; ink?: string };
     const peak = values.indexOf(Math.max(...values));
     const { ctx } = chart;
     ctx.save();
     ctx.font = `600 13px ${FONT.family}`;
-    ctx.fillStyle = INK;
+    ctx.fillStyle = ink;
     ctx.textAlign = "center";
     for (const i of new Set([peak, active])) {
       const point = chart.getDatasetMeta(0).data[i];
@@ -91,6 +100,7 @@ export function PersonHoursChart({ year, labels, values, active, children }: {
 }) {
   const [mode, setMode] = useState<"mes" | "acumulado">("mes");
   const still = useReducedMotion();
+  const colors = useColors();
   const running = values.map((_, i) => values.slice(0, i + 1).reduce((sum, v) => sum + v, 0));
   const data = mode === "mes" ? values : running;
   const options: ChartOptions<"line"> = {
@@ -98,14 +108,14 @@ export function PersonHoursChart({ year, labels, values, active, children }: {
     animation: still ? false : { duration: 500 },
     layout: { padding: { top: 26, right: 8 } },
     interaction: { mode: "index", intersect: false },
-    plugins: { tooltip: { ...tooltip, displayColors: false, callbacks: { label: c => number.format(Number(c.raw)) + " horas-hombre" } } },
-    scales: axes(n => number.format(n)),
+    plugins: { tooltip: { ...tooltipFor(colors), displayColors: false, callbacks: { label: c => number.format(Number(c.raw)) + " horas-hombre" } } },
+    scales: axes(colors, n => number.format(n)),
   };
   const dataset = {
-    data, active, borderColor: RED, borderWidth: 2, tension: 0.3, cubicInterpolationMode: "monotone" as const,
-    fill: true, backgroundColor: "rgba(181,38,50,.09)",
+    data, active, ink: colors.ink, borderColor: colors.red, borderWidth: 2, tension: 0.3, cubicInterpolationMode: "monotone" as const,
+    fill: true, backgroundColor: colors.area,
     pointRadius: data.map((_, i) => i === active ? 8 : 6), pointHoverRadius: 9, pointHitRadius: 18,
-    pointBackgroundColor: RED, pointBorderColor: "#fff", pointBorderWidth: 2, clip: false as const,
+    pointBackgroundColor: colors.red, pointBorderColor: colors.card, pointBorderWidth: 2, clip: false as const,
   };
   return (
     <section className="panel chart-main" aria-labelledby="hours-title">
@@ -132,15 +142,16 @@ export function StagesChart({ interested, preinscribed, enrolled }: {
   interested: number; preinscribed: number; enrolled: number;
 }) {
   const still = useReducedMotion();
+  const colors = useColors();
   const total = interested + preinscribed + enrolled;
-  const parts = [["Interesados", interested, "#a3a8b0"], ["Preinscritos", preinscribed, "#dc7a83"], ["Inscritos", enrolled, "#a41f2b"]] as const;
+  const parts = [["Interesados", interested, colors.stages[0]], ["Preinscritos", preinscribed, colors.stages[1]], ["Inscritos", enrolled, colors.stages[2]]] as const;
   return (
     <section className="panel" aria-labelledby="stages-title">
       <h2 id="stages-title">Avance de inscripciones</h2>
       <div className="doughnut">
         {total > 0 && <Doughnut role="img" aria-label="Distribución por etapa; los valores están debajo."
-          data={{ labels: parts.map(p => p[0]), datasets: [{ data: parts.map(p => p[1]), backgroundColor: parts.map(p => p[2]), borderColor: "#fff", borderWidth: 2 }] }}
-          options={{ cutout: "70%", maintainAspectRatio: false, animation: still ? false : { duration: 500 }, plugins: { tooltip } }} />}
+          data={{ labels: parts.map(p => p[0]), datasets: [{ data: parts.map(p => p[1]), backgroundColor: parts.map(p => p[2]), borderColor: colors.card, borderWidth: 2 }] }}
+          options={{ cutout: "70%", maintainAspectRatio: false, animation: still ? false : { duration: 500 }, plugins: { tooltip: tooltipFor(colors) } }} />}
         <p><strong>{number.format(total)}</strong>registros</p>
       </div>
       <ul className="meter-list">
@@ -164,6 +175,7 @@ const bar = { borderRadius: 4, maxBarThickness: 24 };
 
 export function PeopleChart({ year, labels, values, total }: { year: string; labels: string[]; values: number[]; total: number }) {
   const still = useReducedMotion();
+  const colors = useColors();
   return (
     <section className="panel" aria-labelledby="people-title">
       <div className="section-head">
@@ -173,8 +185,8 @@ export function PeopleChart({ year, labels, values, total }: { year: string; lab
       <p className="chart-total"><strong>{number.format(total)}</strong> interesadas, preinscritas o inscritas</p>
       <div className="chart-box">
         <Bar role="img" aria-label="Personas registradas por mes del curso. Los valores están en Ver datos."
-          data={{ labels, datasets: [{ label: "Personas", data: values, backgroundColor: RED, ...bar }] }}
-          options={{ maintainAspectRatio: false, animation: still ? false : { duration: 500 }, interaction: { mode: "index", intersect: false }, plugins: { tooltip: { ...tooltip, displayColors: false } }, scales: axes(n => number.format(n)) }} />
+          data={{ labels, datasets: [{ label: "Personas", data: values, backgroundColor: colors.red, ...bar }] }}
+          options={{ maintainAspectRatio: false, animation: still ? false : { duration: 500 }, interaction: { mode: "index", intersect: false }, plugins: { tooltip: { ...tooltipFor(colors), displayColors: false } }, scales: axes(colors, n => number.format(n)) }} />
       </div>
       <DataFallback caption="Personas registradas por mes del curso" headers={["Mes", "Personas"]}
         rows={labels.map((l, i) => [l, number.format(values[i])])} />
@@ -185,6 +197,7 @@ export function PeopleChart({ year, labels, values, total }: { year: string; lab
 export function IncomeChart({ labels, income, coverage }: { labels: string[]; income: number[]; coverage: number[] }) {
   const [range, setRange] = useState<Range>("12");
   const still = useReducedMotion();
+  const colors = useColors();
   const from = labels.length - Number(range);
   const sum = (list: number[]) => list.slice(from).reduce((a, b) => a + b, 0);
   const covered = coverage.some(v => v > 0);
@@ -195,18 +208,18 @@ export function IncomeChart({ labels, income, coverage }: { labels: string[]; in
         <Segments label="Periodo de ingresos" value={range} onChange={setRange} options={ranges} />
       </div>
       <p className="chart-total">
-        <span className="legend-key" style={{ "--meter": RED } as React.CSSProperties}><strong>{money.format(sum(income))}</strong> efectivo y transferencia</span>
-        {covered && <span className="legend-key" style={{ "--meter": GRAY } as React.CSSProperties}><strong>{money.format(sum(coverage))}</strong> cobertura FECAP</span>}
+        <span className="legend-key" style={{ "--meter": colors.red } as React.CSSProperties}><strong>{money.format(sum(income))}</strong> efectivo y transferencia</span>
+        {covered && <span className="legend-key" style={{ "--meter": colors.gray } as React.CSSProperties}><strong>{money.format(sum(coverage))}</strong> cobertura FECAP</span>}
       </p>
       <div className="chart-box">
         <Bar role="img" aria-label="Ingresos validados por mes. Los valores están en Ver datos."
           data={{ labels: labels.slice(from), datasets: [
-            { label: "Efectivo y transferencia", data: income.slice(from), backgroundColor: RED, ...bar },
-            ...(covered ? [{ label: "Cobertura FECAP", data: coverage.slice(from), backgroundColor: GRAY, ...bar }] : []),
+            { label: "Efectivo y transferencia", data: income.slice(from), backgroundColor: colors.red, ...bar },
+            ...(covered ? [{ label: "Cobertura FECAP", data: coverage.slice(from), backgroundColor: colors.gray, ...bar }] : []),
           ] }}
           options={{ maintainAspectRatio: false, animation: still ? false : { duration: 500 }, interaction: { mode: "index", intersect: false },
-            plugins: { tooltip: { ...tooltip, callbacks: { label: c => c.dataset.label + ": " + money.format(Number(c.raw)) } } },
-            scales: axes(n => "$" + compact.format(n)) }} />
+            plugins: { tooltip: { ...tooltipFor(colors), callbacks: { label: c => c.dataset.label + ": " + money.format(Number(c.raw)) } } },
+            scales: axes(colors, n => "$" + compact.format(n)) }} />
       </div>
       <DataFallback caption="Ingresos validados por mes" headers={["Mes", "Efectivo y transferencia", "FECAP"]}
         rows={labels.map((l, i) => [l, money.format(income[i]), money.format(coverage[i])])} />

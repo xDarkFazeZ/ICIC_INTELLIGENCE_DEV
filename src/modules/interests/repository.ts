@@ -4,6 +4,9 @@ import type { Database } from "@/lib/supabase/database.types";
 import { InterestError, type InterestWriter } from "./service";
 import type { InterestListQuery } from "./list-query";
 import { periodArgs } from "@/lib/period";
+import { dateKey } from "../calendar/model";
+import { editionChoices } from "./edition-choice";
+import { namePatterns, personHints, rankPeople, type PersonHints } from "./person-search";
 import { type CapturePayload, type Interest, type InterestItem } from "./types";
 
 const personColumns =
@@ -117,16 +120,72 @@ export class InterestRepository implements InterestWriter {
     if (error) fail(error, true);
   }
   async searchPeople(query: string) {
-    const { data, error } = await this.db
+    const patterns = namePatterns(query);
+    if (!patterns.length) return [];
+    let request = this.db
       .from("people")
       .select(personColumns)
-      .is("archived_at", null)
-      .ilike("full_name", "%" + query.replace(/[\\%_]/g, "\\$&") + "%")
+      .is("archived_at", null);
+    for (const pattern of patterns)
+      request = request.regexIMatch("full_name", pattern);
+    const { data, error } = await request
       .order("full_name")
       .limit(20)
       .abortSignal(timeout());
     if (error) fail(error);
     return data ?? [];
+  }
+  /** Coincidencias parciales mientras se captura; solo sugiere, nunca decide. */
+  async suggestPeople(input: PersonHints) {
+    const { name, email, phone } = personHints(input);
+    const contact = async (column: "email" | "phone_e164", pattern: string) => {
+      const { data, error } = await this.db
+        .from("people")
+        .select(personColumns)
+        .is("archived_at", null)
+        .ilike(column, pattern)
+        .order("full_name")
+        .limit(20)
+        .abortSignal(timeout());
+      if (error) fail(error);
+      return data ?? [];
+    };
+    return rankPeople(
+      await Promise.all([
+        phone ? contact("phone_e164", "%" + phone + "%") : [],
+        email ? contact("email", email.replace(/[\\%_]/g, "\\$&") + "%") : [],
+        name ? this.searchPeople(name) : [],
+      ]),
+    );
+  }
+  async upcomingEditions() {
+    const { data: editions, error } = await this.db
+      .from("course_editions")
+      .select("id,course_id,label,period_month,start_date,end_date")
+      .is("archived_at", null)
+      .not("period_month", "is", null)
+      .in("status", ["borrador", "aprobada", "publicada"])
+      .order("period_month", { ascending: false })
+      .order("id")
+      .limit(200)
+      .abortSignal(timeout());
+    if (error) fail(error);
+    if (!editions?.length) return [];
+    const sessions = [];
+    for (let offset = 0; ; offset += 500) {
+      const { data, error: sessionError } = await this.db
+        .from("edition_sessions")
+        .select("edition_id,starts_at,ends_at")
+        .in("edition_id", editions.map((e) => e.id))
+        .order("starts_at")
+        .order("id")
+        .range(offset, offset + 499)
+        .abortSignal(timeout());
+      if (sessionError) fail(sessionError);
+      sessions.push(...(data ?? []));
+      if (!data || data.length < 500) break;
+    }
+    return editionChoices(editions, sessions, dateKey(new Date()));
   }
   async person(id: string) {
     const { data, error } = await this.db

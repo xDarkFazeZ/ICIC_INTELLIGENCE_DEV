@@ -2,6 +2,7 @@
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useActionState, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -13,6 +14,10 @@ import {
   setInterestPeriodAction,
 } from "../server/actions";
 import { periodLabel } from "@/lib/period";
+import { isFree } from "@/modules/editions/pricing";
+import type { EditionChoice } from "../edition-choice";
+import { EditionChoiceField } from "./edition-choice-field";
+import { PersonSuggestions } from "./person-suggestions";
 import { RegistrationFields, type RegistrationEdition } from "./registration-fields";
 
 function useFormErrors(state: InterestFormState) {
@@ -27,6 +32,11 @@ function useFormErrors(state: InterestFormState) {
   }, [state]);
   return summary;
 }
+const employmentLabels: Record<string, string> = {
+  independiente: "Independiente",
+  empleado: "Empleado",
+  otro: "Otro",
+};
 const initial = {
   period_month: "",
   full_name: "",
@@ -46,14 +56,18 @@ export function CaptureInterestForm({
   requestId,
   person,
   courses,
+  editions = [],
   initialCourseId = "",
+  initialEditionId = "",
   initialPeriod = "",
 }: {
   requestId: string;
   registrationEditions?: RegistrationEdition[];
   person: Person | null;
   courses: CourseOption[];
+  editions?: EditionChoice[];
   initialCourseId?: string;
+  initialEditionId?: string;
   initialPeriod?: string;
 }) {
   const [state, action, pending] = useActionState(captureInterestAction, {});
@@ -62,7 +76,28 @@ export function CaptureInterestForm({
     course_id: initialCourseId,
     period_month: initialPeriod,
   });
-  const [personId, setPersonId] = useState(person?.id ?? "");
+  const courseEditions = (courseId: string) =>
+    editions.filter((e) => e.course_id === courseId);
+  const [editionId, setEditionId] = useState(() => {
+    const options = courseEditions(initialCourseId);
+    const match =
+      options.find((e) => e.id === initialEditionId) ??
+      options.find((e) => !initialPeriod || e.month === initialPeriod);
+    return match?.id ?? "";
+  });
+  const available = courseEditions(values.course_id);
+  const [chosen, setChosen] = useState<Person | null>(null);
+  const selected = person ?? chosen;
+  const chosenBox = useRef<HTMLDivElement>(null);
+  const pickPerson = (next: Person | null) => {
+    flushSync(() => setChosen(next));
+    // El control que se oprimió desaparece; el foco sigue en la persona.
+    if (next) chosenBox.current?.focus();
+    else document.getElementById("interest-full_name")?.focus();
+  };
+  const [personId, setPersonId] = useState("");
+  const [registrationId, setRegistrationId] = useState("");
+  const free = isFree(registrationEditions?.find((e) => e.id === registrationId)?.prices ?? []);
   const [shared, setShared] = useState(false);
   const summary = useFormErrors(state);
   const field = (
@@ -73,6 +108,8 @@ export function CaptureInterestForm({
       type?: string;
       multiline?: boolean;
       required?: boolean;
+      // Falta este dato o su alternativa: se marca, pero no se exige por sí solo.
+      mark?: boolean;
       help?: string;
     },
   ) => {
@@ -94,7 +131,7 @@ export function CaptureInterestForm({
       <div className="space-y-2">
         <label className="block text-sm font-medium" htmlFor={id}>
           {label}
-          {options?.required ? " *" : ""}
+          {options?.required || options?.mark ? " *" : ""}
         </label>
         {options?.multiline ? (
           <Textarea {...props} rows={3} />
@@ -140,21 +177,43 @@ export function CaptureInterestForm({
         )}
         <fieldset disabled={pending} className="min-w-0 space-y-6">
           <legend className="section-title mb-4">{registrationEditions ? "Alumno" : "Persona interesada"}</legend>
-          {person ? (
+          {selected ? (
             <>
-              <input type="hidden" name="person_id" value={person.id} />
-              <p className="border-y border-border py-3 text-sm leading-6">
-                <strong>{person.full_name}</strong>
-                <br />
-                {person.phone_e164 ?? person.email ?? "Sin contacto"}
-                <br />
-                <Link
-                  href={registrationEditions ? "/admin/inscripciones/nueva" : "/admin/solicitudes/nueva"}
-                  className="text-link"
-                >
-                  Elegir otra persona
-                </Link>
-              </p>
+              <input type="hidden" name="person_id" value={selected.id} />
+              <div
+                ref={chosenBox}
+                tabIndex={-1}
+                role="group"
+                aria-label="Persona elegida"
+                className="space-y-3 text-sm outline-none"
+              >
+                <p className="font-medium">{selected.full_name}</p>
+                <dl className="grid gap-x-5 gap-y-3 sm:grid-cols-2">
+                  {[
+                    ["Teléfono", selected.phone_e164],
+                    ["Correo electrónico", selected.email],
+                    ["Profesión u oficio", selected.profession],
+                    ["Condición laboral", employmentLabels[selected.employment ?? ""]],
+                  ].map(([label, text]) => (
+                    <div key={label} className="min-w-0">
+                      <dt className="text-[13px] text-muted-foreground">{label}</dt>
+                      <dd className="break-words">{text || "Sin especificar"}</dd>
+                    </div>
+                  ))}
+                </dl>
+                {person ? (
+                  <Link
+                    href={registrationEditions ? "/admin/inscripciones/nueva" : "/admin/solicitudes/nueva"}
+                    className="text-link inline-block"
+                  >
+                    Elegir otra persona
+                  </Link>
+                ) : (
+                  <button type="button" className="text-link" onClick={() => pickPerson(null)}>
+                    Elegir otra persona
+                  </button>
+                )}
+              </div>
             </>
           ) : (
             <>
@@ -217,10 +276,22 @@ export function CaptureInterestForm({
                   })}
                   {field("phone_e164", "Teléfono", 25, {
                     type: "tel",
-                    help: "Teléfono o correo: registra al menos uno. México: 10 dígitos; otros países: +código y número.",
+                    mark: !values.email.trim(),
+                    help: "Con teléfono o correo es suficiente. México: 10 dígitos; otros países: +código y número.",
                   })}
-                  {field("email", "Correo electrónico", 254, { type: "email" })}
+                  {field("email", "Correo electrónico", 254, {
+                    type: "email",
+                    mark: !values.phone_e164.trim(),
+                  })}
                   {field("profession", "Profesión u oficio", 160)}
+                  {!state.matches?.length && (
+                    <PersonSuggestions
+                      name={values.full_name}
+                      email={values.email}
+                      phone={values.phone_e164}
+                      onPick={pickPerson}
+                    />
+                  )}
                   <div className="space-y-2">
                     <label
                       htmlFor="interest-employment"
@@ -247,7 +318,7 @@ export function CaptureInterestForm({
             </>
           )}
           <div className="space-y-5 border-t border-border pt-6">
-            {registrationEditions ? <RegistrationFields editions={registrationEditions} /> : <>
+            {registrationEditions ? <RegistrationFields editions={registrationEditions} value={registrationId} onChange={setRegistrationId} /> : <>
             <h3 className="section-title">Curso o tema solicitado</h3>
             <div className="space-y-2">
               <label
@@ -260,9 +331,10 @@ export function CaptureInterestForm({
                 id="interest-course_id"
                 name="course_id"
                 value={values.course_id}
-                onValueChange={(nextValue) =>
-                  setValues((v) => ({ ...v, course_id: nextValue }))
-                }
+                onValueChange={(nextValue) => {
+                  setValues((v) => ({ ...v, course_id: nextValue }));
+                  setEditionId(courseEditions(nextValue)[0]?.id ?? "");
+                }}
                 aria-describedby="course-choice-help"
               >
                 <option value="">No existe en el catálogo / tema nuevo</option>
@@ -277,30 +349,35 @@ export function CaptureInterestForm({
                 id="course-choice-help"
                 className="text-xs leading-5 text-muted-foreground"
               >
-                Si el tema es Tablaroca y aún no existe, deja esta opción y
-                escríbelo abajo. Puedes buscar cursos con el filtro de esta
-                página.
+                {!values.course_id
+                  ? "Si el curso aún no existe, deja esta opción y escribe el tema abajo."
+                  : available.length
+                    ? "El mes y el horario se toman del grupo que elijas."
+                    : "Este curso no tiene próximas fechas programadas. Puedes anotar cuándo le interesa."}
               </p>
             </div>
-            {field(
-              "requested_topic",
-              values.course_id
-                ? "Tema original de la consulta"
-                : "¿Qué quiere aprender?",
-              180,
-              {
-                required: !values.course_id,
+            {!values.course_id &&
+              field("requested_topic", "¿Qué quiere aprender?", 180, {
+                required: true,
                 help: "Conservamos el texto original aunque después vincules un curso.",
-              },
-            )}
-            <div className="grid gap-5 md:grid-cols-2">
-              {field("period_month", "Mes solicitado", 7, {
-                type: "month",
-                help: "Elige el mes en que quiere tomar el curso. Déjalo vacío si aún no lo sabe; la fecha de captura no decide este periodo.",
               })}
-              {field("preferred_schedule", "Horario preferido", 300)}
-              {field("preferred_level", "Nivel de interés", 100)}
-            </div>
+            {available.length > 0 && (
+              <EditionChoiceField
+                editions={available}
+                value={editionId}
+                onChange={setEditionId}
+              />
+            )}
+            {!editionId && (
+              <div className="grid gap-5 md:grid-cols-2">
+                {field("period_month", "Mes solicitado", 7, {
+                  type: "month",
+                  help: "Elige el mes en que quiere tomar el curso. Déjalo vacío si aún no lo sabe.",
+                })}
+                {field("preferred_schedule", "Horario preferido", 300)}
+                {!values.course_id && field("preferred_level", "Nivel de interés", 100)}
+              </div>
+            )}
             </>}
             <div className="space-y-2">
               <label htmlFor="interest-source" className="text-sm font-medium">
@@ -325,7 +402,7 @@ export function CaptureInterestForm({
           </div>
           <div className="flex flex-wrap gap-3 border-t border-border pt-5">
             <Button type="submit">
-              {pending ? "Guardando…" : registrationEditions ? "Crear preinscripción" : "Guardar interés"}
+              {pending ? "Guardando…" : free ? "Registrar alumno" : registrationEditions ? "Crear preinscripción" : "Guardar interés"}
             </Button>
             <Button asChild variant="outline">
               {registrationEditions ? <Link href="/admin/inscripciones">Volver a inscripciones</Link> : <Link href="/admin/solicitudes">Volver a interesados</Link>}

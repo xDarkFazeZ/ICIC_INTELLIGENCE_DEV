@@ -34,7 +34,7 @@ export default function Page(props: PageProps<"/admin/inscripciones/nueva">) {
   return (
     <>
       <PageHeading title="Nueva preinscripción"
-        description="El pago queda pendiente y el lugar se confirma al liquidarlo." />
+        description="El lugar se confirma al liquidar el pago. Las charlas gratuitas no lo requieren." />
       <Suspense fallback={<InterestLoading />}><Options {...props} /></Suspense>
     </>
   );

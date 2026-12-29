@@ -13,7 +13,7 @@
   color: #fff;
   box-shadow: var(--shadow-card);
 }
-.kpi[data-tone="red"] { background: var(--primary); }
+.kpi[data-tone="red"] { background: var(--primary-fill); }
 .kpi[data-tone="ink"] { background: #2f333a; }
 .kpi[data-tone="deep"] { background: var(--primary-deep); }
 .kpi[data-tone="gray"] { background: #5b616b; }
@@ -34,11 +34,11 @@
   .dash-main { grid-template-columns: minmax(0, 1fr) 21rem; }
   .dash-half { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-.segments { display: inline-flex; overflow: hidden; border: 1px solid #c4c9d0; border-radius: var(--radius-control); }
+.segments { display: inline-flex; overflow: hidden; border: 1px solid var(--border-strong); border-radius: var(--radius-control); }
 .segments button { min-height: 34px; padding-inline: 12px; color: var(--muted-foreground); font-size: 13px; }
-.segments button + button { border-left: 1px solid #c4c9d0; }
+.segments button + button { border-left: 1px solid var(--border-strong); }
 .segments button:hover { background: var(--muted); }
-.segments button[aria-pressed="true"] { background: var(--primary); color: #fff; }
+.segments button[aria-pressed="true"] { background: var(--primary-fill); color: #fff; }
 .segments button:focus-visible { outline-offset: -4px; }
 .segments button[aria-pressed="true"]:focus-visible { outline-color: #fff; }
 .chart-box { position: relative; height: 15rem; }
@@ -102,7 +102,7 @@
   min-height: 64px;
   padding: 10px 20px;
 }
-.task-list a:hover { background: #fafbfc; color: var(--primary); }
+.task-list a:hover { background: var(--row-hover); color: var(--primary); }
 .task-list strong {
   display: grid;
   place-items: center;
@@ -127,7 +127,7 @@
   height: 11px;
   border: 2px solid var(--primary);
   border-radius: 50%;
-  background: #fff;
+  background: var(--card);
 }
 .timeline li:not(:last-child)::after {
   content: "";
@@ -160,7 +160,7 @@
 .portal-inbox h2 { font-size: 15px; font-weight: 600; }
 .portal-inbox header p { color: var(--muted-foreground); }
 .portal-inbox[data-pending] { border: 2px solid var(--primary); }
-.portal-inbox[data-pending] > header { background: var(--primary); color: #fff; }
+.portal-inbox[data-pending] > header { background: var(--primary-fill); color: #fff; }
 .portal-inbox[data-pending] header p {
   color: #fff;
   font-size: 24px;
@@ -169,7 +169,7 @@
   letter-spacing: -0.02em;
 }
 .portal-inbox-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-.portal-inbox-actions a { background: #fff; color: var(--primary-hover); font-weight: 600; }
+.portal-inbox-actions a { background: #fff; color: #98202a; font-weight: 600; }
 .portal-inbox-actions a:focus-visible { outline-color: #fff; }
 .portal-inbox li {
   display: grid;

@@ -6,7 +6,7 @@ import { EditionService, EditionError } from "../src/modules/editions/service";
 import type { EditionPayload } from "../src/modules/editions/types";
 import { monthDate, periodLabel } from "../src/lib/period";
 import { readFileSync } from "node:fs";
-import { priceQuote } from "../src/modules/editions/pricing";
+import { isFree, priceQuote } from "../src/modules/editions/pricing";
 const id = "f0be5148-105e-4a85-b6ce-b105c93e7950";
 const input = {
   course_id: id,
@@ -536,4 +536,11 @@ test("portal: muestra enero, cambia a febrero al terminar y salta meses sin grup
   assert.equal(portalMonth(periods, "2027-02"), "2027-02");
   assert.equal(portalMonth(periods, "2027-03"), "2027-04");
   assert.equal(portalMonth(periods, "2027-05"), null);
+});
+test("solo es gratuita la actividad sin costo en todas sus tarifas, con o sin factura", () => {
+  const price = (base_amount: number, tax_amount = 0, tax_mode = "fixed") => ({ base_amount, tax_amount, tax_mode });
+  assert.equal(isFree([price(0), price(0, 0, "invoice_optional")]), true);
+  assert.equal(isFree([price(0), price(500)]), false);
+  assert.equal(isFree([price(0, 80)]), false);
+  assert.equal(isFree([]), false);
 });

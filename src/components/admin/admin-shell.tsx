@@ -21,6 +21,7 @@ import {
   SheetDescription,
   SheetClose,
 } from "@/components/ui/sheet";
+import { AdminTheme, ThemeSwitch, useDarkMode } from "./theme";
 import { InstitutionalLogo } from "@/components/institutional-logo";
 import "./admin.css";
 
@@ -143,6 +144,7 @@ function CurrentNavigation(props: { name: string; onNavigate?: () => void }) {
 function SideFooter({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="side-footer">
+      <ThemeSwitch />
       <Link href="/cursos" title="Ver portal de cursos" onClick={onNavigate} className="side-link">
         <ExternalLink aria-hidden="true" /><span>Ver portal de cursos</span>
       </Link>
@@ -202,6 +204,7 @@ function PersonSearch() {
 
 export function AdminShell({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
+  const dark = useDarkMode();
   const [collapsed, setCollapsed] = useState(false);
   const closeMenu = () => setOpen(false);
   useEffect(() => {
@@ -216,6 +219,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   }, []);
   return (
     <MotionConfig reducedMotion="user">
+      <AdminTheme />
       <Sheet open={open} onOpenChange={setOpen}>
         <div className="admin-shell" data-collapsed={collapsed}>
           <a href="#contenido" className="skip-link">
@@ -279,7 +283,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
               {children}
             </main>
           </div>
-          <Toaster position="top-right" closeButton toastOptions={{ style: { fontFamily: "inherit" } }} />
+          <Toaster theme={dark ? "dark" : "light"} position="top-right" closeButton toastOptions={{ style: { fontFamily: "inherit" } }} />
         </div>
       </Sheet>
     </MotionConfig>

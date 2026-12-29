@@ -367,6 +367,7 @@ export async function EditionDetail({
                   "/admin/solicitudes/nueva?" +
                   new URLSearchParams({
                     curso_id: edition.course_id,
+                    edicion: edition.id,
                     periodo: period === "sin-periodo" ? "" : period,
                   })
                 }

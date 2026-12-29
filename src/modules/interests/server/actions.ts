@@ -3,7 +3,8 @@ import { revalidatePath } from "next/cache";
 import { redirect, unstable_rethrow } from "next/navigation";
 import { PrototypeAccessError } from "@/lib/prototype/data-policy";
 import { InterestError, InterestService } from "../service";
-import type { InterestFormState } from "../types";
+import type { PersonHints } from "../person-search";
+import type { InterestFormState, Person } from "../types";
 import { getInterestRepository } from "./context";
 
 function actionError(error: unknown): InterestFormState {
@@ -20,11 +21,25 @@ function actionError(error: unknown): InterestFormState {
       "No se pudo comprobar el guardado. Reintenta con el mismo formulario.",
   };
 }
+// Un fallo o una sesión vencida no debe interrumpir la captura: solo no hay sugerencias.
+export async function suggestPeopleAction(hints: PersonHints): Promise<Person[]> {
+  try {
+    const text = (value: unknown) => (typeof value === "string" ? value : "");
+    return await (await getInterestRepository(true)).suggestPeople({
+      name: text(hints?.name),
+      email: text(hints?.email),
+      phone: text(hints?.phone),
+    });
+  } catch {
+    return [];
+  }
+}
 export async function captureInterestAction(
   _state: InterestFormState,
   form: FormData,
 ): Promise<InterestFormState> {
   let result;
+  let groupMissed = false;
   try {
     const fields = [
       "person_id",
@@ -58,12 +73,26 @@ export async function captureInterestAction(
         expected: Number(form.get("expected")),
       } : undefined),
     ).capture(form.get("request_id"), input);
+    const edition = form.get("edition_id");
+    if (!registration && edition && form.get("course_id")) {
+      // El interés ya quedó guardado; si el grupo no se puede vincular, se avisa en su ficha.
+      try {
+        await new InterestService(await getInterestRepository(true)).setPeriod(
+          result.interest_id,
+          form.get("period_month"),
+          edition,
+        );
+      } catch (error) {
+        unstable_rethrow(error);
+        groupMissed = true;
+      }
+    }
   } catch (error) {
     return actionError(error);
   }
   if (result.order_id) {
     revalidatePath("/admin", "layout");
-    redirect("/admin/inscripciones?estado=registrada#o-" + result.order_id);
+    redirect("/admin/inscripciones?estado=" + (Number(form.get("expected")) === 0 ? "sin_costo" : "registrada") + "#o-" + result.order_id);
   }
   revalidatePath("/admin/solicitudes");
   revalidatePath("/admin/cursos");
@@ -72,7 +101,7 @@ export async function captureInterestAction(
     "/admin/solicitudes/" +
       result.interest_id +
       "?resultado=" +
-      (result.reused ? "consulta" : "creado"),
+      (groupMissed ? "sin_grupo" : result.reused ? "consulta" : "creado"),
   );
 }
 export async function linkInterestAction(

@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import type { EditionPrice } from "@/modules/editions/types";
 import { PaymentSummary } from "./payment-summary";
+import { isFree } from "@/modules/editions/pricing";
 import { priceTypeLabel } from "@/modules/portal/presentation";
 import { PriceFields } from "@/modules/interests/components/registration-fields";
 import { saveRegistration } from "./actions";
@@ -15,7 +16,9 @@ const field = "ui-input mt-1 block w-full px-3 py-2 text-sm font-normal";
 
 export function Editor({ row, company, acceptedAt, prices, suffix }: { row: DirectoryRow; company?: string | null; acceptedAt?: string | null; prices: EditionPrice[]; suffix: string }) {
   const [error,action,pending] = useActionState(saveRegistration.bind(null,row.id,suffix),"");
-  const [editPrice,setEditPrice] = useState(row.quoted_total === null);
+  // Un cobro previo sí se puede corregir, aunque la edición ahora sea gratuita.
+  const free = !row.quoted_total && isFree(prices);
+  const [editPrice,setEditPrice] = useState(row.quoted_total === null && !free);
   const [values,setValues] = useState({
     name: row.full_name, email: row.email ?? "", phone: row.phone_e164 ?? "",
     profession: row.profession ?? "", employment: row.employment ?? "",
@@ -61,14 +64,15 @@ export function Editor({ row, company, acceptedAt, prices, suffix }: { row: Dire
           <Link className="text-link" href={"/admin/solicitudes/"+row.interest_id}>Ver interés y preinscribir</Link>
         </> : <>
           <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
-            {row.quoted_total === null && <strong>Pago pendiente, tarifa por definir</strong>}
+            {row.quoted_total === null && !free && <strong>Pago pendiente, tarifa por definir</strong>}
             {row.grouped && <strong>Pago por orden grupal</strong>}
-            {row.price_type && <span>{priceTypeLabel(row.price_type)}</span>}
-            {!editPrice && <span>{row.requires_invoice === null ? "Factura por definir" : row.requires_invoice ? "Con factura" : "Sin factura"}</span>}
+            {free && <span>Sin costo</span>}
+            {!free && row.price_type && <span>{priceTypeLabel(row.price_type)}</span>}
+            {!free && !editPrice && <span>{row.requires_invoice === null ? "Factura por definir" : row.requires_invoice ? "Con factura" : "Sin factura"}</span>}
             <Link className="text-link" href={"/admin/pagos#o-"+row.order_id}>Ver orden de pago</Link>
           </div>
-          {!row.grouped && row.quoted_total !== null && <PaymentSummary total={row.quoted_total} paid={row.paid ?? 0} />}
-          {row.can_quote && prices.length ? <>
+          {!free && !row.grouped && row.quoted_total !== null && <PaymentSummary total={row.quoted_total} paid={row.paid ?? 0} />}
+          {free ? null : row.can_quote && prices.length ? <>
             {row.quoted_total !== null && <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={editPrice} onChange={e=>setEditPrice(e.target.checked)} />
               Cambiar tarifa o factura con los precios vigentes

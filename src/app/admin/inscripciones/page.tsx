@@ -30,6 +30,7 @@ async function DirectoryContent({ searchParams }: PageProps<"/admin/inscripcione
       <PageHeading title="Inscripciones"
         action={<Button asChild><Link href="/admin/inscripciones/nueva">Nueva preinscripción</Link></Button>} />
       {query.estado==="error" && <p role="alert" className="notice notice-error">No se pudo guardar. Revisa la edición y la tarifa.</p>}
+      {query.estado==="sin_costo" && <Flash message="Alumno registrado sin costo" />}
       {query.estado==="registrada" && <Flash message="Preinscripción creada" />}
       {query.estado==="guardada" && <Flash message="Cambios guardados" />}
       <Directory rows={rows} initialQuery={typeof query.q==="string"?query.q:""} initialStatus={typeof query.filtro==="string"?query.filtro:""} />
