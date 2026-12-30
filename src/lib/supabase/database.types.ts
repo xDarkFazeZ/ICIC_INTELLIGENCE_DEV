@@ -35,7 +35,7 @@ export type Database = {
       };
       registration_orders: {
         Row: {
-          id: string; source: string; requested_method: "transferencia" | "efectivo" | "fecap" | null;
+          id: string; edition_id: string; source: string; requested_method: "transferencia" | "efectivo" | "fecap" | null;
           billing_name: string | null; billing_rfc: string | null; rate_verified_at: string | null;
         };
         Insert: never;

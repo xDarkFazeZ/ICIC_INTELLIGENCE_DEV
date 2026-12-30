@@ -30,7 +30,7 @@ Un solo sistema de tokens en `src/app/globals.css`: lienzo #F6F7F9, superficies 
 
 Espaciado sobre pasos de 4 px, controles de 40 px en escritorio y 44 px en móvil, radios de 8 px en controles y 10 px en superficies. Las tablas alinean cifras a la derecha y utilizan números tabulares. Los estados conservan etiquetas textuales.
 
-El recurso oficial es `public/ICIC.jpg`: JPEG de 353 × 143 px, blanco opaco. `InstitutionalLogo` lo sirve con next/image desde /ICIC.jpg, sin recortes, filtros ni alteración de proporciones. El shell mantiene el logo completo en escritorio y móvil; el portal reutiliza el componente.
+El recurso oficial es `public/ICIC.png`: PNG de 1080 × 437 px con fondo transparente; su texto es negro, así que va siempre sobre superficie clara. En zonas oscuras (menú del panel y pie del portal) se usa `public/ICIC-emblema.png`, solo el óvalo, sin recuadro. `InstitutionalLogo` lo sirve con next/image desde /ICIC.png, sin recortes, filtros ni alteración de proporciones. El shell mantiene el logo completo en escritorio y móvil; el portal reutiliza el componente.
 
 ## Shell y navegación
 
@@ -80,7 +80,7 @@ El portal conserva su shell y sus flujos independientes.
 
 ### shadcn/ui en el portal del cliente
 
-`PublicShell` mantiene cabecera horizontal, logo oficial `/ICIC.jpg`, navegación exclusivamente
+`PublicShell` mantiene cabecera horizontal, logo oficial `/ICIC.png`, navegación exclusivamente
 pública y pie de servicio. El menú móvil utiliza Sheet a la derecha; se cierra al navegar,
 con Escape o al alcanzar el ancho de escritorio y devuelve el foco a su disparador.
 Las variantes de navegación y las superficies del portal se ajustan en `src/components/portal/portal.css`,

@@ -236,7 +236,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             className="admin-sidebar admin-mobile-sheet"
           >
             <div className="side-brand">
-              <InstitutionalLogo alt="ICIC" />
+              <InstitutionalLogo version="emblema" alt="ICIC" />
               <SheetTitle className="sr-only">Menú</SheetTitle>
               <SheetDescription className="sr-only">
                 Secciones del panel de ICIC Intelligence.
@@ -252,7 +252,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           </SheetContent>
           <aside className="admin-sidebar max-lg:hidden" aria-label="Menú">
             <Link href="/admin/dashboard" aria-label="ICIC Intelligence, ir al inicio" className="side-brand">
-              <InstitutionalLogo alt="" />
+              <InstitutionalLogo version="emblema" alt="" />
               <span>Intelligence</span>
             </Link>
             <Suspense fallback={<Navigation name="desktop" />}>

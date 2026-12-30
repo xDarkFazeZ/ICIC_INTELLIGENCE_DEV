@@ -6,6 +6,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { Menu, Search, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { InstitutionalLogo } from "@/components/institutional-logo";
+import { PortalFooter } from "@/components/portal/portal-footer";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -156,47 +157,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
         >
           {children}
         </main>
-        <footer className="portal-footer">
-          <div className="portal-footer-inner">
-            <div>
-              <span className="footer-logo"><InstitutionalLogo alt="ICIC" /></span>
-              <p>
-                Capacitación para profesionales y empresas de la industria de la
-                construcción.
-              </p>
-              <p>ICIC–CMIC Aguascalientes</p>
-            </div>
-            <div>
-              <h2>Explora</h2>
-              <ul>
-                <li>
-                  <Link href="/cursos">Cursos y charlas</Link>
-                </li>
-                <li>
-                  <Link href="/calendario">Calendario de actividades</Link>
-                </li>
-                <li>
-                  <Link href="/empresas">Capacitación para empresas</Link>
-                </li>
-              </ul>
-            </div>
-            <div>
-              <h2>Tu siguiente paso</h2>
-              <ul>
-                <li>
-                  <Link href="/solicitudes">Registrar interés</Link>
-                </li>
-                <li>
-                  <Link href="/mi-inscripcion">Cómo dar seguimiento</Link>
-                </li>
-              </ul>
-              <p>
-                En los cursos con costo, tu lugar se confirma al validar el
-                pago.
-              </p>
-            </div>
-          </div>
-        </footer>
+        <PortalFooter />
       </div>
     </Sheet>
   );

@@ -7,6 +7,9 @@ import { Card } from "@/components/ui/card";
 import { PageHeading } from "@/components/ui/page-heading";
 import { getPublicOfferings } from "@/modules/portal/server/repository";
 import { getAdministrativeCalendar } from "../server/repository";
+import { getPoster } from "../server/posters";
+import { MonthPoster } from "./month-poster";
+import { PosterManager } from "./poster-manager";
 import { DEFAULT_PLANNING_MONTH, dateKey, isDateKey } from "../model";
 import type { CalendarSession } from "../types";
 import { SessionCalendar } from "./session-calendar";
@@ -34,7 +37,7 @@ export async function CalendarContent({
   searchParams: Search;
   administrative?: boolean;
 }) {
-  let view;
+  let view, poster;
   const base = administrative ? "/admin/calendario" : "/calendario";
   try {
     const q = await searchParams;
@@ -79,7 +82,7 @@ export async function CalendarContent({
           ...new Map(
             offerings.map((o) => [
               o.course_id,
-              { id: o.course_id, title: o.title },
+              { id: o.course_id, title: o.title, month: o.period_month.slice(0, 7) },
             ]),
           ).values(),
         ],
@@ -102,6 +105,7 @@ export async function CalendarContent({
     const initialView: "month" | "agenda" =
       q.vista === "agenda" ? "agenda" : "month";
     view = { ...data, month, course, today, initialDay, initialView };
+    poster = await getPoster(month);
   } catch (e) {
     unstable_rethrow(e);
     return (
@@ -135,15 +139,22 @@ export async function CalendarContent({
         description={
           administrative
             ? undefined
-            : "Consulta las actividades planeadas y elige un día para conocer sus sesiones. Horarios de Aguascalientes."
+            : "Elige un curso o un día para ver sus detalles. Usa la lupa para buscar por mes o por curso."
         }
       />
-      <SessionCalendar
-        key={view.month + view.course}
-        {...view}
-        base={base}
-        administrative={administrative}
-      />
+      {administrative && (
+        <PosterManager key={"imagen-" + view.month} month={view.month} poster={poster} />
+      )}
+      {/* Con imagen, el portal la muestra a la izquierda y las sesiones a la derecha. */}
+      <div className={!administrative && poster ? "calendar-split" : undefined}>
+        {!administrative && poster && <MonthPoster month={view.month} poster={poster} />}
+        <SessionCalendar
+          key={view.month + view.course}
+          {...view}
+          base={base}
+          administrative={administrative}
+        />
+      </div>
     </>
   );
 }

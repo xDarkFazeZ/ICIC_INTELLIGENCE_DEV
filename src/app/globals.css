@@ -902,3 +902,37 @@ form textarea.ui-input {
 }
 .search-options label { flex-shrink: 0; }
 .search-options label:focus-within { border-color: var(--focus); }
+/* Ventanas centradas (components/ui/dialog.tsx) */
+.ui-dialog {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 60;
+  width: min(30rem, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  transform: translate(-50%, -50%);
+  padding: 24px;
+  border-radius: 12px;
+  background: var(--popover);
+  color: var(--foreground);
+  font-size: 15px;
+  line-height: 1.55;
+  box-shadow: var(--shadow-overlay);
+}
+.ui-dialog:focus { outline: none; }
+.ui-dialog-header { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+.ui-dialog-title { font-size: 20px; line-height: 28px; font-weight: 700; letter-spacing: -0.02em; }
+.ui-dialog-title::first-letter { text-transform: uppercase; }
+.ui-dialog-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -8px -10px 0 0;
+  border-radius: var(--radius-control);
+  color: var(--muted-foreground);
+}
+.ui-dialog-close:hover { background: var(--muted); }
+.ui-dialog-close > svg { width: 20px; height: 20px; }

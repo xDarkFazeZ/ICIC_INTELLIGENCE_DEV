@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { sessionDates, sessionHours } from "../src/modules/portal/schedule";
 import { portalInterestSchema, portalRegistrationSchema, registrationErrors } from "../src/modules/portal/schema";
 import { paymentConcept, paymentReference } from "../src/modules/portal/payment-concept";
 import { readTrackingToken, trackingToken } from "../src/modules/portal/tracking-token";
@@ -116,4 +117,14 @@ test("portal: exige empresa a afiliados y empresa con RFC para FECAP", () => {
   assert.deepEqual(Object.keys(registrationErrors(value, "afiliado", 1800)), ["billing_name"]);
   assert.deepEqual(Object.keys(registrationErrors({ ...value, method: "fecap" }, "publico", 2300)), ["billing_name", "billing_rfc"]);
   assert.deepEqual(registrationErrors({ ...contact, method: "fecap", billing_name: "Empresa", billing_rfc: "ABC010203AB1" }, "publico", 2300), {});
+});
+test("portal: fechas y horario del curso en una frase", () => {
+  const at = (day: string, hour = "22") => ({ starts_at: day + "T" + hour + ":00:00Z", ends_at: day + "T23:30:00Z" });
+  assert.equal(sessionDates(["2027-01-25", "2027-01-26", "2027-01-27"].map(d => at(d))), "25 al 27 de enero de 2027");
+  assert.equal(sessionDates(["2027-01-18", "2027-01-13", "2027-01-14"].map(d => at(d))), "13, 14 y 18 de enero de 2027");
+  assert.equal(sessionDates(["2027-01-29", "2027-01-30", "2027-01-31", "2027-02-01"].map(d => at(d))), "29 de enero al 1 de febrero de 2027");
+  assert.equal(sessionDates([at("2027-01-06")]), "6 de enero de 2027");
+  assert.equal(sessionDates([]), "Por confirmar");
+  assert.equal(sessionHours([at("2027-01-25"), at("2027-01-26")]), "16:00 a 17:30 h");
+  assert.equal(sessionHours([at("2027-01-25"), at("2027-01-26", "21")]), "Varía según el día");
 });

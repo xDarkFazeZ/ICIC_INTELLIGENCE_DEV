@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { posterUrl } from "../src/modules/calendar/poster";
 import {
   calendarBars,
   addDays,
@@ -51,4 +52,11 @@ test("agrupa la semana, respeta huecos, solapamientos y lunes", () => {
   assert.deepEqual(bars.get(days[0])?.map(b => [b.days.length,b.row]), [[7,1],[2,2]]);
   assert.equal(bars.get(days[3])?.[0].days.length,4);
   assert.equal(bars.get(days[7])?.[0].days.length,1);
+});
+test("calendario: la imagen mensual solo usa rutas generadas por el servidor", () => {
+  const base = "https://ejemplo.supabase.co", name = "3f2b8c1e-5d47-4a90-8b6f-0c9d1e2f3a4b.webp";
+  assert.equal(posterUrl("2027-01", name, base), base + "/storage/v1/object/public/calendarios/2027-01/" + name);
+  assert.equal(posterUrl("2027-13", name, base), undefined);
+  assert.equal(posterUrl("2027-01", "../" + name, base), undefined);
+  assert.equal(posterUrl("2027-01", ".emptyFolderPlaceholder", base), undefined);
 });

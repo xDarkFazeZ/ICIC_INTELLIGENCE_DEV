@@ -61,7 +61,7 @@ export async function attendanceSheet(list: AttendanceList, logo: Buffer) {
   sheet.getColumn(notes).width = Math.max(24, 76 - width * sessions.length);
 
   // Encabezado: logotipo a la izquierda, curso al centro y sus datos debajo.
-  const image = book.addImage({ buffer: logo as unknown as ExcelJS.Buffer, extension: "jpeg" });
+  const image = book.addImage({ buffer: logo as unknown as ExcelJS.Buffer, extension: "png" });
   sheet.addImage(image, { tl: { col: 0.15, row: 0.15 }, ext: { width: 247, height: 100 }, editAs: "absolute" });
   const start = sessions[0].starts_at;
   const end = sessions[sessions.length - 1].starts_at;

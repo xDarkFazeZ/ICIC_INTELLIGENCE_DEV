@@ -1253,3 +1253,42 @@ La migración `20261228000700_portal_groups_visible_by_default.sql` quedó aplic
 
 Validación: ESLint, TypeScript, 65 pruebas, suites SQL, build y recorrido con una base ficticia y el
 reloj en diciembre, 31 de enero, 1 de febrero y 1 de marzo.
+
+## 2026-12-30 · Acceso administrativo y logotipo en alta resolución
+
+- El acceso pasa a una tarjeta blanca con fotografía a la izquierda y formulario a la derecha, según
+  la referencia del usuario. El fondo amplía los arcos del emblema de ICIC con sus rojos y grises.
+- `public/ICIC.png` (1080 × 437 px, transparente) sustituye a `public/ICIC.jpg` en panel, portal y
+  lista de asistencia. Su texto es negro: va siempre sobre superficie clara. En el menú del panel y el
+  pie del portal se usa solo el óvalo, `public/ICIC-emblema.png`, sin recuadro blanco.
+- La fotografía `public/login/capacitacion.webp` es de Yan Krukov, en Pexels (7698707), entregada
+  por el usuario.
+- No cambian la autenticación ni las validaciones.
+
+## 2026-12-30 · Pie del portal
+
+- `src/components/portal/portal-footer.tsx`: presentación, Enlaces de interés, Contacto, Sobre
+  Nosotros y línea de derechos, con los datos que entregó el usuario.
+- «Registrar interés» pasa a «Más información». Se retira del pie la nota sobre validar el pago.
+
+## 2026-12-30 · Imagen mensual del calendario
+
+- El calendario del cliente muestra la imagen del mes consultado, con «Ver en grande» y «Descargar».
+  Sin imagen, la página queda como antes.
+- En Administración → Calendario se sube, reemplaza o quita la del mes abierto. Acepta JPG, PNG o
+  WebP; el servidor la convierte a WebP de hasta 1600 px de ancho.
+- Bucket público `calendarios`, ruta `AAAA-MM/<uuid>.webp`, sin tabla: vale la más reciente del mes.
+  Sin políticas de escritura; solo sube el servidor tras comprobar al administrador.
+
+La migración `20261230000100_calendar_posters.sql` quedó aplicada en DEV el 30 de diciembre y se subió
+la imagen de enero de 2027. Una carga anónima fue rechazada.
+- En el portal, desde 1024 px, la imagen va a la izquierda y las sesiones a la derecha; en pantallas
+  menores, una debajo de otra. `data-day` del calendario usa la fecha ISO: antes dependía del idioma
+  del equipo y causaba un error de hidratación.
+- El calendario del portal queda sin filtros, agenda ni detalle fijo. Tocar un curso abre su detalle en
+  una ventana; tocar un día, todas sus sesiones. La lupa busca por mes, por curso o por ambos. El
+  calendario del panel conserva sus filtros, agenda y detalle. Componente nuevo: `components/ui/dialog.tsx`.
+- Seguimiento de la inscripción (`/mi-inscripcion/[token]`) en dos columnas: a la izquierda importe, folio,
+  participante, datos bancarios y comprobante; a la derecha foto, fechas, horario, modalidad, lugar e
+  instructor. En celular el pago va primero. Los datos del curso se leen aparte (`getTrackedCourse`): si
+  fallan, el pago se muestra igual. Sin cambios en la base de datos.

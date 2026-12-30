@@ -14,7 +14,7 @@ const list = {
   names: ["Úrsula Prueba", "Beto Prueba", "Álvaro Prueba", "=1+1", "Ñandú Prueba", "Zoe Prueba"],
 };
 test("asistencia: logotipo, curso, sesiones ordenadas y nombres en orden alfabético", async () => {
-  const file = await attendanceSheet(list, readFileSync("public/ICIC.jpg"));
+  const file = await attendanceSheet(list, readFileSync("public/ICIC.png"));
   if (process.env.ATTENDANCE_SAMPLE) writeFileSync(process.env.ATTENDANCE_SAMPLE, file);
   const book = new ExcelJS.Workbook();
   await book.xlsx.load(file as unknown as ExcelJS.Buffer);

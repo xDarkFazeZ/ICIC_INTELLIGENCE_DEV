@@ -2,29 +2,9 @@
 import { startTransition, useActionState, useId, useState, type FormEvent } from "react";
 import { LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { reduceImage } from "@/lib/reduce-image";
 import { documentLabel, maxDocumentBytes, type DocumentKind } from "../documents";
 import { uploadPortalDocument, type UploadState } from "../server/document-actions";
-
-/** Las fotos del celular suelen pasar de 4 MB: se reducen antes de enviarlas. */
-async function reduce(file: File) {
-  if (!file.type.startsWith("image/") || file.size < 1024 * 1024) return file;
-  try {
-    const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-    const scale = Math.min(1, 2000 / Math.max(bitmap.width, bitmap.height));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(bitmap.width * scale);
-    canvas.height = Math.round(bitmap.height * scale);
-    const context = canvas.getContext("2d")!;
-    context.fillStyle = "#fff";
-    context.fillRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    bitmap.close();
-    const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, "image/jpeg", 0.85));
-    return blob ? new File([blob], file.name, { type: "image/jpeg" }) : file;
-  } catch {
-    return file;
-  }
-}
 
 export function DocumentUpload({ token, kind }: { token: string; kind: DocumentKind }) {
   const [state, action, pending] = useActionState<UploadState, FormData>(
@@ -41,7 +21,7 @@ export function DocumentUpload({ token, kind }: { token: string; kind: DocumentK
     if (!(selected instanceof File) || !selected.size) return setProblem("Selecciona un archivo.");
     setProblem("");
     setPreparing(true);
-    const file = await reduce(selected);
+    const file = await reduceImage(selected);
     setPreparing(false);
     if (file.size > maxDocumentBytes) return setProblem("El archivo pasa de 4 MB. Sube uno más ligero.");
     const data = new FormData();

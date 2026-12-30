@@ -1,6 +1,6 @@
 # Recursos fotográficos del portal
 
-El usuario autorizó buscar imágenes de banco el 18 de diciembre de 2026 al confirmar que no hay fotografías institucionales disponibles. Estas imágenes ilustran los temas del catálogo; no representan instalaciones, instructores ni actividades de ICIC. El logotipo institucional se conserva desde public/ICIC.jpg.
+El usuario autorizó buscar imágenes de banco el 18 de diciembre de 2026 al confirmar que no hay fotografías institucionales disponibles. Estas imágenes ilustran los temas del catálogo; no representan instalaciones, instructores ni actividades de ICIC. El logotipo institucional se conserva desde public/ICIC.png.
 
 Se verificó cada página de origen como imagen gratuita bajo la [licencia Unsplash](https://unsplash.com/license), que permite descarga y uso comercial. Se excluyeron las imágenes Unsplash+. Las fotografías se guardan en WebP y se sirven con next/image desde public/portal; no se consultan bancos de imágenes durante la navegación.
 

@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import {
   useMemo,
   useRef,
@@ -12,18 +11,16 @@ import {
   CalendarDays,
   ChevronLeft,
   ChevronRight,
-  Clock3,
   LayoutGrid,
   List,
-  MapPin,
-  ArrowRight,
+  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
 import { SessionMonthCalendar } from "./session-month-calendar";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { StatusBadge } from "@/components/ui/status-badge";
-import { Estado } from "@/components/icic/estado";
+import { DayDetails, SearchDialog } from "./calendar-dialogs";
+import { SessionDetail } from "./session-detail";
 import { periodLabel, isMonth } from "@/lib/period";
 import {
   addDays,
@@ -31,54 +28,9 @@ import {
   dayLabel,
   monthDays,
   moveMonth,
-  timeLabel,
 } from "../model";
 import type { CalendarCourse, CalendarSession } from "../types";
 
-function SessionDetail({
-  event,
-  administrative,
-}: {
-  event: CalendarSession;
-  administrative: boolean;
-}) {
-  return (
-    <article className="calendar-session-detail">
-      {administrative ? <Estado dominio="edicion" valor={event.status} className="text-[13px]" /> : <StatusBadge status={event.status} />}
-      <h4 className="mt-3 text-sm font-semibold leading-6">{event.title}</h4>
-      <p className="mt-1 text-xs text-muted-foreground">{event.edition_label}</p>
-      <p className="mt-3 flex items-start gap-2 text-sm">
-        <Clock3 aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-        {timeLabel(event.starts_at)} a {timeLabel(event.ends_at)} hrs
-        {dateKey(event.ends_at) !== dateKey(event.starts_at)
-          ? (administrative ? ", finaliza el " : " · Finaliza el ") + dayLabel(dateKey(event.ends_at))
-          : ""}
-      </p>
-      <p className="mt-2 flex items-start gap-2 text-sm leading-6">
-        <MapPin aria-hidden="true" className="mt-1 size-4 shrink-0" />
-        <span>
-          {event.location ?? "Ubicación por confirmar"}
-          {event.location && !event.location_confirmed
-            ? (administrative ? ", por confirmar" : " · Por confirmar")
-            : ""}
-        </span>
-      </p>
-      <p className="mt-2 text-sm leading-6 text-muted-foreground">
-        {event.facilitator_name ?? "Responsable por confirmar"}
-        {event.facilitator_name && event.facilitator_status !== "confirmado"
-          ? (administrative ? ", por confirmar" : " · Por confirmar")
-          : ""}
-      </p>
-      <Link
-        href={event.href}
-        className="mt-4 inline-flex min-h-control items-center gap-2 text-sm font-medium text-primary hover:underline"
-      >
-        {administrative ? "Ver edición" : "Ver actividad"}
-        <ArrowRight aria-hidden="true" className="size-4" />
-      </Link>
-    </article>
-  );
-}
 export function SessionCalendar({
   events,
   courses,
@@ -103,7 +55,9 @@ export function SessionCalendar({
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [selectedDay, setSelectedDay] = useState(initialDay);
-  const [view, setView] = useState<"month" | "agenda">(initialView);
+  const [view, setView] = useState<"month" | "agenda">(administrative ? initialView : "month");
+  // Solo en el portal: el detalle se abre en una ventana al tocar un día o un curso.
+  const [detail, setDetail] = useState<{ day: string; edition?: string } | null>(null);
   const buttons = useRef<Record<string, HTMLButtonElement | null>>({});
   const filtered = useMemo(
     () =>
@@ -147,6 +101,10 @@ export function SessionCalendar({
     setSelectedDay(day);
     if (focus) buttons.current[day]?.focus();
   }
+  function openDay(day: string, edition?: string) {
+    selectDay(day);
+    if (day.startsWith(month) && byDay.has(day)) setDetail({ day, edition });
+  }
   function onDateKey(event: KeyboardEvent<HTMLButtonElement>, day: string) {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const delta: Record<string, number> = {
@@ -180,9 +138,23 @@ export function SessionCalendar({
       selectDay(next, true);
     }
   }
+  const monthGrid = (
+    <SessionMonthCalendar
+      month={month}
+      today={today}
+      selectedDay={selectedDay}
+      byDay={byDay}
+      dialog={!administrative}
+      selectDay={administrative ? (day) => selectDay(day) : openDay}
+      onDateKey={onDateKey}
+      registerButton={(day, element) => {
+        buttons.current[day] = element;
+      }}
+    />
+  );
   const content = (
     <section
-      className="session-calendar"
+      className={administrative ? "session-calendar" : "session-calendar is-public"}
       aria-label="Calendario de sesiones"
       aria-busy={pending}
     >
@@ -227,7 +199,7 @@ export function SessionCalendar({
             Hoy
           </Button>
         </div>
-        <TabsList
+        {administrative ? <TabsList
           aria-label="Vista del calendario"
           className="calendar-mode-tabs"
         >
@@ -239,9 +211,12 @@ export function SessionCalendar({
             <List aria-hidden="true" />
             Agenda
           </TabsTrigger>
-        </TabsList>
+        </TabsList> : (
+          <SearchDialog month={month} courses={courses} pending={pending}
+            onSearch={(period, courseId) => navigate(href(period, undefined, courseId))} />
+        )}
       </div>
-      <div className="calendar-filters">
+      {administrative && <div className="calendar-filters">
         <form action={base} method="get" className="calendar-month-form">
           <div>
             <label htmlFor="calendar-period">Ir al mes</label>
@@ -277,12 +252,14 @@ export function SessionCalendar({
             ))}
           </Select>
         </div>
-      </div>
+      </div>}
       <div className="calendar-summary">
         <p role="status">
           {pending
             ? "Actualizando calendario…"
-            : filtered.length +
+            : !administrative && !filtered.length
+              ? "Aún no hay actividades publicadas " + (course ? "de este curso en " : "para ") + periodLabel(month)
+              : filtered.length +
               " " +
               (filtered.length === 1 ? "sesión" : "sesiones") +
               (administrative ? ", " : " · ") +
@@ -290,21 +267,19 @@ export function SessionCalendar({
               (editionCount === 1 ? " edición" : " ediciones")}
         </p>
         <span>Hora de Aguascalientes</span>
+        {!administrative && course && (
+          <button type="button" className="calendar-course-chip" disabled={pending}
+            onClick={() => navigate(href(month, undefined, ""))}>
+            <span className="sr-only">Quitar filtro: </span>
+            {courses.find((c) => c.id === course)?.title}
+            <X aria-hidden="true" />
+          </button>
+        )}
       </div>
-      {view === "month" ? (
+      {!administrative ? monthGrid : view === "month" ? (
         <TabsContent value="month" className="calendar-workspace">
           <div className="min-w-0">
-            <SessionMonthCalendar
-              month={month}
-              today={today}
-              selectedDay={selectedDay}
-              byDay={byDay}
-              selectDay={selectDay}
-              onDateKey={onDateKey}
-              registerButton={(day, element) => {
-                buttons.current[day] = element;
-              }}
-            />
+            {monthGrid}
             <p className="calendar-keyboard-help">
               Selecciona una fecha para consultar el detalle. Con teclado:
               flechas para cambiar de día; Inicio y Fin para recorrer la semana.
@@ -377,13 +352,26 @@ export function SessionCalendar({
           )}
         </TabsContent>
       )}
-      <p className="calendar-footnote">
-        {administrative
-          ? "Los grupos que recaudan alumnos aún no tienen apertura confirmada."
-          : "Las actividades están sujetas a confirmación. Registra tu interés desde el detalle; no se reserva un lugar."}
-      </p>
+      {administrative && (
+        <p className="calendar-footnote">
+          Los grupos que recaudan alumnos aún no tienen apertura confirmada.
+        </p>
+      )}
     </section>
   );
+  if (!administrative) {
+    return (
+      <>
+        {content}
+        <DayDetails
+          day={detail?.day}
+          sessions={(byDay.get(detail?.day ?? "") ?? []).filter((e) => !detail?.edition || e.edition_id === detail.edition)}
+          onClose={() => setDetail(null)}
+          onReturnFocus={() => buttons.current[selectedDay]?.focus()}
+        />
+      </>
+    );
+  }
   return (
     <Tabs
       value={view}

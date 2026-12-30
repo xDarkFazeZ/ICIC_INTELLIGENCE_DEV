@@ -43,7 +43,7 @@ export async function GET(_request: Request, { params }: RouteContext<"/admin/ed
       location: edition.location ?? (edition.modality === "virtual" ? "en línea" : "por confirmar"),
       sessions: edition.sessions,
       names,
-    }, await readFile(path.join(process.cwd(), "public", "ICIC.jpg")));
+    }, await readFile(path.join(process.cwd(), "public", "ICIC.png")));
     return new Response(new Uint8Array(file), {
       headers: {
         "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",

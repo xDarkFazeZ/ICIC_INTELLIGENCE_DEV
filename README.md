@@ -20,7 +20,7 @@ La primera etapa del frontend administrativo incluye:
 
 La interfaz usa una dirección visual propia: sidebar claro agrupado por tareas, tablas operativas,
 métricas compactas y formularios por secciones. La identidad institucional utiliza el logotipo oficial
-`public/ICIC.jpg`, tipografía Inter y tokens compartidos. Los módulos pendientes se identifican en la navegación.
+`public/ICIC.png`, tipografía Inter y tokens compartidos. Los módulos pendientes se identifican en la navegación.
 El dashboard consulta el plan mensual y sus pendientes; ambos calendarios incorporan cuadrícula mensual,
 filtros, navegación, agenda y detalle diario. Implementación y límites: [diseño frontend](docs/DISENO_FRONTEND.md).
 El administrador utiliza Calendar de shadcn/ui para la consulta mensual y la selección de días

@@ -13,4 +13,5 @@ export type CalendarSession = {
   facilitator_status: string;
   href: string;
 };
-export type CalendarCourse = { id: string; title: string };
+/** month: mes en que el portal ofrece el curso. */
+export type CalendarCourse = { id: string; title: string; month?: string };

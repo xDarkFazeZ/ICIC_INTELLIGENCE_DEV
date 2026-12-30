@@ -17,7 +17,9 @@ import type { CalendarSession } from "../types";
 type CalendarContextValue = {
   bars: ReturnType<typeof calendarBars>;
   byDay: Map<string, CalendarSession[]>;
-  selectDay: (day: string) => void;
+  /** En el portal, tocar un día o un curso abre una ventana con su detalle. */
+  dialog: boolean;
+  selectDay: (day: string, edition?: string) => void;
   onDateKey: (event: KeyboardEvent<HTMLButtonElement>, day: string) => void;
   registerButton: (day: string, element: HTMLButtonElement | null) => void;
 };
@@ -74,7 +76,7 @@ function SessionDay({
               onClick={(e) => {
                 const rect = e.currentTarget.getBoundingClientRect();
                 const index = e.detail ? Math.floor((e.clientX - rect.left) * span / rect.width) : 0;
-                selectDay(days[index] ?? key);
+                selectDay(days[index] ?? key, event.edition_id);
               }}
             >
               <span className="calendar-event-title">{event.title}{span > 1 && event.edition_label && " · " + event.edition_label}</span>
@@ -93,7 +95,7 @@ function SessionDayButton({
   onKeyDown,
   ...props
 }: ComponentProps<typeof DayButton>) {
-  const { byDay, onDateKey, registerButton } = useSessions();
+  const { byDay, dialog, onDateKey, registerButton } = useSessions();
   const key = dateKey(day.date);
   const count = byDay.get(key)?.length ?? 0;
   return (
@@ -103,7 +105,8 @@ function SessionDayButton({
       modifiers={modifiers}
       buttonRef={(element) => registerButton(key, element)}
       className="calendar-date-button"
-      aria-controls="calendar-day-details"
+      aria-controls={dialog ? undefined : "calendar-day-details"}
+      aria-haspopup={dialog && count > 0 ? "dialog" : undefined}
       aria-label={
         dayLabel(key) +
         "; " +

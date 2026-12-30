@@ -1,90 +1,125 @@
+/* Tarjeta blanca sobre los arcos del emblema. Rojos: el del logotipo (#fa0c00)
+   y los institucionales del tema. */
 .login {
-  display: grid;
-  min-height: 100dvh;
-  background: var(--canvas);
-}
-.login-brand {
   position: relative;
-  display: none;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 48px;
-  overflow: hidden;
-  padding: 48px 56px;
-  background: linear-gradient(150deg, #c22d3a 0%, var(--primary) 35%, var(--primary-deep) 100%);
-  color: #fff;
-}
-.login-brand::before,
-.login-brand::after {
-  content: "";
-  position: absolute;
-  border-radius: 50%;
-  background: rgb(255 255 255 / 7%);
-}
-.login-brand::before { width: 420px; height: 420px; top: -150px; right: -130px; }
-.login-brand::after { width: 320px; height: 320px; bottom: -130px; left: -90px; }
-.login-brand > * { position: relative; z-index: 1; }
-.login-logo {
-  width: fit-content;
-  padding: 12px 16px;
-  border-radius: 8px;
-  background: #fff;
-}
-.login-logo .institutional-logo { width: 8rem; }
-.login-brand h2 {
-  max-width: 28rem;
-  font-size: 34px;
-  line-height: 42px;
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  text-wrap: balance;
-}
-.login-brand ul { display: grid; gap: 22px; margin-top: 36px; }
-.login-brand li { display: flex; align-items: center; gap: 16px; }
-.login-brand li span {
+  isolation: isolate;
   display: grid;
   place-items: center;
-  flex: none;
-  width: 44px;
-  height: 44px;
-  border-radius: 8px;
-  background: rgb(255 255 255 / 15%);
+  min-height: 100dvh;
+  overflow: hidden;
+  padding: 16px;
+  background: linear-gradient(135deg, #d9201a 0%, var(--primary) 50%, var(--primary-deep) 100%);
 }
-.login-brand li svg { width: 21px; height: 21px; }
-.login-brand strong { display: block; font-size: 16px; font-weight: 600; }
-.login-access {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 20px;
-  padding: 32px 20px;
+.login-arcs {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
 }
 .login-card {
+  display: grid;
   width: 100%;
-  max-width: 430px;
-  padding: 40px;
-  border-radius: 8px;
+  max-width: 460px;
+  padding: 10px;
+  border-radius: 16px;
   background: #fff;
-  box-shadow: var(--shadow-card);
+  box-shadow: 0 24px 64px rgb(60 8 14 / 35%);
 }
-.login-card-logo { width: 7rem; margin-bottom: 28px; }
-.login-card h1 { font-size: 26px; line-height: 34px; font-weight: 600; letter-spacing: -0.03em; }
-.login-card h1 + p { color: var(--muted-foreground); }
-.login-card .ui-button-primary { min-height: 48px; }
+.login-photo {
+  position: relative;
+  height: 148px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--primary);
+}
+.login-photo img { object-fit: cover; object-position: 50% 32%; }
+.login-frame { display: none; }
+.login-access {
+  display: grid;
+  place-items: center;
+  padding: 28px 14px 14px;
+}
+.login-form {
+  display: grid;
+  width: 100%;
+  max-width: 340px;
+  text-align: center;
+}
+.login-form .institutional-logo { width: 11rem; margin: 0 auto 20px; }
+.login-form h1 { font-size: 28px; line-height: 36px; font-weight: 700; letter-spacing: -0.03em; }
+.login-form h1 + p { margin-top: 4px; color: var(--muted-foreground); }
+.login-form form { text-align: left; }
+
+/* Campos de una sola línea y botón en píldora */
+.login-form .ui-input {
+  height: 44px;
+  padding-left: 2px;
+  border-width: 0 0 1px;
+  border-radius: 0;
+  background: transparent;
+  font-size: 16px;
+}
+.login-form .ui-input:focus-visible {
+  border-color: var(--primary);
+  outline: none;
+  box-shadow: 0 2px 0 var(--primary);
+}
+/* El autocompletado del navegador pinta su propio fondo. */
+.login-form .ui-input:autofill { box-shadow: inset 0 0 0 44px #fff; }
+.login-form .ui-input:autofill:focus-visible {
+  box-shadow: inset 0 0 0 44px #fff, 0 2px 0 var(--primary);
+}
+.login-form .ui-button-primary { min-height: 48px; margin-top: 4px; border-radius: 999px; }
 .login-back {
   display: flex;
   align-items: center;
+  justify-self: center;
   gap: 8px;
   min-height: 44px;
+  margin-top: 12px;
   color: var(--muted-foreground);
 }
 .login-back:hover { text-decoration: underline; }
-@media (min-width: 1024px) {
-  .login { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
-  .login-brand { display: flex; }
-  .login-card-logo { display: none; }
-}
-@media (max-width: 480px) {
-  .login-card { padding: 28px 20px; }
+
+@media (min-width: 900px) {
+  .login { padding: 32px; }
+  .login-card {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    max-width: 1060px;
+    min-height: min(720px, calc(100dvh - 64px));
+    padding: 12px;
+  }
+  .login-photo { height: auto; }
+  .login-photo img { object-position: 50% 0; }
+  /* El rojo cubre la pared de la foto, donde va el texto, y se abre hacia las personas. */
+  .login-photo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(180deg, var(--primary) 0, rgb(181 38 50 / 88%) 145px, rgb(181 38 50 / 10%) 250px, transparent 330px),
+      linear-gradient(0deg, rgb(125 23 33 / 92%) 0%, rgb(125 23 33 / 45%) 18%, transparent 36%);
+  }
+  .login-frame {
+    position: absolute;
+    inset: 20px;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 24px;
+    border: 1px solid rgb(255 255 255 / 45%);
+    border-radius: 10px;
+    color: #fff;
+  }
+  .login-frame h2 {
+    max-width: 22rem;
+    font-size: 26px;
+    line-height: 33px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .login-access { padding: 32px; }
 }
